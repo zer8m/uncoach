@@ -652,6 +652,22 @@ deductions는 점수가 3 미만인 축마다 1~2개씩, 반드시 초안에 실
 const AXIS_WEIGHT = { context: 40, register: 30, strategy: 30 };
 const totalOf = scores => Math.round(AXES.reduce((t, ax) => t + (scores[ax.key] / 3) * AXIS_WEIGHT[ax.key], 0));
 
+// Gemini 응답에서 첫 JSON 블록을 추출해 파싱. 모델이 가끔 넣는 트레일링 콤마 등을 관대하게 처리.
+function parseLooseJson(raw) {
+  const text = String(raw == null ? '' : raw);
+  const m = text.match(/\{[\s\S]*\}/);
+  if (!m) throw new Error(`JSON 형식이 아닌 응답: ${text.slice(0, 150)}`);
+  try {
+    return JSON.parse(m[0]);
+  } catch (e) {
+    const cleaned = m[0]
+      .replace(/,(\s*[}\]])/g, '$1')   // 배열/객체 끝의 트레일링 콤마 제거
+      .replace(/[“”]/g, '"')  // 스마트 큰따옴표 → 표준
+      .replace(/[‘’]/g, "'"); // 스마트 작은따옴표
+    return JSON.parse(cleaned);
+  }
+}
+
 const STORE_KEY = 'malgyeol-proto-v1';
 
 class Component extends DCLogic {
@@ -702,9 +718,7 @@ class Component extends DCLogic {
     try {
       const model = (this.props.aiModel ?? '빠름 (flash)').includes('pro') ? 'gemini-2.5-pro' : 'gemini-2.5-flash';
       const text = await this.callGemini(sys, brief, model);
-      const m = text.match(/\{[\s\S]*\}/);
-      if (!m) throw new Error(`JSON 형식이 아닌 응답: ${text.slice(0, 150)}`);
-      const out = JSON.parse(m[0]);
+      const out = parseLooseJson(text);
       const arr3 = v => Array.isArray(v) && v.length >= 3 ? [String(v[0] || ''), String(v[1] || ''), String(v[2] || '')] : null;
       const rb = out.rubric || {};
       const preview = {
@@ -810,9 +824,7 @@ class Component extends DCLogic {
     try {
       const model = (this.props.aiModel ?? '빠름 (flash)').includes('pro') ? 'gemini-2.5-pro' : 'gemini-2.5-flash';
       const text = await this.callGemini(RUBRIC_SYSTEM, userMsg, model);
-      const m = text.match(/\{[\s\S]*\}/);
-      if (!m) throw new Error(`JSON 형식이 아닌 응답: ${text.slice(0, 150)}`);
-      out = JSON.parse(m[0]);
+      out = parseLooseJson(text);
     } catch (e) {
       console.error('[uncoach] evaluate failed:', e);
       const msg = (e && e.message === 'NO_KEY')
