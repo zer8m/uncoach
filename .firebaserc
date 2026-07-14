@@ -1,0 +1,5 @@
+{
+  "projects": {
+    "default": "__YOUR_FIREBASE_PROJECT_ID__"
+  }
+}
