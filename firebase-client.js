@@ -30,10 +30,18 @@
   var auth = firebase.auth();
   var dbf = firebase.firestore();
 
-  // 익명 로그인 준비(한 번). 실패해도 앱은 localStorage로 폴백.
-  var ready = auth.signInAnonymously()
-    .then(function () { return auth.currentUser; })
-    .catch(function (e) { console.warn('[uncoach] 익명 로그인 실패:', e); return null; });
+  // 인증 준비. 로그인 세션이 있으면(이메일/구글 계정) 그걸 쓰고, 없을 때만 익명으로 시작한다.
+  // (무조건 익명 로그인하면 로그인한 계정이 매번 익명으로 덮여버린다.)
+  var ready = new Promise(function (resolve) {
+    var settled = false;
+    auth.onAuthStateChanged(function (user) {
+      if (settled) return;
+      if (user) { settled = true; resolve(user); return; }
+      auth.signInAnonymously()
+        .then(function () { settled = true; resolve(auth.currentUser); })
+        .catch(function (e) { settled = true; console.warn('[uncoach] 익명 로그인 실패:', e); resolve(null); });
+    });
+  });
 
   function userDoc() {
     var u = auth.currentUser;
