@@ -12,8 +12,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="./firebase-client.js"></script>
-<!-- 채점 프록시: Vercel 배포 후 도메인으로 __YOUR_VERCEL_DOMAIN__ 교체 (키 없이 채점) -->
-<script>window.UNCOACH_PROXY_URL = "https://__YOUR_VERCEL_DOMAIN__/api/gemini";</script>
+<!-- 채점 프록시(Vercel): 키 없이 채점. Vercel에 ALLOWED_ORIGINS로 이 앱 도메인 허용 필요 -->
+<script>window.UNCOACH_PROXY_URL = "https://uncoach-pi.vercel.app/api/gemini";</script>
 <!-- 로그인/회원가입 오버레이 (이메일 + Google) -->
 <script src="./auth-ui.js"></script>
 </head>
