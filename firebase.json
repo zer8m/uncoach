@@ -14,9 +14,7 @@
       "README.md",
       "**/.*"
     ],
-    "rewrites": [
-      { "source": "/api/gemini", "function": "gemini" }
-    ]
+    "rewrites": []
   },
   "functions": {
     "source": "functions"
