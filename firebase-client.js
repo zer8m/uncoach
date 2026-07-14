@@ -12,12 +12,13 @@
 
 (function () {
   var firebaseConfig = {
-    apiKey: '__FILL_apiKey__',
-    authDomain: '__FILL_authDomain__',       // 예: your-project.firebaseapp.com
-    projectId: '__FILL_projectId__',
-    storageBucket: '__FILL_storageBucket__',  // 예: your-project.appspot.com (선택)
-    messagingSenderId: '__FILL_messagingSenderId__', // (선택)
-    appId: '__FILL_appId__',
+    apiKey: 'AIzaSyB3zuuFZsCTaiv_wQhL54xaqnT1pIWfiMo',
+    authDomain: 'unco-965ab.firebaseapp.com',
+    projectId: 'unco-965ab',
+    storageBucket: 'unco-965ab.firebasestorage.app',
+    messagingSenderId: '472939229958',
+    appId: '1:472939229958:web:a312d798948a011d72e487',
+    measurementId: 'G-LZB40SMQRP',
   };
 
   if (typeof firebase === 'undefined') {
