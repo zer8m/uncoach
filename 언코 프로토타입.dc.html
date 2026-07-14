@@ -609,7 +609,7 @@ textarea{font-family:inherit;}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;소프트 블루&quot;, &quot;세이지 그린&quot;, &quot;잉크 미니멀&quot;], &quot;default&quot;: &quot;소프트 블루&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;스타일&quot;}, &quot;demoData&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;데모&quot;}, &quot;aiModel&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;빠름 (flash)&quot;, &quot;정밀 (pro)&quot;], &quot;default&quot;: &quot;빠름 (flash)&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;데모&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;소프트 블루&quot;, &quot;세이지 그린&quot;, &quot;잉크 미니멀&quot;], &quot;default&quot;: &quot;소프트 블루&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;스타일&quot;}, &quot;demoData&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: false, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;데모&quot;}, &quot;aiModel&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;빠름 (flash)&quot;, &quot;정밀 (pro)&quot;], &quot;default&quot;: &quot;빠름 (flash)&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;데모&quot;}}">
 const AXES = [
   { key: 'context', num: '①', name: '맥락·의도', desc: '상대가 왜 이 상황에 있고 무엇을 기대·우려하는지 읽었는가 — 최상위 축' },
   { key: 'register', num: '②', name: '관계·격식', desc: '호칭·존대·문체가 관계에 맞는가 (과함·부족 모두 감점)' },
@@ -991,7 +991,7 @@ class Component extends DCLogic {
     clearTimeout(this._tt);
     this._tt = setTimeout(() => this.setState({ toast: null }), 2400);
   }
-  combined() { return ((this.props.demoData ?? true) ? SEED_HISTORY : []).concat(this.state.history); }
+  combined() { return ((this.props.demoData ?? false) ? SEED_HISTORY : []).concat(this.state.history); }
 
   copyText(t) {
     const done = () => this.showToast('클립보드에 복사했습니다');
@@ -1319,7 +1319,7 @@ class Component extends DCLogic {
 
     // assets — 검색·복사·삭제
     const aq = (st.assetQuery || '').trim().toLowerCase();
-    const rawAssets = ((this.props.demoData ?? true) ? SEED_ASSETS.map(a => ({ a, demo: true })) : []).concat(st.assets.map(a => ({ a, demo: false })));
+    const rawAssets = ((this.props.demoData ?? false) ? SEED_ASSETS.map(a => ({ a, demo: true })) : []).concat(st.assets.map(a => ({ a, demo: false })));
     let assetItems = rawAssets.map(({ a, demo }) => {
       const s = sits.find(x => x.id === a.sid) || SITS[0];
       return { ref: a, demo, text: a.text, date: a.date, sit: s.title, rel: s.rel };
@@ -1330,7 +1330,7 @@ class Component extends DCLogic {
       copy: () => this.copyText(c.text),
       remove: () => this.removeAsset(c.ref),
     }));
-    const assetTotalN = ((this.props.demoData ?? true) ? SEED_ASSETS.length : 0) + st.assets.length;
+    const assetTotalN = ((this.props.demoData ?? false) ? SEED_ASSETS.length : 0) + st.assets.length;
 
     const attemptsN = st.attempts.length;
     const canSave = hasResult && (allGood || !!lastAttempt.best);
@@ -1516,7 +1516,7 @@ class Component extends DCLogic {
       hasProgress: combined.length > 0, noProgress: combined.length === 0,
       progressCols, legend, progressSummary, progressStats,
       sessionLog, hasSessionLog: sessionLog.length > 0,
-      demoNote: (this.props.demoData ?? true) ? '(데모 데이터 포함 — Tweaks에서 끌 수 있습니다)' : '',
+      demoNote: (this.props.demoData ?? false) ? '(데모 데이터 포함 — Tweaks에서 끌 수 있습니다)' : '',
 
       // assets
       hasAssets: assetCards.length > 0, assetCards,
