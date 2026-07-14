@@ -14,8 +14,7 @@
 <script src="./firebase-client.js"></script>
 <!-- 채점 프록시(Vercel): 키 없이 채점. Vercel에 ALLOWED_ORIGINS로 이 앱 도메인 허용 필요 -->
 <script>window.UNCOACH_PROXY_URL = "https://uncoach-pi.vercel.app/api/gemini";</script>
-<!-- 로그인/회원가입 오버레이 (이메일 + Google) -->
-<script src="./auth-ui.js"></script>
+<!-- 로그인/회원가입은 앱 내부 화면(로그인 → 개인정보 → 홈)으로 구현됨. auth-ui.js 오버레이는 사용하지 않음. -->
 </head>
 <body>
 <x-dc>
@@ -65,67 +64,69 @@ textarea{font-family:inherit;}
     </div>
   </sc-if>
 
-  <sc-if value="{{ isOnboarding }}" hint-placeholder-val="{{ true }}">
-    <div data-screen-label="온보딩" style="flex:1;display:flex;align-items:center;justify-content:center;padding:48px 24px;box-sizing:border-box;position:relative;overflow:hidden">
+  <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+    <div data-screen-label="로그인" style="flex:1;display:flex;align-items:center;justify-content:center;padding:48px 24px;box-sizing:border-box;position:relative;overflow:hidden">
       <div style="position:absolute;top:-90px;left:-70px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,var(--accent-soft),transparent 70%);filter:blur(22px);opacity:.75;animation:ob-blob 15s ease-in-out infinite;pointer-events:none"></div>
       <div style="position:absolute;bottom:-110px;right:-50px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,var(--good-soft),transparent 70%);filter:blur(26px);opacity:.6;animation:ob-blob 19s ease-in-out infinite reverse;pointer-events:none"></div>
-      <div style="width:640px;max-width:100%;position:relative;z-index:1">
-        <div style="text-align:center;margin-bottom:24px">
-          <svg width="260" height="150" viewBox="0 0 260 150" style="display:block;margin:0 auto 6px;max-width:100%;height:auto" role="img" aria-label="점수가 오르는 그래프를 타고 오르는 캐릭터">
-            <line x1="16" y1="138" x2="244" y2="138" style="stroke:var(--line);stroke-width:1.5"></line>
-            <line x1="16" y1="16" x2="16" y2="138" style="stroke:var(--line);stroke-width:1.5"></line>
-            <polygon points="24,128 74,110 124,90 168,60 212,38 212,138 24,138" style="fill:var(--accent-soft);opacity:0;animation:hero-area .8s .55s ease both"></polygon>
-            <polyline points="24,128 74,110 124,90 168,60 212,38" style="fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:250;stroke-dashoffset:250;animation:hero-draw 1.15s .2s ease-out forwards"></polyline>
-            <g style="opacity:0;animation:hero-area .5s 1.15s ease forwards">
-              <circle cx="74" cy="110" r="3" style="fill:var(--accent);stroke:var(--surface);stroke-width:1.5"></circle>
-              <circle cx="124" cy="90" r="3" style="fill:var(--accent);stroke:var(--surface);stroke-width:1.5"></circle>
-              <circle cx="168" cy="60" r="3" style="fill:var(--accent);stroke:var(--surface);stroke-width:1.5"></circle>
-            </g>
-            <g style="animation:hero-bob 3.6s .6s ease-in-out infinite">
-              <path d="M118,20 l0,10 M113,25 l10,0" style="stroke:var(--warn);stroke-width:2;stroke-linecap:round;opacity:.7"></path>
-              <path d="M238,48 l0,8 M234,52 l8,0" style="stroke:var(--good);stroke-width:2;stroke-linecap:round;opacity:.6"></path>
-            </g>
-            <g style="animation:hero-ride 1.15s .2s cubic-bezier(.22,1,.36,1) both,hero-bob 3.2s 1.45s ease-in-out infinite">
-              <circle cx="212" cy="20" r="16" style="fill:var(--accent)"></circle>
-              <circle cx="206" cy="13" r="4.5" style="fill:#ffffff;opacity:.22"></circle>
-              <circle cx="207" cy="18" r="2" style="fill:#ffffff"></circle>
-              <circle cx="217" cy="18" r="2" style="fill:#ffffff"></circle>
-              <path d="M205,24 Q212,29 219,24" style="fill:none;stroke:#ffffff;stroke-width:1.6;stroke-linecap:round"></path>
-              <rect x="196" y="28" width="34" height="21" rx="6" style="fill:var(--surface);stroke:var(--accent);stroke-width:1.6"></rect>
-              <path d="M206,49 l5,6 l4,-6 z" style="fill:var(--surface);stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round"></path>
-              <circle cx="204" cy="39" r="2.1" style="fill:var(--sub);animation:hero-dot 1.4s 0s ease-in-out infinite"></circle>
-              <circle cx="213" cy="39" r="2.1" style="fill:var(--sub);animation:hero-dot 1.4s .2s ease-in-out infinite"></circle>
-              <circle cx="222" cy="39" r="2.1" style="fill:var(--sub);animation:hero-dot 1.4s .4s ease-in-out infinite"></circle>
-              <path d="M200,24 Q191,34 199,44" style="fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round"></path>
-              <path d="M224,24 Q233,34 225,44" style="fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round"></path>
-            </g>
-          </svg>
-          <div style="display:inline-block;font-size:12px;font-weight:700;letter-spacing:0.08em;color:var(--accent);background:var(--accent-soft);padding:6px 14px;border-radius:999px;animation:ob-rise .55s .05s both,ob-float 4s 1.2s ease-in-out infinite">화용 능력 코칭 AI 에이전트</div>
-          <h1 style="font-size:34px;font-weight:800;letter-spacing:-0.02em;margin:18px 0 10px;animation:ob-rise .6s .15s both">'맞는 말'이 아니라,<br><span style="background:linear-gradient(100deg,var(--accent),#4aa3e0,var(--accent));background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:ob-shine 4s linear infinite">'맞는 상황의 말'</span>을 훈련합니다</h1>
-          <p style="font-size:15px;color:var(--sub);line-height:1.7;margin:0;animation:ob-rise .6s .25s both">문법은 완벽해도 격식·관계에서 무너지는 글 —<br>말결은 대신 써주지 않고, 스스로 다시 쓰게 합니다.</p>
+      <div style="width:400px;max-width:100%;position:relative;z-index:1;animation:ob-pop .5s ease both">
+        <div style="text-align:center;margin-bottom:20px">
+          <div style="font-size:30px;font-weight:800;letter-spacing:-0.02em">언코</div>
+          <div style="font-size:13px;color:var(--sub);margin-top:6px;line-height:1.6">'맞는 말'이 아니라 '맞는 상황의 말'을 훈련합니다</div>
         </div>
-        <div style="background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 8px 30px rgba(20,40,60,0.08);animation:ob-pop .6s .35s both">
-          <div style="font-size:13px;font-weight:700;color:var(--sub);margin-bottom:12px">1 · 지금 나와 가장 가까운 상황은</div>
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 8px 30px rgba(20,40,60,0.08)">
+          <div style="font-size:16px;font-weight:800;margin-bottom:4px">{{ authTitle }}</div>
+          <div style="font-size:12.5px;color:var(--sub);margin-bottom:16px">이메일로 {{ authTitle }}하거나 구글로 계속하세요.</div>
+          <input value="{{ authEmail }}" onChange="{{ onAuthEmail }}" type="email" placeholder="이메일" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:12px 13px;font-size:14px;background:var(--bg);color:var(--ink);outline:none;margin-bottom:10px" style-focus="border-color:var(--accent)">
+          <input value="{{ authPw }}" onChange="{{ onAuthPw }}" onKeyDown="{{ onAuthKey }}" type="password" placeholder="비밀번호 (6자 이상)" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:12px 13px;font-size:14px;background:var(--bg);color:var(--ink);outline:none" style-focus="border-color:var(--accent)">
+          <sc-if value="{{ authHasError }}"><div style="margin-top:10px;font-size:12.5px;color:var(--bad);background:var(--bad-soft);border-radius:8px;padding:9px 12px">{{ authErrorMsg }}</div></sc-if>
+          <button onClick="{{ authSubmit }}" disabled="{{ authBusy }}" style="{{ authSubmitStyle }}" style-hover="filter:brightness(1.08)">{{ authSubmitLabel }}</button>
+          <button onClick="{{ authGoogle }}" disabled="{{ authBusy }}" style="width:100%;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;font-weight:600;margin-top:8px" style-hover="border-color:var(--accent)">Google로 계속</button>
+          <div style="text-align:center;margin-top:12px"><button onClick="{{ authToggle }}" style="background:none;border:none;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;padding:4px">{{ authToggleLabel }}</button></div>
+          <div style="text-align:center;margin-top:2px"><button onClick="{{ authGuest }}" style="background:none;border:none;color:var(--sub);font-size:12.5px;cursor:pointer;padding:4px" style-hover="color:var(--ink)">로그인 없이 둘러보기 →</button></div>
+        </div>
+        <div style="font-size:11.5px;color:var(--sub);text-align:center;margin-top:14px;line-height:1.6">로그인하면 훈련 기록·자산집이 계정에 저장되어<br>다른 기기에서도 이어집니다.</div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isProfileSetup }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="개인정보 입력" style="flex:1;display:flex;align-items:center;justify-content:center;padding:48px 24px;box-sizing:border-box;position:relative;overflow:hidden">
+      <div style="position:absolute;top:-90px;left:-70px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,var(--accent-soft),transparent 70%);filter:blur(22px);opacity:.7;animation:ob-blob 16s ease-in-out infinite;pointer-events:none"></div>
+      <div style="width:560px;max-width:100%;position:relative;z-index:1;animation:ob-pop .5s ease both">
+        <div style="text-align:center;margin-bottom:22px">
+          <div style="display:inline-block;font-size:12px;font-weight:700;letter-spacing:0.06em;color:var(--accent);background:var(--accent-soft);padding:6px 14px;border-radius:999px">기본 정보</div>
+          <h1 style="font-size:27px;font-weight:800;letter-spacing:-0.02em;margin:16px 0 8px">먼저, 나를 알려주세요</h1>
+          <p style="font-size:14px;color:var(--sub);line-height:1.6;margin:0">나이·성별·직업에 맞춰 상황과 코칭을 맞춥니다.</p>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 8px 30px rgba(20,40,60,0.08)">
+          <div style="font-size:13px;font-weight:700;color:var(--sub);margin-bottom:10px">나이대</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px">
+            <sc-for list="{{ ageChips }}" as="a" hint-placeholder-count="5">
+              <button onClick="{{ a.pick }}" style="{{ a.style }}" style-hover="border-color:var(--accent)">{{ a.label }}</button>
+            </sc-for>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:var(--sub);margin-bottom:10px">성별</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px">
+            <sc-for list="{{ genderChips }}" as="g" hint-placeholder-count="3">
+              <button onClick="{{ g.pick }}" style="{{ g.style }}" style-hover="border-color:var(--accent)">{{ g.label }}</button>
+            </sc-for>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:var(--sub);margin-bottom:10px">직업 · 상황군</div>
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:24px">
-            <sc-for list="{{ roleCards }}" as="r" hint-placeholder-count="3">
-              <button onClick="{{ r.pick }}" style="{{ r.style }}" style-hover="border-color:var(--accent);transform:translateY(-3px);box-shadow:0 8px 20px rgba(30,60,90,0.12)">
-                <span style="font-size:14px;font-weight:700;display:block">{{ r.title }}</span>
-                <span style="font-size:12px;color:var(--sub);display:block;margin-top:5px;line-height:1.5">{{ r.desc }}</span>
+            <sc-for list="{{ roleCards }}" as="r" hint-placeholder-count="6">
+              <button onClick="{{ r.pick }}" style="{{ r.style }}" style-hover="border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 16px rgba(30,60,90,0.10)">
+                <span style="font-size:13.5px;font-weight:700;display:block">{{ r.title }}</span>
+                <span style="font-size:11.5px;color:var(--sub);display:block;margin-top:4px;line-height:1.45">{{ r.desc }}</span>
               </button>
             </sc-for>
           </div>
-          <div style="font-size:13px;font-weight:700;color:var(--sub);margin-bottom:12px">2 · 먼저 훈련하고 싶은 것은</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px">
-            <sc-for list="{{ goalChips }}" as="g" hint-placeholder-count="3">
-              <button onClick="{{ g.pick }}" style="{{ g.style }}" style-hover="border-color:var(--accent);transform:translateY(-2px)">{{ g.label }}</button>
-            </sc-for>
-          </div>
-          <button onClick="{{ startApp }}" disabled="{{ obNotReady }}" style="{{ obStartStyle }}" style-hover="filter:brightness(1.08);transform:translateY(-2px)">훈련 시작하기</button>
-          <div style="font-size:11.5px;color:var(--sub);text-align:center;margin-top:12px">글은 채점·코칭에만 사용됩니다 · 실시간 감시나 개입은 없습니다</div>
+          <button onClick="{{ startApp }}" disabled="{{ obNotReady }}" style="{{ obStartStyle }}" style-hover="filter:brightness(1.08);transform:translateY(-2px)">시작하기</button>
+          <div style="font-size:11.5px;color:var(--sub);text-align:center;margin-top:12px">입력한 정보는 상황 추천·코칭에만 쓰입니다 · 실시간 감시나 개입은 없습니다</div>
         </div>
       </div>
     </div>
   </sc-if>
+
 
   <sc-if value="{{ isHome }}" hint-placeholder-val="{{ false }}">
     <div data-screen-label="홈 대시보드" style="flex:1;min-width:0;padding:44px 48px;box-sizing:border-box">
@@ -395,7 +396,17 @@ textarea{font-family:inherit;}
         <h1 style="font-size:26px;font-weight:800;margin:0 0 6px">궤적</h1>
         <p style="font-size:14px;color:var(--sub);margin:0 0 26px">한 번의 점수가 아니라, 축별로 오르는 궤적을 봅니다. {{ demoNote }}</p>
         <sc-if value="{{ hasProgress }}">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:16px">
+            <sc-for list="{{ progressStats }}" as="st" hint-placeholder-count="4">
+              <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px">
+                <div style="font-size:11.5px;font-weight:700;color:var(--sub)">{{ st.label }}</div>
+                <div style="font-size:24px;font-weight:800;letter-spacing:-0.01em;margin-top:6px">{{ st.value }}</div>
+                <div style="{{ st.subStyle }}">{{ st.sub }}</div>
+              </div>
+            </sc-for>
+          </div>
           <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 26px;margin-bottom:16px">
+            <div style="font-size:13px;font-weight:700;margin-bottom:14px">축별 점수 추이 (최근 8세션)</div>
             <div style="display:flex;gap:16px;margin-bottom:18px">
               <sc-for list="{{ legend }}" as="lg" hint-placeholder-count="3">
                 <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)"><span style="{{ lg.swatch }}"></span>{{ lg.name }}</span>
@@ -414,7 +425,7 @@ textarea{font-family:inherit;}
               <sc-for list="{{ progressCols }}" as="col"><div style="flex:1;text-align:center;font-size:10.5px;color:var(--sub)">{{ col.label }}</div></sc-for>
             </div>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px">
             <sc-for list="{{ progressSummary }}" as="ps" hint-placeholder-count="3">
               <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px">
                 <div style="font-size:12.5px;font-weight:700;color:var(--sub)">{{ ps.num }} {{ ps.name }}</div>
@@ -423,6 +434,24 @@ textarea{font-family:inherit;}
               </div>
             </sc-for>
           </div>
+          <sc-if value="{{ hasSessionLog }}">
+            <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px">
+              <div style="font-size:13px;font-weight:700;margin-bottom:14px">세션 기록</div>
+              <div style="display:flex;flex-direction:column;max-height:340px;overflow-y:auto">
+                <sc-for list="{{ sessionLog }}" as="lg" hint-placeholder-count="6">
+                  <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)">
+                    <span style="font-size:11.5px;color:var(--sub);width:34px;flex:none">{{ lg.date }}</span>
+                    <span style="font-size:13.5px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ lg.title }}</span>
+                    <span style="{{ lg.relStyle }}">{{ lg.rel }}</span>
+                    <span style="display:flex;gap:4px;align-items:center">
+                      <sc-for list="{{ lg.chips }}" as="c"><span style="{{ c.style }}">{{ c.t }}</span></sc-for>
+                    </span>
+                    <span style="{{ lg.totalStyle }}">{{ lg.total }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
         </sc-if>
         <sc-if value="{{ noProgress }}"><div style="background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:48px;text-align:center;font-size:14px;color:var(--sub)">아직 기록이 없습니다. 첫 세션을 마치면 궤적이 그려집니다.</div></sc-if>
       </div>
@@ -433,21 +462,33 @@ textarea{font-family:inherit;}
     <div data-screen-label="표현 자산집" style="flex:1;min-width:0;padding:44px 48px;box-sizing:border-box">
       <div style="max-width:820px;margin:0 auto">
         <h1 style="font-size:26px;font-weight:800;margin:0 0 6px">내 표현 자산집</h1>
-        <p style="font-size:14px;color:var(--sub);margin:0 0 26px">스스로 완성한 좋은 표현만 저장됩니다 — 대신 써준 문장은 여기 없습니다.</p>
+        <p style="font-size:14px;color:var(--sub);margin:0 0 20px">스스로 완성한 좋은 표현만 저장됩니다 — 대신 써준 문장은 여기 없습니다.</p>
+        <sc-if value="{{ hasAnyAsset }}">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px">
+            <input value="{{ assetQuery }}" onChange="{{ onAssetQuery }}" placeholder="표현·상황·관계로 검색" style="flex:1;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:14px;background:var(--surface);color:var(--ink);outline:none" style-focus="border-color:var(--accent)">
+            <span style="font-size:12px;color:var(--sub);flex:none;white-space:nowrap">{{ assetCountLabel }}</span>
+          </div>
+        </sc-if>
         <sc-if value="{{ hasAssets }}">
           <div style="display:flex;flex-direction:column;gap:12px">
             <sc-for list="{{ assetCards }}" as="a" hint-placeholder-count="3">
-              <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 24px;border-left:3px solid var(--good)">
+              <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 22px;border-left:3px solid var(--good)">
                 <div style="font-size:15px;line-height:1.7;font-weight:500">"{{ a.text }}"</div>
-                <div style="display:flex;gap:10px;margin-top:12px;align-items:center">
+                <div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap">
                   <span style="font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:3px 9px;border-radius:999px">{{ a.sit }}</span>
+                  <span style="font-size:11px;font-weight:700;color:var(--sub);background:var(--bg);border:1px solid var(--line);padding:3px 9px;border-radius:999px">{{ a.rel }}</span>
                   <span style="font-size:11.5px;color:var(--sub)">{{ a.date }}</span>
+                  <span style="margin-left:auto;display:flex;gap:6px">
+                    <button onClick="{{ a.copy }}" style="background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--sub)" style-hover="border-color:var(--accent);color:var(--accent)">복사</button>
+                    <sc-if value="{{ a.canDelete }}"><button onClick="{{ a.remove }}" style="background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--sub)" style-hover="border-color:var(--bad);color:var(--bad)">삭제</button></sc-if>
+                  </span>
                 </div>
               </div>
             </sc-for>
           </div>
         </sc-if>
-        <sc-if value="{{ noAssets }}"><div style="background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:48px;text-align:center;font-size:14px;color:var(--sub)">아직 저장된 표현이 없습니다. 훈련에서 '적절'에 도달하면 저장할 수 있어요.</div></sc-if>
+        <sc-if value="{{ assetsEmptyByQuery }}"><div style="background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:44px;text-align:center;font-size:14px;color:var(--sub)">검색 결과가 없습니다. 다른 키워드로 찾아보세요.</div></sc-if>
+        <sc-if value="{{ trueEmptyAssets }}"><div style="background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:48px;text-align:center;font-size:14px;color:var(--sub)">아직 저장된 표현이 없습니다. 훈련에서 '적절'에 도달하면 저장할 수 있어요.</div></sc-if>
       </div>
     </div>
   </sc-if>
@@ -461,10 +502,11 @@ textarea{font-family:inherit;}
         <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:14px">
           <div style="font-size:13px;font-weight:700;margin-bottom:14px">프로필</div>
           <div style="display:grid;grid-template-columns:64px 1fr;gap:9px 12px;font-size:14px;line-height:1.6">
-            <span style="color:var(--sub);font-weight:600">역할</span><span>{{ profileRole }}</span>
-            <span style="color:var(--sub);font-weight:600">목표</span><span>{{ profileGoal }}</span>
+            <span style="color:var(--sub);font-weight:600">직업</span><span>{{ profileRole }}</span>
+            <span style="color:var(--sub);font-weight:600">나이</span><span>{{ profileAge }}</span>
+            <span style="color:var(--sub);font-weight:600">성별</span><span>{{ profileGender }}</span>
           </div>
-          <button onClick="{{ reProfile }}" style="margin-top:16px;background:var(--accent-soft);color:var(--accent);border:none;border-radius:9px;padding:9px 16px;font-size:13px;font-weight:700" style-hover="filter:brightness(0.97)">프로필 다시 설정</button>
+          <button onClick="{{ reProfile }}" style="margin-top:16px;background:var(--accent-soft);color:var(--accent);border:none;border-radius:9px;padding:9px 16px;font-size:13px;font-weight:700" style-hover="filter:brightness(0.97)">개인정보 다시 설정</button>
         </div>
 
         <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:14px">
@@ -609,9 +651,51 @@ const SITS = [
   { id: 'cx1', roles: ['경력·이직'], rel: '새 상사', title: '새 팀 상사에게 온보딩 질문', counterpart: '이직한 팀의 새 상사 (경력자로 뽑았기에 기대치가 있음)', goal: '새 조직의 방식·자료를 파악하기 위해 질문한다', tension: '경력자인데 기본을 물으면 미덥지 않아 보이고, 모른 채 진행하면 사고가 남', direction: '스스로 파악한 것을 먼저 요약해 보이고, 조직마다 다른 부분만 콕 집어 확인하세요. 경력자다운 판단과 겸손을 함께.', axis: '① 맥락', sample: '팀장님 여기는 이거 어떻게 해요? 그리고 저거는요? 제가 전에 있던 데랑 달라서 잘 모르겠어요.', opener: '입사 축하해요! 적응하는 데 궁금한 거 있으면 편하게 물어봐요.', rubric: { context: ['다 모른다는 식·스스로 파악 없음', '질문은 하나 초점 흐림', '파악한 것 요약 + 조직 특수한 부분만 확인'], register: ['너무 캐주얼하거나 위축', '정중하나 다소 막연', '경력자다운 침착·정중한 톤'], strategy: ['질문 나열·맥락 없음', '질문은 있으나 두서 없음', '내 이해→차이 확인→구체 질문으로 명료'] } },
   { id: 'cx2', roles: ['경력·이직'], rel: '새 동료', title: '새 동료에게 협업 첫 연락', counterpart: '이직한 팀의 동료 (아직 서로 탐색 중, 기존 관계가 있음)', goal: '협업 시작을 위해 인사하고 필요한 것을 요청한다', tension: '너무 격식차리면 벽이 생기고, 너무 훅 들어가면 무례 — 신입도 아닌 애매함', direction: '가볍게 인사하되 협업 목적을 분명히 하고, 상대의 방식을 존중하는 태도를 보이세요. 과하지 않은 친근함이 3점입니다.', axis: '② 격식', sample: '안녕하십니까. 이번에 합류하게 된 사람입니다. 앞으로 잘 부탁드리며 귀하의 많은 협조를 부탁드립니다.', opener: null, rubric: { context: ['목적 없이 격식만 또는 무례하게 훅', '인사는 하나 협업 목적 흐림', '가벼운 인사 + 협업 목적 + 상대 방식 존중'], register: ['과공·딱딱 또는 초면 반말', '정중하나 다소 뻣뻣', '자연스럽고 예의 있는 동료 톤'], strategy: ['인사만·다음 액션 없음', '목적은 있으나 막연', '인사→협업 포인트→구체 다음 스텝'] } },
   { id: 'cx3', roles: ['경력·이직'], rel: '전 직장 상사·동료', title: '전 직장에 레퍼런스·인수인계 부탁', counterpart: '전 직장의 상사나 동료 (좋게 나왔어도 부탁은 부담)', goal: '레퍼런스 체크 협조나 인수인계 관련 도움을 부탁한다', tension: '이미 떠난 사람의 부탁 — 당연시하면 결례, 지나치게 굽히면 어색함', direction: '안부와 감사를 먼저 진솔하게 전하고, 부탁은 구체적으로 좁혀서, 부담 없이 거절할 수 있는 여지를 두세요.', axis: '③ 전략', sample: '팀장님 오랜만이에요! 다름이 아니라 저 레퍼런스 좀 해주셔야 할 것 같아서요. 연락 오면 잘 말씀해 주세요~', opener: null, rubric: { context: ['당연시·통보조·안부 없음', '부탁은 하나 배려 약함', '안부·감사 먼저 + 부탁 범위 특정 + 거절 여지'], register: ['지나치게 가볍거나 사무적', '정중하나 다소 요구조', '따뜻하고 예의 있는 부탁 톤'], strategy: ['통보·구체 없음', '부탁은 있으나 정보 부족', '무엇을/언제/어떻게를 구체화 + 부담 최소화'] } },
+
+  { id: 'ns1', roles: ['간호사·의료직'], rel: '환자 보호자', title: '불안한 보호자에게 상태 설명', counterpart: '환자의 보호자 (검사 결과를 기다리며 예민하고 불안한 상태)', goal: '아직 확정되지 않은 상태를 불안을 키우지 않게 설명한다', tension: '단정하면 오해·책임 소지, 얼버무리면 불신 — 정확성과 공감을 동시에', direction: '확정된 것과 확인 중인 것을 구분해 사실대로 전하되, 먼저 불안을 인정하고 다음 절차·연락 시점을 알려주세요.', axis: '① 맥락', sample: '보호자분 아직 저도 잘 몰라요. 결과 나와봐야 알아요. 기다리세요.', opener: '간호사님, 저희 어머니 상태가 어떤 거예요? 왜 아무도 말을 안 해줘요?', rubric: { context: ['보호자 불안을 무시하고 정보를 차단("기다리세요")하거나 근거 없이 안심시킴', '설명은 하나 확정/미확정 구분이 없어 오해 소지', '불안 인정 + 확정된 사실과 확인 중인 것을 구분 + 다음 절차·연락 시점 안내'], register: ['무뚝뚝·사무적이거나 반대로 과한 위로로 신뢰가 흔들림', '정중하나 다소 딱딱하거나 전문용어가 과함', '차분하고 공감 어린 존댓말, 쉬운 말로 정확히'], strategy: ['정보 차단 또는 확답 회피만 반복', '설명은 있으나 다음 행동이 불명확', '공감→현재 상태→다음 절차·재연락 시점 순으로 명료'] } },
+  { id: 'ns2', roles: ['간호사·의료직'], rel: '담당 의사', title: '바쁜 의사에게 처방 확인 요청', counterpart: '회진 중인 담당 의사 (분초를 다투고, 정보가 빠진 보고에 예민함)', goal: '이상 소견·처방 의문점을 정확하고 간결하게 확인받는다', tension: '장황하면 흐름을 끊고, 정보가 빠지면 위험 — 환자 안전이 걸림', direction: '환자·상황·수치를 먼저 특정하고(SBAR식), 무엇을 확인/결정받고 싶은지 한 문장으로 좁혀 물으세요.', axis: '③ 전략', sample: '선생님 저기… 그 환자분이요 좀 이상한 것 같은데 어떻게 할까요? 약이 좀 그런 것 같아서요.', opener: '무슨 일이에요? 지금 바쁜데 간단히 말해줘요.', rubric: { context: ['환자·수치 특정 없이 막연히 "이상한 것 같다"만 전함', '상황은 전하나 필요한 수치·경과 일부 누락', '환자·현재 상태·관련 수치·경과를 특정해 위급성이 읽히게 함'], register: ['우물쭈물·과한 사족 또는 무례하게 툭', '존댓말이나 다소 장황', '간결·정확한 보고체(불필요한 완충 최소)'], strategy: ['질문이 막연해 무엇을 결정해줄지 불명확', '정보는 있으나 요청 지점이 흐림', 'S(상황)-B(배경)-A(판단)-R(요청) 순으로 확인 지점을 한 가지로 좁힘'] } },
+  { id: 'ns3', roles: ['간호사·의료직'], rel: '불만 환자', title: '화난 환자·보호자 응대', counterpart: '대기·처치에 불만이 폭발한 환자 (감정이 상해 언성이 높음)', goal: '감정을 진정시키되 규정·안전의 선은 지킨다', tension: '무조건 사과·수용하면 규정이 무너지고, 방어적이면 폭발함', direction: '먼저 불편에 공감하고, 사실관계와 규정을 침착히 설명한 뒤, 가능한 조치와 불가능한 선을 함께 제시하세요.', axis: '① 맥락', sample: '저희도 어쩔 수 없어요. 규정이 그래요. 다른 분들도 다 기다리시는데 왜 그러세요?', opener: '아니 얼마나 더 기다려야 돼요? 아까부터 계속 기다리는데 이게 말이 됩니까?', rubric: { context: ['감정 무시·책임 회피·규정만 방패로 내세움', '대응은 하나 공감이 부족해 대립 지속', '불편 공감 + 사실·규정 설명 + 가능/불가능 선 제시'], register: ['따지는 톤 또는 무조건 굽신으로 규정이 흔들림', '정중하나 다소 방어적', '침착하고 단단하되 정중한 응대 톤'], strategy: ['맞받아치거나 회피로 상황 악화', '사과는 있으나 구체 조치 없음', '공감→사실 정리→가능한 조치/대기 안내 순으로'] } },
+
+  { id: 'tc1', roles: ['교사·강사'], rel: '학부모', title: '학부모에게 학생 문제 전달', counterpart: '자녀 일에 예민한 학부모 (지적으로 들리면 방어·항의로 번짐)', goal: '학생의 문제 행동을 방어를 유발하지 않게 전하고 협조를 구한다', tension: '돌려 말하면 전달 실패, 직설적이면 항의 — 사실과 배려의 균형', direction: '먼저 학생의 긍정적 면을 짚고, 관찰된 사실만 담담히 전한 뒤, 가정과 함께 풀 협력 방안을 제안하세요.', axis: '① 맥락', sample: '어머니, ○○이가 요즘 수업 태도가 너무 안 좋아요. 집에서 도대체 어떻게 지도하시는 거예요? 이러면 곤란합니다.', opener: '선생님, 우리 아이가 학교에서 무슨 문제라도 있나요?', rubric: { context: ['가정 탓·단정으로 학부모를 방어 태세로 만듦', '문제는 전하나 사실과 판단이 뒤섞임', '긍정 면 언급 + 관찰된 사실만 전달 + 협력 방안 제안'], register: ['질책조·훈계조 또는 지나치게 에두름', '정중하나 다소 딱딱하거나 부담', '존중 어린 협력자 톤의 존댓말'], strategy: ['비난만 있고 다음 행동이 없음', '전달은 있으나 대안이 막연', '사실→우려→가정과의 구체적 협력 제안 순으로'] } },
+  { id: 'tc2', roles: ['교사·강사'], rel: '관리자·교감', title: '교감·관리자에게 업무 건의', counterpart: '학교 관리자 (형평성·전례를 중시하고 변화 요청에 신중함)', goal: '업무 방식·일정에 대한 개선을 근거와 함께 건의한다', tension: '불평으로 들리면 묵살, 근거 없이 밀면 형평성 문제 — 명분이 필요', direction: '문제 상황과 근거(데이터·사례)를 먼저 제시하고, 실행 가능한 대안과 기대 효과를 함께 담아 제안으로 표현하세요.', axis: '③ 전략', sample: '교감선생님 이거 진짜 너무 불합리한 것 같아요. 다들 힘들어하는데 좀 바꿔주시면 안 돼요?', opener: null, rubric: { context: ['감정적 불평·근거 없이 변경만 요구', '건의는 하나 근거·대안이 약함', '문제 근거 + 실행 가능한 대안 + 기대 효과를 제시'], register: ['볼멘소리 또는 지나치게 위축', '정중하나 다소 하소연조', '차분하고 명분 있는 제안체'], strategy: ['불만 나열로 끝남', '제안은 있으나 구체성 부족', '현황→근거→대안→효과 순으로 설득력 있게'] } },
+  { id: 'tc3', roles: ['교사·강사'], rel: '학생', title: '문제 행동 학생 지도 메시지', counterpart: '반복해서 규칙을 어긴 학생 (감정적으로 다가가면 반발함)', goal: '행동은 분명히 지적하되 인격은 존중하며 변화를 이끈다', tension: '감정적으로 몰아세우면 반발, 너무 물러서면 훈육 실패', direction: '행동과 사람을 분리해 구체적 행동만 짚고, 기대치를 분명히 하되, 만회할 기회와 지지를 함께 전하세요.', axis: '② 격식', sample: '너 진짜 왜 이러니? 몇 번을 말해. 너 같은 애 처음 본다. 정신 좀 차려라 좀.', opener: null, rubric: { context: ['인격 비하·과거까지 싸잡아 비난', '지적은 하나 행동·감정이 뒤섞임', '구체적 행동만 짚고 인격은 존중, 기대치 명확'], register: ['비아냥·모욕 또는 지나치게 물렁', '단호하나 다소 차가움', '단호하되 존중이 담긴 지도 톤'], strategy: ['질책만 있고 개선 경로 없음', '지적은 있으나 다음 스텝 흐림', '행동 지적→기대치→만회 기회·지지 순으로'] } },
+
+  { id: 'dv1', roles: ['개발자·IT'], rel: '비개발 상사·기획', title: '비개발자에게 기술 지연 설명', counterpart: '기술을 모르는 상사·기획자 (결과와 일정만 궁금해함)', goal: '지연·기술 제약을 전문용어 없이 이해시키고 대안을 제시한다', tension: '전문용어로 방어하면 불신, 무조건 "됩니다"면 나중에 폭발', direction: '결론(가능/일정)부터 비유로 쉽게 전하고, 왜 시간이 필요한지 한 줄로, 그리고 선택지(범위 축소 vs 일정 연장)를 제시하세요.', axis: '① 맥락', sample: '그거 지금 레거시 때문에 커플링이 심해서 리팩터링 안 하면 사이드이펙트 터져요. 그래서 이번 스프린트엔 무리예요.', opener: '이거 왜 이렇게 오래 걸려요? 그냥 버튼 하나 추가하는 거 아니에요?', rubric: { context: ['전문용어로 방어해 상대가 판단할 수 없게 함', '설명은 하나 결론·일정이 늦게 나옴', '결론 먼저 + 쉬운 비유로 이유 + 판단 가능한 선택지 제시'], register: ['가르치는 톤 또는 무성의한 "안 돼요"', '정중하나 다소 기술 편중', '상대 눈높이의 담백하고 명확한 톤'], strategy: ['문제만 나열하고 대안이 없음', '설명은 있으나 선택지 부족', '결론→핵심 이유→범위/일정 대안 순으로'] } },
+  { id: 'dv2', roles: ['개발자·IT'], rel: 'PM·기획자', title: '무리한 요구·일정 범위 조율', counterpart: '기능을 계속 추가하며 기존 일정을 유지하려는 기획자', goal: '추가 요구가 일정·품질에 미치는 영향을 알리고 우선순위를 합의한다', tension: '다 받으면 번아웃·품질 저하, 뻣뻣하게 거절하면 협업 마찰', direction: '요구의 가치를 인정하되, 시간은 유한하다는 사실을 근거로 "무엇을 빼거나 미룰지"를 함께 정하자고 제안하세요.', axis: '③ 전략', sample: '이걸 어떻게 그 일정에 다 해요? 계속 이것저것 추가하시면 저는 못합니다. 안 돼요 그냥.', opener: '아 이 기능도 이번에 같이 들어가면 좋을 것 같은데, 일정은 그대로 가능하죠?', rubric: { context: ['감정적 거부 또는 무한 수용으로 경계가 무너짐', '난색은 표하나 트레이드오프가 불명확', '요구 가치 인정 + 일정·품질 영향 + 우선순위 재조정 제안'], register: ['짜증·단정 또는 지나친 순응', '정중하나 다소 방어적', '협업자다운 담백하고 단단한 톤'], strategy: ['거절만 하고 대안 없음', '영향은 말하나 선택지 부족', '영향 설명→"빼거나 미룰 것" 선택지→합의 제안 순으로'] } },
+  { id: 'dv3', roles: ['개발자·IT'], rel: '동료 개발자', title: '코드 리뷰에서 문제 지적', counterpart: '동료가 올린 PR (지적이 인신공격처럼 들리면 방어적이 됨)', goal: '코드의 문제를 사람에 대한 공격이 아니게 지적하고 개선을 제안한다', tension: '직설적이면 상처, 에두르면 문제가 안 고쳐짐 — 코드와 사람 분리', direction: '코드(결과물)를 주어로 삼아 구체적 근거·재현 상황을 들고, 명령이 아니라 제안·질문 형태로 남기세요.', axis: '② 격식', sample: '이걸 코드라고 짰어요? 이렇게 하면 당연히 터지죠. 다시 하세요.', opener: null, rubric: { context: ['사람을 겨냥·조롱해 방어를 유발', '지적은 하나 근거·재현이 부족', '코드를 주어로 + 구체 근거/재현 + 개선 방향 제안'], register: ['비아냥·명령조 또는 지나치게 애매', '정중하나 다소 모호', '동료다운 담백하고 존중 있는 톤'], strategy: ['문제만 던지고 대안 없음', '지적은 있으나 제안이 약함', '문제 지점→근거→대안/질문 순으로 남김'] } },
+
+  { id: 'sl1', roles: ['영업·세일즈'], rel: '가망 고객', title: '망설이는 고객 팔로업', counterpart: '관심은 있으나 결정을 미루는 잠재 고객 (압박하면 이탈함)', goal: '부담을 주지 않으면서 다음 단계로 자연스럽게 연결한다', tension: '조르면 부담·이탈, 방치하면 잊힘 — 밀당의 균형', direction: '지난 대화를 상기시키고, 고객의 관심사에 맞는 가치를 한 가지만 짚은 뒤, 부담 없는 선택지(자료·짧은 통화)를 제안하세요.', axis: '① 맥락', sample: '고객님 결정하셨어요?? 지금 안 하시면 이 가격 진짜 다시 없어요!! 오늘까지 꼭 연락 주세요!!', opener: '음… 좀 더 생각해보고 연락드릴게요.', rubric: { context: ['고객 속도 무시·공포 마케팅으로 압박', '팔로업은 하나 고객 관심사와 연결이 약함', '지난 맥락 상기 + 고객 관심사에 맞춘 가치 + 부담 없는 다음 스텝'], register: ['들뜬 느낌표·과장 또는 무성의', '정중하나 다소 판매 톤', '신뢰를 주는 담백하고 프로다운 톤'], strategy: ['마감 압박만 반복', '제안은 있으나 선택지 부담', '가치 한 가지→가벼운 선택지→결정권 위임 순으로'] } },
+  { id: 'sl2', roles: ['영업·세일즈'], rel: '영업 상사', title: '실적 압박 상사에게 진행 보고', counterpart: '숫자로 관리하는 영업 상사 (변명과 막연한 낙관을 싫어함)', goal: '부진한 실적을 솔직히 보고하되 대책과 함께 신뢰를 유지한다', tension: '변명하면 무능해 보이고, 근거 없이 "잘 될 것"이면 신뢰 상실', direction: '숫자(현황)를 먼저 있는 그대로, 부진 원인을 변명 아닌 분석으로, 그리고 이번 주 구체적 액션을 제시하세요.', axis: '③ 전략', sample: '팀장님 이번 달 좀 힘든데요… 시장이 안 좋아서요. 그래도 열심히 하고 있으니까 곧 될 거예요!', opener: '이번 달 실적 어떻게 돼가요? 목표 대비 지금 어디예요?', rubric: { context: ['외부 탓·막연한 낙관으로 실체 없음', '현황은 전하나 원인·대책이 흐림', '숫자 현황 + 원인 분석 + 구체적 다음 액션'], register: ['변명조·하소연 또는 무뚝뚝', '존댓말이나 다소 두루뭉술', '담백하고 책임 있는 보고체'], strategy: ['"열심히"만 있고 계획 없음', '대책은 있으나 구체성 부족', '현황→원인→이번 주 실행 계획 순으로 명료'] } },
+  { id: 'sl3', roles: ['영업·세일즈'], rel: '불만 고객', title: '환불·컴플레인 고객 응대', counterpart: '기대와 달랐다며 환불·보상을 요구하는 고객 (감정이 격해짐)', goal: '관계를 지키며 회사 정책 안에서 해결책을 찾는다', tension: '다 들어주면 손해·선례, 규정만 내세우면 관계·평판 손상', direction: '먼저 불편에 진심으로 공감하고, 사실·정책을 부드럽게 설명한 뒤, 정책 안에서 가능한 최선의 대안을 제시하세요.', axis: '① 맥락', sample: '그건 환불 규정상 안 됩니다. 구매하실 때 다 동의하셨잖아요. 저희 잘못 아니에요.', opener: '이거 생각했던 거랑 완전 다른데요. 당장 환불해 주세요.', rubric: { context: ['공감 없이 규정·책임 회피만', '대응은 하나 공감이 형식적', '진심 공감 + 사실·정책 설명 + 정책 내 최선 대안'], register: ['차갑거나 따지는 톤 또는 무조건 굽신', '정중하나 다소 방어적', '침착하고 따뜻하되 분명한 응대 톤'], strategy: ['거절만 하고 대안 없음', '설명은 있으나 해결책 약함', '공감→사실→가능한 대안/보상 순으로'] } },
+
+  { id: 'gv1', roles: ['공무원·공공'], rel: '민원인', title: '민원인에게 불가 사유 안내', counterpart: '요청이 규정상 어려운 민원인 (거절을 개인적 홀대로 받아들이기 쉬움)', goal: '안 되는 사유를 규정 근거와 함께 명확하되 정중하게 안내한다', tension: '딱딱하면 냉대로, 애매하면 헛된 기대 — 공정성과 배려의 균형', direction: '먼저 요청 취지를 이해했음을 밝히고, 불가 사유를 규정 근거와 함께 분명히, 그리고 가능한 대안·절차를 안내하세요.', axis: '① 맥락', sample: '그건 원래 안 돼요. 규정에 없어요. 다음 분 오세요.', opener: '아니 이게 왜 안 된다는 거예요? 다른 데서는 해준다던데?', rubric: { context: ['취지 무시·근거 없이 "안 된다"만 통보', '사유는 대나 근거·대안이 흐림', '요청 취지 이해 + 규정 근거 명시 + 가능한 대안·절차 안내'], register: ['사무적·냉담 또는 과한 관료체', '정중하나 다소 딱딱', '공적이되 따뜻한 안내 톤'], strategy: ['거절로 끝나고 다음 경로 없음', '안내는 있으나 대안 부족', '공감→불가 근거→대안/문의처 순으로'] } },
+  { id: 'gv2', roles: ['공무원·공공'], rel: '상급자·상급기관', title: '상급기관에 보고·공문', counterpart: '상급기관·상급자 (형식과 정확성을 중시하고 누락에 민감함)', goal: '사안을 정확한 형식과 핵심 위주로 보고한다', tension: '장황하면 핵심이 묻히고, 형식이 어긋나면 신뢰가 흔들림', direction: '두괄식으로 결론(사안·조치 필요 사항)을 먼저 밝히고, 경위·현황을 사실 위주로, 건의·요청 사항을 분명히 구분하세요.', axis: '② 격식', sample: '안녕하세요~ 저희 쪽에 좀 문제가 생겼는데요, 어떻게 해야 할지 몰라서 일단 연락드려요. 도와주세요!', opener: null, rubric: { context: ['핵심·조치사항 불명, 사견과 사실 혼재', '보고는 하나 경위·요청이 뒤섞임', '결론(사안·요청) 두괄 + 경위·현황 사실 + 건의 구분'], register: ['구어체·가벼움 또는 지나친 만연체', '정중하나 형식이 흐트러짐', '공문에 맞는 간결·정확한 공적 문체'], strategy: ['상황 나열로 요지 실종', '정보는 있으나 배열 흐트러짐', '결론→경위→요청 순으로 명료하게'] } },
+  { id: 'gv3', roles: ['공무원·공공'], rel: '악성 민원', title: '반복·격앙 민원 응대', counterpart: '언성을 높이며 같은 요구를 반복하는 민원인 (감정이 격해진 상태)', goal: '감정을 진정시키되 규정과 응대자의 선을 지킨다', tension: '계속 받아주면 업무 마비·선례, 방어적이면 폭발 — 침착함이 관건', direction: '감정은 인정하되 요구의 반복에 휘말리지 말고, 규정과 이미 안내된 사실을 일관되게, 필요 시 정식 절차(이의신청 등)로 안내하세요.', axis: '① 맥락', sample: '아 그건 아까도 말씀드렸잖아요. 몇 번을 말해요. 자꾸 이러시면 저도 어쩔 수 없어요.', opener: '내가 몇 번을 왔는데 아직도 안 된다는 게 말이 돼? 책임자 불러!', rubric: { context: ['감정 무시·짜증으로 대립 격화', '대응은 하나 공감 없이 규정만', '감정 인정 + 일관된 사실·규정 + 정식 절차 안내'], register: ['맞받아치거나 위축', '정중하나 다소 감정 노출', '흔들리지 않는 침착·정중한 톤'], strategy: ['같은 말 반복·감정 소모', '설명은 있으나 다음 절차 없음', '공감→일관된 안내→정식 절차/책임자 연결 순으로'] } },
+
+  { id: 'ds1', roles: ['디자이너·크리에이터'], rel: '클라이언트', title: '모호한 피드백 구체화 요청', counterpart: '"느낌이 안 산다"식 추상적 피드백만 주는 클라이언트', goal: '막연한 피드백을 작업 가능한 구체적 방향으로 끌어낸다', tension: '되묻기가 무능·따지는 것으로 보일까 조심, 그러나 짐작 수정은 무한 반복', direction: '피드백을 이해하려는 태도를 보이며, 참고 사례·구체 기준(색·톤·용도)을 여쭤 방향을 좁히고, 다음 시안 범위를 합의하세요.', axis: '① 맥락', sample: '음… 어떤 느낌으로 해달라는 건지 잘 모르겠는데 그냥 알아서 다시 해볼게요.', opener: '음 뭔가… 이게 아닌데. 좀 더 세련되고 고급스럽게 안 될까요?', rubric: { context: ['짐작만으로 재작업하거나 되묻지 못해 방향 상실', '되묻긴 하나 질문이 막연', '이해 태도 + 참고 사례/구체 기준 질문 + 다음 범위 합의'], register: ['위축·수동적이거나 따지는 톤', '정중하나 다소 소극적', '전문가다운 담백하고 주도적인 톤'], strategy: ['막연한 재작업 약속', '질문은 있으나 초점 부족', '이해 확인→구체 기준 질문→시안 범위 합의 순으로'] } },
+  { id: 'ds2', roles: ['디자이너·크리에이터'], rel: '클라이언트', title: '무리한 수정 요구 범위 조율', counterpart: '계약 범위를 넘는 수정을 계속 요청하는 클라이언트', goal: '추가 수정이 별건임을 알리고 범위·비용을 정중히 조율한다', tension: '을의 위치로 다 받으면 손해, 뻣뻣하면 관계 악화', direction: '수정 취지를 인정하되, 계약 범위(횟수·항목)를 근거로 이번 요청이 추가건임을 담담히 짚고, 비용·일정 옵션을 제시하세요.', axis: '③ 전략', sample: '이것도 해드리고… 저것도 그냥 해드릴게요 뭐. 원래 이 정도는 서비스로 해드려야죠~', opener: '아 이 부분도 좀 바꿔주시고, 이왕 하는 김에 이것도 같이 부탁드려요.', rubric: { context: ['범위·대가 감각 없이 무한 수용', '난색은 표하나 범위 근거가 약함', '수정 취지 인정 + 계약 범위 근거 + 추가건 조건 안내'], register: ['지나치게 굽신·가벼움 또는 뻣뻣', '정중하나 경계 흐림', '전문가답게 정중하고 단단한 톤'], strategy: ['모호한 수용·무료 약속', '경계는 있으나 옵션 부족', '수용 범위→추가건 구분→비용/일정 옵션 순으로'] } },
+  { id: 'ds3', roles: ['디자이너·크리에이터'], rel: '협업자', title: '외주·협업자에게 수정 요청', counterpart: '함께 일하는 외주·에디터 (대등한 관계, 지시조면 마찰)', goal: '결과물 수정을 존중하며 명확히 요청한다', tension: '두루뭉술하면 재작업 반복, 지시조면 관계 손상 — 명확함과 존중', direction: '좋았던 점을 먼저 짚고, 수정할 부분을 구체적 근거와 함께, 판단 여지를 남긴 제안 형태로 전하세요.', axis: '② 격식', sample: '이거 이렇게 하면 안 되고요, 그냥 다 다시 해주세요. 내일까지요.', opener: null, rubric: { context: ['일방 지시·통보로 협업자 존중 없음', '요청은 하나 근거·좋은 점 언급 부족', '좋은 점 언급 + 구체 근거로 수정 지점 + 판단 여지'], register: ['명령조·차가움 또는 지나치게 애매', '정중하나 다소 사무적', '대등한 협업자다운 존중 있는 톤'], strategy: ['"다시"만 있고 방향 없음', '요청은 있으나 구체성 부족', '긍정→구체 수정 지점·근거→기한 협의 순으로'] } },
+
+  { id: 'ns4', roles: ['간호사·의료직'], rel: '타 부서·동료', title: '타 부서에 검사·처치 협조 요청', counterpart: '검사실·약국 등 타 부서 담당자 (각자 밀린 일이 있어 우선순위 경쟁)', goal: '환자 검사·투약을 제때 진행하도록 협조를 구한다', tension: '급하다고 밀어붙이면 마찰, 저자세면 우선순위에서 밀림', direction: '환자 상태의 시급성을 근거로 우선순위를 정중히 부탁하고, 상대 사정을 물으며 대안 시간을 함께 잡으세요.', axis: '② 격식', sample: '거기 지금 이거 빨리 좀 해주세요. 우리 환자 급하다니까요.', opener: null, rubric: { context: ['상대 부서 사정 무시·재촉만', '요청은 하나 시급성 근거가 약함', '환자 시급성 근거 + 상대 사정 배려 + 우선순위 부탁'], register: ['명령조·짜증 또는 지나친 저자세', '정중하나 다소 일방적', '동료 부서에 맞는 정중·명확한 협조 톤'], strategy: ['통보·대안 없음', '요청은 있으나 시간 조율 부족', '시급성→구체 요청→대안 시간 순으로'] } },
+  { id: 'ns5', roles: ['간호사·의료직'], rel: '후배 간호사', title: '후배의 실수 피드백', counterpart: '실수를 한 신규 간호사 (위축되기 쉽고 자책 중)', goal: '실수를 바로잡되 위축시키지 않고 성장으로 잇는다', tension: '몰아세우면 위축·은폐, 넘어가면 안전사고 반복', direction: '무슨 일이 있었는지 사실을 먼저 확인하고, 환자 안전 관점에서 개선점을 짚되, 다음에 어떻게 할지 함께 정하세요.', axis: '③ 전략', sample: '너 이거 또 이렇게 했어? 정신 안 차려? 이러다 사고 나.', opener: null, rubric: { context: ['비난·위협으로 위축시킴', '지적은 하나 개선 경로 없음', '사실 확인 + 안전 관점 개선점 + 다음 행동 합의'], register: ['질책조·모욕 또는 지나치게 얼버무림', '단호하나 다소 차가움', '선배다운 단단하되 지지하는 톤'], strategy: ['혼내고 끝남', '지적은 있으나 방법 부재', '사실→개선점→재발 방지책 순으로'] } },
+
+  { id: 'tc4', roles: ['교사·강사'], rel: '동료 교사', title: '동료 교사에게 협조·자료 부탁', counterpart: '같은 학년·교과 동료 교사 (각자 수업·업무로 바쁨)', goal: '수업 자료·업무 분담 등 협조를 대등하게 부탁한다', tension: '당연시하면 얌체, 지나치게 굽히면 어색 — 품앗이 균형', direction: '무엇이 왜 필요한지 짧게 밝히고, 상대 부담을 인정하며, 다음에 갚을 여지를 두어 부탁으로 표현하세요.', axis: '③ 전략', sample: '샘 그 자료 좀 보내줘요. 나 시간 없어서. 오늘 안에요.', opener: null, rubric: { context: ['당연시·통보·상대 부담 무시', '부탁은 하나 배려 약함', '필요 이유 + 상대 부담 인정 + 상호성'], register: ['명령조 또는 지나치게 굽신', '무난하나 다소 일방적', '동료다운 편안하고 예의 있는 톤'], strategy: ['통보·구체 없음', '부탁은 있으나 조율 부족', '이유→구체 요청→감사/품앗이 순으로'] } },
+  { id: 'tc5', roles: ['교사·강사'], rel: '학부모', title: '학부모 단체방 공지·안내', counterpart: '반 전체 학부모 (해석이 제각각이고 민감하게 받아들이기 쉬움)', goal: '안내 사항을 오해 없이 명확하고 정중하게 전달한다', tension: '너무 딱딱하면 냉담, 너무 풀어지면 가벼워 보임 — 공적 톤', direction: '핵심(무엇을·언제까지)을 먼저 분명히, 필요한 준비물·유의점을 목록으로, 마무리는 정중한 인사로 정리하세요.', axis: '① 맥락', sample: '내일 준비물 챙겨 보내주세요~ 안 가져오면 수업 못 해요!! 꼭이요!!', opener: null, rubric: { context: ['핵심 흐릿·압박조로 불안 유발', '안내는 하나 정보 일부 누락', '무엇을·언제까지 명확 + 준비물/유의점 정리 + 학부모 입장 배려'], register: ['가벼운 반말투·느낌표 남발 또는 관공서식 냉담', '정중하나 다소 산만', '공적이되 따뜻한 공지 톤'], strategy: ['정보 나열·요지 흐림', '안내는 있으나 구조 부족', '핵심→세부 목록→정중한 마무리 순으로'] } },
+
+  { id: 'dv4', roles: ['개발자·IT'], rel: '팀 채널', title: '배포 지연·장애 상황 공지', counterpart: '개발·운영 동료들이 모인 팀 채널 (빠른 상황 파악이 필요함)', goal: '장애·지연 상황과 영향, 대응 계획을 신속·정확히 공유한다', tension: '축소·변명하면 신뢰 하락, 장황하면 대응이 늦어짐', direction: '무슨 일이 언제부터, 영향 범위, 현재 조치와 예상 복구 시점을 사실 위주로 두괄식으로 공유하세요.', axis: '① 맥락', sample: '어… 지금 뭔가 좀 이상한 것 같은데 저도 확인 중이라 잘 모르겠어요. 일단 보고 있을게요.', opener: null, rubric: { context: ['영향·시점 불명, 상황 파악 불가', '공유는 하나 영향 범위·조치 흐림', '발생 시점·영향 범위·현재 조치·예상 복구를 명확히'], register: ['우물쭈물 또는 과한 사족', '정중하나 다소 장황', '침착하고 간결한 상황 공유체'], strategy: ['상황만 던지고 계획 없음', '정보는 있으나 배열 흐트러짐', '요약→영향→조치→ETA 순으로'] } },
+  { id: 'dv5', roles: ['개발자·IT'], rel: '신입 개발자', title: '신입의 질문에 답하기', counterpart: '막힌 부분을 물어온 신입 개발자 (틀린 질문일까 위축된 상태)', goal: '문제를 해결해주되 스스로 학습하도록 방향을 잡아준다', tension: '다 떠먹여주면 성장 저해, 무시·핀잔이면 질문을 닫음', direction: '질문을 존중하고 핵심을 짚어주되, 답을 통째로 주기보다 어디를 어떻게 보면 되는지 힌트·자료로 안내하세요.', axis: '② 격식', sample: '이걸 몰라요? 구글에 치면 다 나오는데. 그냥 검색해보세요.', opener: null, rubric: { context: ['핀잔·무시로 질문을 위축시킴', '답은 하나 학습 여지 없이 통째로', '질문 존중 + 핵심 안내 + 스스로 볼 방향/자료 제시'], register: ['가르치려 들거나 냉담', '친절하나 다소 장황', '선배다운 편안하고 존중 있는 톤'], strategy: ['답만 던지거나 회피', '설명은 있으나 방향 부재', '핵심 짚기→힌트/자료→다음 스텝 순으로'] } },
+
+  { id: 'sl4', roles: ['영업·세일즈'], rel: '신규 거래처', title: '신규 거래처에 협업 제안', counterpart: '접점 없는 잠재 파트너사 담당자 (모르는 발신자의 제안에 경계함)', goal: '초면에 협업 가치를 간결히 전하고 미팅으로 연결한다', tension: '장황한 자기소개·과한 세일즈는 스팸으로 읽힘', direction: '누구인지·왜 연락했는지 한 줄로, 상대에게 줄 수 있는 구체적 가치 하나, 부담 없는 다음 스텝(짧은 미팅)을 제안하세요.', axis: '② 격식', sample: '안녕하세요!! 저희 완전 좋은 상품 있는데요 꼭 한번 보셔야 해요! 지금 연락 주시면 특별히 해드릴게요!!', opener: null, rubric: { context: ['자기 자랑·과장만, 상대 이득 불명', '소개는 하나 가치 제안 흐림', '간결한 소개 + 상대 관점 가치 + 부담 없는 제안'], register: ['들뜬 느낌표·과장 세일즈', '정중하나 다소 장황', '신뢰를 주는 담백한 비즈니스 톤'], strategy: ['일방 홍보·다음 스텝 없음', '제안은 있으나 부담 큼', '소개→가치→짧은 미팅 제안 순으로'] } },
+  { id: 'sl5', roles: ['영업·세일즈'], rel: '기존 고객', title: '가격·계약 조건 협상', counterpart: '할인·조건 변경을 요구하는 기존 고객 (관계는 유지하고 싶음)', goal: '무리한 요구에 선을 지키되 관계와 거래를 지킨다', tension: '다 깎아주면 수익·선례 손상, 딱 자르면 관계 악화', direction: '요구를 이해했음을 밝히고, 가능한 범위와 그 근거(가치·원가)를 제시하며, 대안(수량·기간 조건부 할인 등)으로 접점을 찾으세요.', axis: '③ 전략', sample: '아 그건 진짜 안 돼요. 그 가격엔 절대 못 해드려요. 다른 데 알아보셔도 그 가격 없어요.', opener: '이번에 좀 더 깎아주시면 안 돼요? 단골인데 그 정도는 해줘야죠.', rubric: { context: ['요구 무시·강경 거절로 관계 훼손', '난색은 표하나 근거·대안 약함', '요구 인정 + 가능 범위·근거 + 조건부 대안'], register: ['퉁명·단정 또는 무조건 수용', '정중하나 경계 흐림', '프로다운 정중하고 단단한 협상 톤'], strategy: ['거절만·접점 없음', '대안은 있으나 조건 불명', '이해→근거→조건부 대안 순으로'] } },
+
+  { id: 'gv4', roles: ['공무원·공공'], rel: '타 부서', title: '타 부서에 협조 요청 공문', counterpart: '협조가 필요한 타 부서 (고유 업무가 있고 추가 요청에 방어적)', goal: '업무 협조를 근거·기한과 함께 정중히 요청한다', tension: '통보조면 부서 간 마찰, 근거 약하면 후순위로 밀림', direction: '협조가 필요한 근거(사업·법령)와 구체적 요청 사항·기한을 명확히 하고, 상대 부서 부담을 배려하는 문구를 더하세요.', axis: '③ 전략', sample: '이거 그쪽 업무니까 알아서 처리해서 내일까지 회신 주세요.', opener: null, rubric: { context: ['책임 전가·통보, 근거 없음', '요청은 하나 근거·기한 흐림', '협조 근거 + 구체 요청·기한 + 상대 부담 배려'], register: ['명령조·떠넘기기 또는 지나친 저자세', '정중하나 다소 일방적', '부서 간 공적이고 협력적인 문체'], strategy: ['통보·조율 없음', '요청은 있으나 배열 흐트러짐', '근거→요청 사항→기한/협의 순으로'] } },
+  { id: 'gv5', roles: ['공무원·공공'], rel: '주민·시민', title: '주민 공지·설명문 작성', counterpart: '정책·공사 등에 영향을 받는 주민 (불편·불신을 느끼기 쉬움)', goal: '변경·불편 사항을 이해와 협조를 구하며 안내한다', tension: '관공서 문투로 딱딱하면 반발, 두루뭉술하면 혼선', direction: '무엇이·언제·왜 바뀌는지 쉬운 말로 먼저, 주민 불편에 대한 양해와 대안·문의처를 함께 안내하세요.', axis: '① 맥락', sample: '○○ 공사로 인하여 불편이 초래되더라도 이는 불가피한 사항이오니 주민 여러분의 양해를 바랍니다. 이상.', opener: null, rubric: { context: ['일방 통보·주민 불편 공감 없음', '안내는 하나 이유·대안 흐림', '무엇·언제·왜 쉽게 + 불편 양해 + 대안/문의처'], register: ['딱딱한 관공서체·냉담', '정중하나 다소 사무적', '공적이되 주민 눈높이의 따뜻한 안내체'], strategy: ['정보 나열·배려 없음', '안내는 있으나 구조 부족', '핵심→이유→양해·문의처 순으로'] } },
+
+  { id: 'ds4', roles: ['디자이너·크리에이터'], rel: '신규 클라이언트', title: '견적·제안서 첫 발송', counterpart: '작업을 의뢰하려는 신규 클라이언트 (비용·범위에 민감하고 비교 중)', goal: '작업 범위·비용·일정을 신뢰감 있게 제안한다', tension: '너무 낮추면 저평가·손해, 뻣뻣하면 계약 무산', direction: '이해한 요구를 먼저 정리해 보이고, 범위·산출물·비용·일정을 명확히 구분해 제시하며, 근거로 신뢰를 주세요.', axis: '② 격식', sample: '뭐 대충 이 정도면 되죠? 가격은 알아서 잘 해드릴게요. 그냥 맡겨주세요~', opener: null, rubric: { context: ['요구 파악 없이 두루뭉술', '제안은 하나 범위·산출물 흐림', '요구 정리 + 범위·산출물·비용·일정 구분 + 근거'], register: ['지나치게 가볍거나 사무적으로 차가움', '정중하나 다소 모호', '전문가다운 신뢰감 있는 제안 톤'], strategy: ['뭉뚱그린 견적', '항목은 있으나 근거 부족', '이해 확인→항목별 제안→근거/다음 스텝 순으로'] } },
+  { id: 'ds5', roles: ['디자이너·크리에이터'], rel: '팬·구독자', title: '악성 댓글·컴플레인 응대', counterpart: '작업물·콘텐츠에 날 선 불만을 표한 구독자 (공개된 자리라 파급이 큼)', goal: '감정에 휘말리지 않고 품위 있게 대응해 신뢰를 지킨다', tension: '감정적으로 맞받으면 논란 확산, 침묵하면 오해 고착', direction: '비난과 정당한 피드백을 구분하고, 사실은 담담히 정정하되, 무례에는 선을 지키며 품위 있게 응답하세요.', axis: '① 맥락', sample: '뭘 알고나 말하세요. 그쪽이 뭘 안다고 함부로 평가해요? 어이가 없네 진짜.', opener: '이거 완전 별로임. 이 정도밖에 못 하면서 돈 받는 거 맞아요?', rubric: { context: ['감정적 반격으로 논란 키움', '대응은 하나 감정 노출', '비난/피드백 구분 + 사실 정정 + 품위 유지'], register: ['빈정·맞받아치기 또는 굴욕적 사과', '정중하나 다소 방어적', '침착하고 품위 있는 공개 응대 톤'], strategy: ['감정 소모·확산', '해명은 있으나 선 없음', '감사/사실→정정→선 긋기 순으로 담담하게'] } },
 ];
 
-const REL_HINTS = { '교수': '신중한 완충 + 자기 귀속이 안전 구간', '조교·행정': '간결·정확·필요 정보 완비가 3점', '동료(조원)': "'적절'의 방향이 뒤집힘 — 과공은 감점" };
+const REL_HINTS = { '교수': '신중한 완충 + 자기 귀속이 안전 구간', '조교·행정': '간결·정확·필요 정보 완비가 3점', '동료(조원)': "'적절'의 방향이 뒤집힘 — 과공은 감점", '환자 보호자': '공감 먼저 + 확정/미확정 구분이 핵심', '담당 의사': 'SBAR식 간결·정확 — 장황함은 감점', '불만 환자': '공감→사실→선(線) 제시, 규정은 방패가 아님', '학부모': '사실만 담담히 — 가정 탓은 방어를 부름', '학생': '행동과 인격 분리가 3점', '비개발 상사·기획': '결론·비유 먼저, 전문용어는 감점', 'PM·기획자': '트레이드오프 제시가 핵심', '동료 개발자': '코드를 주어로 — 사람 겨냥은 감점', '가망 고객': '압박은 이탈 — 부담 없는 선택지가 3점', '영업 상사': '숫자·원인·액션, 막연한 낙관은 감점', '민원인': '규정 근거 + 대안 안내가 3점', '상급자·상급기관': '두괄식·정확한 공적 문체', '악성 민원': '일관됨과 침착함 — 감정 노출은 감점', '클라이언트': '구체 기준 질문 + 범위 근거가 핵심', '협업자': '대등한 존중 — 지시조는 감점', '타 부서·동료': '시급성 근거 + 상대 사정 배려', '후배 간호사': '안전 관점 개선점 — 위축은 은폐를 부름', '동료 교사': '상호성(품앗이) 감각이 핵심', '팀 채널': '두괄식 상황 공유 — 축소는 감점', '신입 개발자': '답을 통째로 주면 감점 — 방향을 줌', '신규 거래처': '간결한 가치 제안, 과한 세일즈는 감점', '기존 고객': '조건부 대안으로 접점 찾기', '타 부서': '협조 근거 + 기한, 떠넘기기는 감점', '주민·시민': '쉬운 말 + 양해·문의처가 3점', '신규 클라이언트': '범위·산출물 구분 + 근거', '팬·구독자': '비난과 피드백 구분, 감정 노출은 감점' };
 
 const THEMES = {
   '소프트 블루': { '--bg': '#f4f7fa', '--surface': '#ffffff', '--ink': '#182430', '--sub': '#5b6b7a', '--line': '#dde5ec', '--accent': '#2e6da8', '--accent-ink': '#ffffff', '--accent-soft': '#e3edf6', '--good': '#2e8b62', '--good-soft': '#e2f1e9', '--warn': '#b98a2f', '--warn-soft': '#f7edda', '--bad': '#bf4545', '--bad-soft': '#f7e3e1', '--side': '#13293a', '--side-ink': '#cfe0ee', '--side-dim': '#7d95a8' },
@@ -690,6 +774,24 @@ const STORE_KEY = 'malgyeol-proto-v1';
 const KEY_STORE = 'uncoach-gemini-key';
 const NO_KEY_MSG = 'Gemini API 키가 필요합니다. 왼쪽 사이드바의 "설정"에서 키를 입력해주세요.';
 
+// Firebase Auth 오류 코드 → 한국어 안내
+const AUTH_MSG = {
+  'auth/invalid-email': '이메일 형식이 올바르지 않습니다.',
+  'auth/missing-password': '비밀번호를 입력하세요.',
+  'auth/weak-password': '비밀번호는 6자 이상이어야 합니다.',
+  'auth/email-already-in-use': '이미 가입된 이메일입니다. 로그인해 주세요.',
+  'auth/invalid-credential': '이메일 또는 비밀번호가 올바르지 않습니다.',
+  'auth/wrong-password': '비밀번호가 올바르지 않습니다.',
+  'auth/user-not-found': '가입되지 않은 이메일입니다.',
+  'auth/too-many-requests': '시도가 너무 많습니다. 잠시 후 다시 시도해주세요.',
+  'auth/popup-closed-by-user': '구글 로그인이 취소되었습니다.',
+  'auth/popup-blocked': '팝업이 차단되었습니다. 브라우저 팝업 허용 후 다시 시도해주세요.',
+  'auth/credential-already-in-use': '이미 사용 중인 계정입니다. 로그인해 주세요.',
+  'auth/operation-not-allowed': '이 로그인 방식이 아직 활성화되지 않았습니다.',
+};
+const authMsg = code => AUTH_MSG[code] || (code ? ('오류: ' + code) : '로그인 중 문제가 발생했습니다.');
+const hasFirebaseAuth = () => (typeof firebase !== 'undefined' && !!firebase.auth);
+
 // ── Gemini 호출 인프라 ────────────────────────────────────────────────────────
 // 두 가지 배포 시나리오를 같은 코드로 지원한다.
 //  (A) 서버리스 프록시가 있는 배포(Vercel/Netlify 등): 키는 서버 환경변수에만 두고
@@ -739,10 +841,11 @@ function friendlyError(status, data) {
 
 class Component extends DCLogic {
   state = {
-    screen: 'onboarding', obRole: null, obGoal: null,
+    screen: 'login', obRole: null, obAge: null, obGender: null,
+    authMode: 'login', authEmail: '', authPw: '', authError: null, authBusy: false,
     situationId: null, draft: '', phase: 'write', attempts: [], openerActive: false, thread: [], lastScores: null,
     error: null, profile: null, history: [], assets: [], toast: null,
-    customSits: [], showAllSits: false, apiKeyDraft: '',
+    customSits: [], showAllSits: false, apiKeyDraft: '', assetQuery: '',
     newSit: { title: '', rel: '', who: '', goal: '', tension: '' }, newSitPhase: 'form', newSitError: null, newSitPreview: null,
   };
 
@@ -756,9 +859,76 @@ class Component extends DCLogic {
     if (window.UncoachStore) {
       window.UncoachStore.loadBlob().then(r => {
         const s = r && r.state;
-        if (s && s.profile) this.setState({ profile: s.profile, history: s.history || [], assets: s.assets || [], customSits: s.customSits || [], screen: 'home' });
+        if (s && s.profile) { this.setState({ profile: s.profile, history: s.history || [], assets: s.assets || [], customSits: s.customSits || [], screen: 'home' }); return; }
+        // 프로필은 없지만 이미 로그인된 계정이면(재방문) 로그인 화면을 건너뛰고 개인정보 입력으로.
+        if (this.state.screen === 'login' && hasFirebaseAuth()) {
+          const u = firebase.auth().currentUser;
+          if (u && !u.isAnonymous) this.setState({ screen: 'profile' });
+        }
       }).catch(() => {});
     }
+  }
+
+  // ── 인증 (로그인 화면) ────────────────────────────────────────────────
+  // 로그인/회원가입 성공 후: 계정 데이터를 불러와 프로필이 있으면 홈, 없으면 개인정보 입력으로.
+  afterAuth() {
+    this.setState({ authBusy: false, authError: null, authPw: '' });
+    const route = (r) => {
+      const s = r && r.state;
+      if (s && s.profile) this.setState({ profile: s.profile, history: s.history || [], assets: s.assets || [], customSits: s.customSits || [], screen: 'home' });
+      else this.setState({ screen: 'profile' });
+    };
+    if (window.UncoachStore) window.UncoachStore.loadBlob().then(route).catch(() => route(null));
+    else route(null);
+  }
+  async authWithEmail() {
+    const email = (this.state.authEmail || '').trim();
+    const pw = this.state.authPw || '';
+    if (!email || !pw) { this.setState({ authError: '이메일과 비밀번호를 입력하세요.' }); return; }
+    if (!hasFirebaseAuth()) { this.afterAuth(); return; } // 로컬 실행(Firebase 없음): 게스트로 진행
+    const signup = this.state.authMode === 'signup';
+    this.setState({ authBusy: true, authError: null });
+    try {
+      const auth = firebase.auth();
+      const cur = auth.currentUser;
+      if (signup) {
+        const cred = firebase.auth.EmailAuthProvider.credential(email, pw);
+        if (cur && cur.isAnonymous) await cur.linkWithCredential(cred); // 익명 → 계정 연결(데이터 유지)
+        else await auth.createUserWithEmailAndPassword(email, pw);
+      } else {
+        await auth.signInWithEmailAndPassword(email, pw);
+      }
+      this.afterAuth();
+    } catch (e) {
+      // 익명 연결 중 이미 가입된 이메일이면 그냥 로그인으로 처리
+      if (signup && (e.code === 'auth/email-already-in-use' || e.code === 'auth/credential-already-in-use')) {
+        try { await firebase.auth().signInWithEmailAndPassword(email, pw); this.afterAuth(); return; }
+        catch (e2) { this.setState({ authBusy: false, authError: authMsg(e2 && e2.code) }); return; }
+      }
+      this.setState({ authBusy: false, authError: authMsg(e && e.code) });
+    }
+  }
+  async authWithGoogle() {
+    if (!hasFirebaseAuth()) { this.afterAuth(); return; }
+    this.setState({ authBusy: true, authError: null });
+    try {
+      const auth = firebase.auth();
+      const provider = new firebase.auth.GoogleAuthProvider();
+      const cur = auth.currentUser;
+      if (cur && cur.isAnonymous) {
+        try { await cur.linkWithPopup(provider); }
+        catch (e) { if (e.code === 'auth/credential-already-in-use') await auth.signInWithPopup(provider); else throw e; }
+      } else {
+        await auth.signInWithPopup(provider);
+      }
+      this.afterAuth();
+    } catch (e) {
+      this.setState({ authBusy: false, authError: authMsg(e && e.code) });
+    }
+  }
+  authGuest() {
+    // 로그인 없이 진행(Firebase가 있으면 이미 익명 세션으로 저장은 동작).
+    this.setState({ authBusy: false, authError: null, screen: this.state.profile ? 'home' : 'profile' });
   }
   componentDidUpdate() { this.applyTheme(); }
   applyTheme() {
@@ -833,6 +1003,25 @@ class Component extends DCLogic {
     this._tt = setTimeout(() => this.setState({ toast: null }), 2400);
   }
   combined() { return ((this.props.demoData ?? true) ? SEED_HISTORY : []).concat(this.state.history); }
+
+  copyText(t) {
+    const done = () => this.showToast('클립보드에 복사했습니다');
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(done).catch(() => this.showToast('복사에 실패했습니다')); return; }
+    } catch (e) {}
+    // 폴백: execCommand
+    try {
+      const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done();
+    } catch (e) { this.showToast('복사에 실패했습니다'); }
+  }
+  removeAsset(ref) {
+    if (!window.confirm('이 표현을 자산집에서 삭제할까요?')) return;
+    const assets = this.state.assets.filter(x => x !== ref);
+    this.setState({ assets });
+    this.persist({ assets });
+    this.showToast('표현을 삭제했습니다');
+  }
 
   getApiKey() {
     try { const k = localStorage.getItem(KEY_STORE); return k ? k.trim() : null; } catch (e) { return null; }
@@ -1007,17 +1196,17 @@ class Component extends DCLogic {
     }));
 
     // onboarding
-    const roles = [['대학생', '교수·조교·조원 사이의 격식 혼선'], ['대학원생', '지도교수·학회·행정 메일의 부담'], ['취준생', '처음 겪는 사회 격식 글이 두렵다'], ['사회초년생', '상사·거래처 메신저의 매 순간'], ['프리랜서·자영업', '클라이언트와의 거리 조절이 어렵다'], ['경력·이직', '새 조직의 말결이 낯설다']];
-    const goals = ['교수·조교 메일 격식', '팀플 소통 (부탁·독촉·거절)', '사회 격식 전반'];
+    const roles = [['대학생', '교수·조교·조원 사이의 격식 혼선'], ['대학원생', '지도교수·학회·행정 메일의 부담'], ['취준생', '처음 겪는 사회 격식 글이 두렵다'], ['사회초년생', '상사·거래처 메신저의 매 순간'], ['프리랜서·자영업', '클라이언트와의 거리 조절이 어렵다'], ['경력·이직', '새 조직의 말결이 낯설다'], ['간호사·의료직', '환자·보호자·의료진 사이의 감정과 정확성'], ['교사·강사', '학부모·학생·관리자 사이의 줄타기'], ['개발자·IT', '기획·비개발자에게 기술을 옮기는 말'], ['영업·세일즈', '고객·상사·거래처를 동시에 상대'], ['공무원·공공', '민원인과 상급기관 사이의 공적 언어'], ['디자이너·크리에이터', '모호한 피드백과 무리한 요구의 조율']];
+    const ages = ['10대', '20대', '30대', '40대', '50대 이상'];
+    const genders = ['여성', '남성', '밝히지 않음'];
     const roleCards = roles.map(([title, desc]) => ({
       title, desc, pick: () => this.setState({ obRole: title }),
-      style: S({ textAlign: 'left', background: st.obRole === title ? 'var(--accent-soft)' : 'var(--bg)', border: `1.5px solid ${st.obRole === title ? 'var(--accent)' : 'var(--line)'}`, borderRadius: '12px', padding: '14px 15px', transition: 'transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease', boxShadow: st.obRole === title ? '0 4px 14px rgba(46,109,168,0.16)' : 'none' }),
+      style: S({ textAlign: 'left', background: st.obRole === title ? 'var(--accent-soft)' : 'var(--bg)', border: `1.5px solid ${st.obRole === title ? 'var(--accent)' : 'var(--line)'}`, borderRadius: '12px', padding: '13px 14px', transition: 'transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease', boxShadow: st.obRole === title ? '0 4px 14px rgba(46,109,168,0.16)' : 'none' }),
     }));
-    const goalChips = goals.map(label => ({
-      label, pick: () => this.setState({ obGoal: label }),
-      style: S({ background: st.obGoal === label ? 'var(--accent)' : 'var(--bg)', color: st.obGoal === label ? 'var(--accent-ink)' : 'var(--ink)', border: `1.5px solid ${st.obGoal === label ? 'var(--accent)' : 'var(--line)'}`, borderRadius: '999px', padding: '9px 16px', fontSize: '13px', fontWeight: 600, transition: 'transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease, color .18s ease' }),
-    }));
-    const obReady = !!(st.obRole && st.obGoal);
+    const pillStyle = (on) => S({ background: on ? 'var(--accent)' : 'var(--bg)', color: on ? 'var(--accent-ink)' : 'var(--ink)', border: `1.5px solid ${on ? 'var(--accent)' : 'var(--line)'}`, borderRadius: '999px', padding: '9px 18px', fontSize: '13px', fontWeight: 600, transition: 'all .18s ease' });
+    const ageChips = ages.map(label => ({ label, pick: () => this.setState({ obAge: label }), style: pillStyle(st.obAge === label) }));
+    const genderChips = genders.map(label => ({ label, pick: () => this.setState({ obGender: label }), style: pillStyle(st.obGender === label) }));
+    const obReady = !!(st.obRole && st.obAge && st.obGender);
 
     // home stats
     const axStats = AXES.map((ax, i) => {
@@ -1112,10 +1301,47 @@ class Component extends DCLogic {
         deltaStyle: S({ fontSize: '12px', fontWeight: 700, marginTop: '6px', color: d > 0 ? 'var(--good)' : d < 0 ? 'var(--bad)' : 'var(--sub)' }),
       };
     });
+    // 상단 요약 통계: 세션 수 · 평균/최고/최근 총점
+    const totals = combined.map(s => totalOf(s.scores));
+    const avgTotal = totals.length ? Math.round(totals.reduce((a, b) => a + b, 0) / totals.length) : 0;
+    const bestTotal = totals.length ? Math.max(...totals) : 0;
+    const lastTotal = totals.length ? totals[totals.length - 1] : 0;
+    const firstTotal = totals.length ? totals[0] : 0;
+    const totalGain = lastTotal - firstTotal;
+    const statCard = (label, value, sub, subColor) => ({ label, value, sub, subStyle: S({ fontSize: '11.5px', fontWeight: 700, marginTop: '4px', color: subColor || 'var(--sub)' }) });
+    const progressStats = [
+      statCard('총 세션', `${totals.length}회`, combined.length > st.history.length ? '데모 포함' : '내 기록'),
+      statCard('평균 총점', `${avgTotal}점`, '전체 세션 평균'),
+      statCard('최고 총점', `${bestTotal}점`, '개인 최고 기록'),
+      statCard('최근 총점', `${lastTotal}점`, totalGain > 0 ? `첫 세션 대비 ▲ +${totalGain}` : totalGain < 0 ? `첫 세션 대비 ▼ ${totalGain}` : '변화 없음', totalGain > 0 ? 'var(--good)' : totalGain < 0 ? 'var(--bad)' : 'var(--sub)'),
+    ];
+    // 세션 기록 로그 (최신순)
+    const sessionLog = combined.slice().reverse().map(s => {
+      const ss = sits.find(x => x.id === s.sid) || SITS[0];
+      const tot = totalOf(s.scores);
+      return {
+        date: s.d, title: ss.title, rel: ss.rel,
+        total: `${tot}점`,
+        totalStyle: S({ fontSize: '13px', fontWeight: 800, flex: 'none', color: tot >= 80 ? 'var(--good)' : tot >= 55 ? 'var(--warn)' : 'var(--bad)' }),
+        chips: AXES.map(ax => ({ t: `${ax.num}${s.scores[ax.key]}`, style: chip(s.scores[ax.key]) })),
+        relStyle: S({ fontSize: '11px', fontWeight: 700, color: 'var(--sub)', background: 'var(--bg)', border: '1px solid var(--line)', padding: '2px 8px', borderRadius: '999px', flex: 'none', whiteSpace: 'nowrap' }),
+      };
+    });
 
-    const assetCards = ((this.props.demoData ?? true) ? SEED_ASSETS : []).concat(st.assets).slice().reverse().map(a => ({
-      text: a.text, date: a.date, sit: (sits.find(x => x.id === a.sid) || SITS[0]).title,
+    // assets — 검색·복사·삭제
+    const aq = (st.assetQuery || '').trim().toLowerCase();
+    const rawAssets = ((this.props.demoData ?? true) ? SEED_ASSETS.map(a => ({ a, demo: true })) : []).concat(st.assets.map(a => ({ a, demo: false })));
+    let assetItems = rawAssets.map(({ a, demo }) => {
+      const s = sits.find(x => x.id === a.sid) || SITS[0];
+      return { ref: a, demo, text: a.text, date: a.date, sit: s.title, rel: s.rel };
+    });
+    if (aq) assetItems = assetItems.filter(c => `${c.text} ${c.sit} ${c.rel}`.toLowerCase().includes(aq));
+    const assetCards = assetItems.slice().reverse().map(c => ({
+      text: c.text, date: c.date, sit: c.sit, rel: c.rel, canDelete: !c.demo,
+      copy: () => this.copyText(c.text),
+      remove: () => this.removeAsset(c.ref),
     }));
+    const assetTotalN = ((this.props.demoData ?? true) ? SEED_ASSETS.length : 0) + st.assets.length;
 
     const attemptsN = st.attempts.length;
     const canSave = hasResult && (allGood || !!lastAttempt.best);
@@ -1128,9 +1354,14 @@ class Component extends DCLogic {
       tagStyle: S({ fontSize: '11px', fontWeight: 700, color: 'var(--sub)', background: 'var(--bg)', border: '1px solid var(--line)', padding: '3px 9px', borderRadius: '999px', flex: 'none', whiteSpace: 'nowrap' }),
     })) : [];
 
+    // 로그인 화면
+    const authSignup = st.authMode === 'signup';
+    const authBusy = st.authBusy;
+
     return {
       // screens
-      isOnboarding: st.screen === 'onboarding',
+      isLogin: st.screen === 'login',
+      isProfileSetup: st.screen === 'profile',
       isHome: st.screen === 'home',
       isPicker: st.screen === 'picker',
       isTrain: st.screen === 'train',
@@ -1138,15 +1369,34 @@ class Component extends DCLogic {
       isAssets: st.screen === 'assets',
       isSettings: st.screen === 'settings',
       isNewSit: st.screen === 'newsit',
-      showSidebar: st.screen !== 'onboarding',
+      showSidebar: st.screen !== 'login' && st.screen !== 'profile',
       navItems,
-      profileLabel: st.profile ? `${st.profile.role} · ${st.profile.goal}` : '',
+      profileLabel: st.profile ? `${st.profile.role}${st.profile.age ? ' · ' + st.profile.age : ''}` : '',
       // 키 입력 UI는 설정 화면에 있다. 여기서 바로 지워버리면 다시 넣을 방법이 안 보인다.
       setApiKey: () => this.setState({ screen: 'settings' }),
+
+      // login
+      authTitle: authSignup ? '회원가입' : '로그인',
+      authEmail: st.authEmail,
+      authPw: st.authPw,
+      onAuthEmail: e => this.setState({ authEmail: e.target.value, authError: null }),
+      onAuthPw: e => this.setState({ authPw: e.target.value, authError: null }),
+      onAuthKey: e => { if (e.key === 'Enter' && !authBusy) { e.preventDefault(); this.authWithEmail(); } },
+      authHasError: !!st.authError, authErrorMsg: st.authError || '',
+      authBusy,
+      authSubmitLabel: authBusy ? '처리 중…' : (authSignup ? '회원가입' : '로그인'),
+      authSubmitStyle: S({ width: '100%', background: 'var(--accent)', color: 'var(--accent-ink)', border: 'none', borderRadius: '10px', padding: '12px', fontSize: '14px', fontWeight: 700, marginTop: '14px', opacity: authBusy ? 0.6 : 1 }),
+      authSubmit: () => this.authWithEmail(),
+      authGoogle: () => this.authWithGoogle(),
+      authToggle: () => this.setState({ authMode: authSignup ? 'login' : 'signup', authError: null }),
+      authToggleLabel: authSignup ? '이미 계정이 있으신가요? 로그인' : '계정이 없으신가요? 회원가입',
+      authGuest: () => this.authGuest(),
 
       // settings
       profileRole: st.profile ? st.profile.role : '-',
       profileGoal: st.profile ? st.profile.goal : '-',
+      profileAge: st.profile && st.profile.age ? st.profile.age : '-',
+      profileGender: st.profile && st.profile.gender ? st.profile.gender : '-',
       modelLabel: this.props.aiModel ?? '빠름 (flash)',
       apiKeyLabel: proxyState === 'present' ? '서버 프록시 사용 중 (입력 불필요)' : (this.getApiKey() ? '저장됨' : '미설정'),
       apiKeyDraft: st.apiKeyDraft,
@@ -1154,19 +1404,19 @@ class Component extends DCLogic {
       saveApiKeyBtn: () => this.saveApiKey(st.apiKeyDraft),
       historyCount: `${st.history.length}건`,
       assetCount: `${st.assets.length}개`,
-      reProfile: () => this.setState({ screen: 'onboarding', obRole: st.profile ? st.profile.role : null, obGoal: st.profile ? st.profile.goal : null }),
+      reProfile: () => this.setState({ screen: 'profile', obRole: st.profile ? st.profile.role : null, obAge: st.profile ? st.profile.age : null, obGender: st.profile ? st.profile.gender : null }),
       changeApiKey: () => this.resetApiKey(),
       clearHistory: () => { if (window.confirm('훈련 기록(궤적)을 모두 지울까요? 되돌릴 수 없습니다.')) { this.setState({ history: [] }); this.persist({ history: [] }); this.showToast('훈련 기록을 초기화했습니다'); } },
       clearAssets: () => { if (window.confirm('저장한 표현을 모두 비울까요? 되돌릴 수 없습니다.')) { this.setState({ assets: [] }); this.persist({ assets: [] }); this.showToast('자산집을 비웠습니다'); } },
-      logout: () => { if (window.confirm('로그아웃하면 이 기기에 저장된 프로필·훈련 기록·자산·내 상황이 모두 지워집니다. 계속할까요?')) { try { localStorage.removeItem(STORE_KEY); } catch (e) {} if (window.UncoachStore) window.UncoachStore.saveBlob({ profile: null, history: [], assets: [], customSits: [] }).catch(() => {}); this.setState({ profile: null, history: [], assets: [], customSits: [], showAllSits: false, obRole: null, obGoal: null, situationId: null, attempts: [], thread: [], draft: '', phase: 'write', screen: 'onboarding' }); } },
+      logout: () => { if (window.confirm('로그아웃하면 이 기기에 저장된 프로필·훈련 기록·자산·내 상황이 모두 지워집니다. 계속할까요?')) { try { localStorage.removeItem(STORE_KEY); } catch (e) {} if (window.UncoachStore) window.UncoachStore.saveBlob({ profile: null, history: [], assets: [], customSits: [] }).catch(() => {}); if (hasFirebaseAuth() && firebase.auth().currentUser && !firebase.auth().currentUser.isAnonymous) firebase.auth().signOut().catch(() => {}); this.setState({ profile: null, history: [], assets: [], customSits: [], showAllSits: false, obRole: null, obAge: null, obGender: null, situationId: null, attempts: [], thread: [], draft: '', phase: 'write', screen: 'login' }); } },
 
-      // onboarding
-      roleCards, goalChips,
+      // onboarding (개인정보)
+      roleCards, ageChips, genderChips,
       obNotReady: !obReady,
       obStartStyle: S({ width: '100%', background: obReady ? 'var(--accent)' : 'var(--line)', color: obReady ? 'var(--accent-ink)' : 'var(--sub)', border: 'none', borderRadius: '11px', padding: '14px', fontSize: '15px', fontWeight: 700, cursor: obReady ? 'pointer' : 'default', transition: 'all .2s ease', boxShadow: obReady ? '0 6px 18px rgba(46,109,168,0.28)' : 'none' }),
       startApp: () => {
         if (!obReady) return;
-        const profile = { role: st.obRole, goal: st.obGoal };
+        const profile = { role: st.obRole, age: st.obAge, gender: st.obGender, goal: (st.profile && st.profile.goal) || '사회 격식 전반' };
         this.setState({ profile, screen: 'home' });
         this.persist({ profile });
       },
@@ -1266,7 +1516,7 @@ class Component extends DCLogic {
       saveAsset: () => {
         const now = new Date();
         const text = (lastAttempt && lastAttempt.best) || st.draft.trim();
-        const assets = [...st.assets, { text, sid: st.situationId, date: `${now.getMonth() + 1}.${now.getDate()}` }];
+        const assets = [...st.assets, { id: 'a' + Date.now(), text, sid: st.situationId, date: `${now.getMonth() + 1}.${now.getDate()}` }];
         this.setState({ assets });
         this.persist({ assets });
         this.showToast('내 표현 자산집에 저장했습니다');
@@ -1275,11 +1525,19 @@ class Component extends DCLogic {
 
       // progress
       hasProgress: combined.length > 0, noProgress: combined.length === 0,
-      progressCols, legend, progressSummary,
+      progressCols, legend, progressSummary, progressStats,
+      sessionLog, hasSessionLog: sessionLog.length > 0,
       demoNote: (this.props.demoData ?? true) ? '(데모 데이터 포함 — Tweaks에서 끌 수 있습니다)' : '',
 
       // assets
-      hasAssets: assetCards.length > 0, noAssets: assetCards.length === 0, assetCards,
+      hasAssets: assetCards.length > 0, assetCards,
+      hasAnyAsset: assetTotalN > 0,
+      trueEmptyAssets: assetTotalN === 0,
+      assetQuery: st.assetQuery,
+      onAssetQuery: e => this.setState({ assetQuery: e.target.value }),
+      assetTotalN,
+      assetCountLabel: aq ? `검색 결과 ${assetCards.length}개 / 전체 ${assetTotalN}개` : `저장된 표현 ${assetTotalN}개`,
+      assetsEmptyByQuery: assetTotalN > 0 && assetCards.length === 0,
 
       // toast
       hasToast: !!st.toast, toastMsg: st.toast || '',
