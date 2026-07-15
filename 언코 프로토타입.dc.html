@@ -288,16 +288,43 @@ textarea{font-family:inherit;}
             </sc-if>
 
             <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column">
-              <div style="display:flex;align-items:baseline;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)">
-                <div style="font-size:12px;font-weight:700;letter-spacing:0.05em;color:var(--sub)">{{ composeTitle }}</div>
-                <div style="font-size:11.5px;color:var(--sub)">{{ attemptLabel }}</div>
-              </div>
+              <sc-if value="{{ isChatMedium }}">
+                <div style="display:flex;align-items:center;gap:11px;padding:12px 18px;border-bottom:1px solid var(--line)">
+                  <span style="{{ chatAvatarStyle }}">{{ chatEmoji }}</span>
+                  <span style="flex:1;min-width:0">
+                    <span style="font-size:14px;font-weight:700;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ chatName }}</span>
+                    <span style="{{ chatStatusStyle }}">{{ chatStatus }}</span>
+                  </span>
+                  <span style="font-size:11px;color:var(--sub);flex:none">{{ attemptLabel }}</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{ notChatMedium }}">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)">
+                  <div style="font-size:12px;font-weight:700;letter-spacing:0.05em;color:var(--sub)">{{ composeTitle }}</div>
+                  <div style="font-size:11.5px;color:var(--sub)">{{ attemptLabel }}</div>
+                </div>
+              </sc-if>
               <div style="display:flex;flex-direction:column;gap:10px;padding:16px 20px;min-height:96px;max-height:300px;overflow-y:auto;background:var(--bg)">
                 <sc-for list="{{ threadBubbles }}" as="tb" hint-placeholder-count="0">
                   <div style="{{ tb.wrapStyle }}">
-                    <sc-if value="{{ tb.showLabel }}"><span style="font-size:11px;color:var(--sub);padding:0 4px">{{ tb.label }}</span></sc-if>
-                    <div style="{{ tb.bubbleStyle }}">{{ tb.text }}</div>
-                    <sc-if value="{{ tb.canSpeak }}"><button onClick="{{ tb.speak }}" title="다시 듣기" style="align-self:flex-start;background:transparent;border:none;color:var(--sub);font-size:11.5px;cursor:pointer;padding:2px 4px" style-hover="color:var(--accent)">🔊 다시 듣기</button></sc-if>
+                    <sc-if value="{{ tb.emailCard }}">
+                      <div style="{{ tb.bubbleStyle }}">
+                        <div style="display:flex;align-items:center;gap:9px;margin-bottom:9px;padding-bottom:9px;border-bottom:1px solid var(--line)">
+                          <span style="{{ tb.avatarStyle }}">{{ tb.avatarEmoji }}</span>
+                          <span style="flex:1;min-width:0">
+                            <span style="font-size:13px;font-weight:700;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ tb.senderName }}</span>
+                            <span style="font-size:12px;color:var(--sub);display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ tb.subjectLine }}</span>
+                          </span>
+                        </div>
+                        <div style="font-size:13.5px;line-height:1.7;white-space:pre-wrap;color:var(--ink)">{{ tb.text }}</div>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ tb.plain }}">
+                      <sc-if value="{{ tb.showLabel }}"><span style="font-size:11px;color:var(--sub);padding:0 4px">{{ tb.label }}</span></sc-if>
+                      <div style="{{ tb.bubbleStyle }}">{{ tb.text }}</div>
+                      <sc-if value="{{ tb.canSpeak }}"><button onClick="{{ tb.speak }}" title="다시 듣기" style="align-self:flex-start;background:transparent;border:none;color:var(--sub);font-size:11.5px;cursor:pointer;padding:2px 4px" style-hover="color:var(--accent)">🔊 다시 듣기</button></sc-if>
+                      <sc-if value="{{ tb.hasRead }}"><span style="font-size:10.5px;color:var(--sub);padding:0 4px">{{ tb.readLabel }}</span></sc-if>
+                    </sc-if>
                   </div>
                 </sc-for>
                 <sc-if value="{{ showDraftBubble }}">
@@ -312,14 +339,17 @@ textarea{font-family:inherit;}
               </div>
               <div style="padding:14px 20px 20px;border-top:1px solid var(--line)">
                 <sc-if value="{{ isEmailMedium }}">
-                  <div style="border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden">
-                    <div style="display:flex;align-items:center;gap:8px;padding:9px 13px;border-bottom:1px solid var(--line);background:var(--bg)">
-                      <span style="font-size:12px;color:var(--sub);font-weight:600;width:52px;flex:none">받는사람</span>
-                      <span style="font-size:13px;color:var(--ink)">{{ emailTo }}</span>
+                  <div style="border:1px solid var(--line);border-radius:8px;margin-bottom:10px;overflow:hidden;background:var(--surface)">
+                    <div style="display:flex;align-items:center;gap:8px;padding:8px 13px;border-bottom:1px solid var(--line)">
+                      <span style="font-size:12px;color:var(--sub);font-weight:600;width:46px;flex:none">받는 사람</span>
+                      <span style="display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px">
+                        <span style="{{ emailToAvatarStyle }}">{{ emailToEmoji }}</span>
+                        <span style="font-size:12.5px;color:var(--ink);font-weight:600">{{ emailTo }}</span>
+                      </span>
                     </div>
-                    <div style="display:flex;align-items:center;gap:8px;padding:4px 13px">
-                      <span style="font-size:12px;color:var(--sub);font-weight:600;width:52px;flex:none">제목</span>
-                      <input value="{{ emailSubject }}" onChange="{{ onEmailSubject }}" placeholder="메일 제목을 입력하세요" style="flex:1;border:none;padding:8px 0;font-size:13.5px;background:transparent;color:var(--ink);outline:none">
+                    <div style="display:flex;align-items:center;gap:8px;padding:2px 13px">
+                      <span style="font-size:12px;color:var(--sub);font-weight:600;width:46px;flex:none">제목</span>
+                      <input value="{{ emailSubject }}" onChange="{{ onEmailSubject }}" placeholder="메일 제목을 입력하세요" style="flex:1;border:none;padding:9px 0;font-size:13.5px;font-weight:600;background:transparent;color:var(--ink);outline:none">
                     </div>
                   </div>
                 </sc-if>
@@ -824,6 +854,7 @@ const RUBRIC_SYSTEM = `당신은 한국어 '화용 능력' 채점 엔진입니�
 - 길이·리듬을 상황에 맞게 다양하게: 짧게 툭 던지기, 되묻기, 감정만 드러내기 등. 매번 새 정보를 억지로 넣지 마세요 — 사람은 그냥 "알겠어요" 한마디로 끝낼 때도 있습니다.
 - 내 초안이 위험(1점대)했다면: 무례하지 않게, 그러나 그 사람답게 살짝 불편함·당황·거리감을 자연스럽게 드러내세요(정색, 되물음, 말수 줄이기 등).
 - 대체로 적절(2~3점)했다면: 우호적으로 대화를 잇거나 자연스럽게 마무리하세요. 필요하면 다음 이야깃거리를 슬쩍 흘려도 좋습니다.
+- 감정을 자연스럽게 드러내세요 — 관계·상황이 허락하면 이모지(😊🙏😅), 물결(~), 말줄임(…), ㅋㅋ/ㅠㅠ 등을 가끔 섞어도 좋습니다. 편한 상대(동료·후배·친구)는 자유롭게, 격식 있는 상대(교수·상사·거래처·공식 응대)는 절제하거나 쓰지 마세요. 어느 쪽이든 남발은 금지 — 진짜 사람이 쓰는 만큼만.
 - 기본 1~2문장, 다만 인물과 상황이 그렇다면 짧은 한마디도 좋습니다.
 
 [출력 형식 — 아래 JSON만 출력, 다른 텍스트·마크다운 금지]
@@ -847,6 +878,25 @@ function parseLooseJson(raw) {
       .replace(/[‘’]/g, "'"); // 스마트 작은따옴표
     return JSON.parse(cleaned);
   }
+}
+
+// 상대 페르소나 → 아바타 이모지·표시 이름·색. 대화·메일 헤더에 사용.
+function personaOf(sit) {
+  const rel = (sit && sit.rel) || '';
+  const cp = (sit && sit.counterpart) || '';
+  const s = rel + ' ' + cp;
+  let emoji = '👤', color = '#5b6b7a';
+  if (/교수|지도|학회/.test(s)) { emoji = '🎓'; color = '#2e6da8'; }
+  else if (/상사|팀장|상급|대표|사장|점장/.test(s)) { emoji = '💼'; color = '#3d5a80'; }
+  else if (/거래처|파트너|바이어|협력사|클라이언트/.test(s)) { emoji = '🤝'; color = '#3d7d5f'; }
+  else if (/고객|불만|컴플|구매자|손님|구독|팬/.test(s)) { emoji = '🙎'; color = '#b98a2f'; }
+  else if (/인사|채용|면접|담당자/.test(s)) { emoji = '🧑‍💼'; color = '#2c3e50'; }
+  else if (/의사|환자|보호자|간호/.test(s)) { emoji = '🩺'; color = '#2e8b62'; }
+  else if (/조교|행정|공무|민원|주민/.test(s)) { emoji = '📋'; color = '#6b6a64'; }
+  else if (/부서|팀 채널|채널/.test(s)) { emoji = '👥'; color = '#5b6b7a'; }
+  else if (/후배|신입|조원|동료|학생|친구|또래/.test(s)) { emoji = '🧑'; color = '#4a86c5'; }
+  const name = (rel || cp.split('(')[0].split('—')[0].trim() || '상대').slice(0, 22);
+  return { name, emoji, color };
 }
 
 const STORE_KEY = 'malgyeol-proto-v1';
@@ -1461,6 +1511,8 @@ class Component extends DCLogic {
     const medium = sit.medium || 'chat';   // 'chat'(카톡형) | 'post'(공식 글·게시형) | 'email'(이메일형)
     const isPost = medium === 'post';
     const isEmail = medium === 'email';
+    const isChat = medium === 'chat';
+    const persona = personaOf(sit);
     const counterpartShort = (sit.counterpart || '').split('(')[0].split('—')[0].trim().slice(0, 24) || sit.rel;
     const lastAttempt = st.attempts[st.attempts.length - 1];
     const prevAttempt = st.attempts[st.attempts.length - 2];
@@ -1708,25 +1760,28 @@ class Component extends DCLogic {
       hasBackground: !!sit.background, sitBackground: sit.background || '',
       showTts: medium === 'chat',
       emailTo: counterpartShort,
+      emailToEmoji: persona.emoji,
+      emailToAvatarStyle: S({ width: '22px', height: '22px', borderRadius: '50%', background: persona.color, color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', flex: 'none' }),
       emailSubject: st.emailSubject,
       onEmailSubject: e => this.setState({ emailSubject: e.target.value, error: null }),
-      threadBubbles: st.thread.map(t => {
+      threadBubbles: st.thread.map((t, idx, arr) => {
         const them = t.from === 'them';
         if (isEmail) {
-          // 이메일형: 각 메시지를 메일 카드(보낸사람 + 제목 + 본문)로
-          const who = them ? counterpartShort : '나';
-          const subj = t.subject ? ` · 제목: ${t.subject}` : '';
+          // 이메일형(Outlook풍): 각 메시지를 보낸사람 아바타 + 이름 + 제목 + 본문 카드로
+          const avColor = them ? persona.color : 'var(--accent)';
           return {
-            text: t.text, isThem: them, speak: () => this.speak(t.text, sit), showLabel: true,
-            label: `✉ ${who}${subj}`,
+            emailCard: true, plain: false, text: t.text,
+            avatarEmoji: them ? persona.emoji : '🧑', senderName: them ? persona.name : '나',
+            subjectLine: t.subject ? t.subject : (them ? '회신' : '(제목 없음)'),
+            avatarStyle: S({ width: '30px', height: '30px', borderRadius: '50%', background: avColor, color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '15px', flex: 'none' }),
             wrapStyle: S({ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '5px', width: '100%' }),
-            bubbleStyle: S({ background: 'var(--surface)', border: '1px solid var(--line)', borderLeft: `3px solid ${them ? 'var(--sub)' : 'var(--accent)'}`, borderRadius: '4px 10px 10px 4px', padding: '12px 15px', fontSize: '13.5px', lineHeight: '1.7', color: 'var(--ink)', whiteSpace: 'pre-wrap' }),
+            bubbleStyle: S({ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '10px', padding: '14px 16px', boxShadow: '0 1px 3px rgba(20,40,60,0.06)' }),
           };
         }
         if (isPost) {
           // 게시형: 내 글 = 발행된 공식 문서, 상대 = 여론 반응(댓글)
           return {
-            text: t.text, isThem: them, speak: () => this.speak(t.text, sit), showLabel: true,
+            plain: true, emailCard: false, text: t.text, isThem: them, speak: () => this.speak(t.text, sit), showLabel: true,
             label: them ? '💬 여론 반응' : '📢 내가 발행한 글',
             wrapStyle: S({ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '5px', width: '100%' }),
             bubbleStyle: S(them
@@ -1734,16 +1789,27 @@ class Component extends DCLogic {
               : { background: 'var(--surface)', border: '1px solid var(--line)', borderLeft: '3px solid var(--accent)', borderRadius: '4px 12px 12px 4px', padding: '14px 16px', fontSize: '14px', lineHeight: '1.75', color: 'var(--ink)', whiteSpace: 'pre-wrap' }),
           };
         }
+        // 채팅형: 말풍선 + (내 메시지엔) 읽음 표시
+        const laterThem = arr.slice(idx + 1).some(x => x.from === 'them');
+        const isLastMsg = idx === arr.length - 1;
+        const read = !them && (laterThem || (isLastMsg && (scoring || st.themTyping)));
         return {
-          text: t.text, isThem: them, canSpeak: them, speak: () => this.speak(t.text, sit), showLabel: them, label: sit.counterpart,
+          plain: true, emailCard: false, text: t.text, isThem: them, canSpeak: them, speak: () => this.speak(t.text, sit),
+          showLabel: false, hasRead: read, readLabel: '읽음',
           wrapStyle: S(them
             ? { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px', maxWidth: '82%' }
-            : { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px', maxWidth: '82%', alignSelf: 'flex-end' }),
+            : { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '3px', maxWidth: '82%', alignSelf: 'flex-end' }),
           bubbleStyle: S(them
             ? { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '14px 14px 14px 4px', padding: '10px 14px', fontSize: '13.5px', lineHeight: '1.55', color: 'var(--ink)', whiteSpace: 'pre-wrap' }
             : { background: 'var(--accent)', color: 'var(--accent-ink)', borderRadius: '14px 14px 4px 14px', padding: '10px 14px', fontSize: '13.5px', lineHeight: '1.55', whiteSpace: 'pre-wrap' }),
         };
       }),
+      // 채팅 헤더(아바타·이름·상태)
+      isChatMedium: isChat, notChatMedium: !isChat,
+      chatName: persona.name, chatEmoji: persona.emoji,
+      chatAvatarStyle: S({ width: '36px', height: '36px', borderRadius: '50%', background: persona.color, color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', flex: 'none' }),
+      chatStatus: (scoring || st.themTyping) ? '입력 중…' : '온라인',
+      chatStatusStyle: S({ fontSize: '11px', display: 'block', marginTop: '1px', color: (scoring || st.themTyping) ? 'var(--accent)' : 'var(--good)' }),
       showDraftBubble: st.draft.trim().length > 0,
       draftPreviewStyle: S((isPost || isEmail)
         ? { width: '100%', boxSizing: 'border-box', background: 'var(--accent-soft)', color: 'var(--ink)', border: '1px dashed var(--accent)', borderRadius: '4px 10px 10px 4px', borderLeft: '3px dashed var(--accent)', padding: '13px 15px', fontSize: '13.5px', lineHeight: '1.7', whiteSpace: 'pre-wrap' }
