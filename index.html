@@ -75,8 +75,10 @@ textarea{font-family:inherit;}
   /* 다열 그리드 → 1열 + 항목 축소 허용(그리드 항목 기본 min-width:auto가 오버플로우 유발) */
   .m-stack { grid-template-columns: 1fr !important; }
   .m-stack > * { min-width: 0 !important; }
-  /* 긴 제목/토큰이 컨테이너를 밀어내지 않도록 */
-  [data-screen-label], [data-screen-label] * { overflow-wrap: anywhere; }
+  /* 카드 내부 제목+칩 행: 좁으면 칩을 아랫줄로 내려 가로 넘침 방지 */
+  .m-stack > * > span { flex-wrap: wrap !important; }
+  /* 모든 요소 border-box + 긴 제목/토큰 줄바꿈 */
+  [data-screen-label] * { box-sizing: border-box; overflow-wrap: anywhere; }
 }
 </style>
 </helmet>
