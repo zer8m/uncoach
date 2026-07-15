@@ -184,6 +184,26 @@ textarea{font-family:inherit;}
         </div>
         <p style="font-size:14px;color:var(--sub);margin:0 0 26px">'적절'의 방향은 관계마다 달라집니다 — 교수에게는 완충이, 조원에게는 가벼움이 3점입니다.</p>
         <div style="display:flex;flex-direction:column;gap:26px">
+          <sc-if value="{{ hasContextGroup }}">
+            <div style="background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--accent);border-radius:16px;padding:20px 22px">
+              <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px">
+                <span style="font-size:13px;font-weight:800;color:var(--accent-ink);background:var(--accent);padding:4px 12px;border-radius:999px">맥락 훈련</span>
+                <span style="font-size:13.5px;font-weight:800">실전 각색 사례 — 읽고 다시 쓰기</span>
+              </div>
+              <div style="font-size:12.5px;color:var(--sub);line-height:1.55;margin-bottom:14px">실제로 논란이 된 소통 실패(사과문·공지·갑질·해명·CS)를 익명·각색했습니다. 무엇이 문제인지 읽고, 당신이라면 어떻게 쓸지 다시 써보세요.</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <sc-for list="{{ contextGroup.items }}" as="it" hint-placeholder-count="4">
+                  <button onClick="{{ it.pick }}" style="text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px 17px;display:flex;flex-direction:column;gap:6px" style-hover="border-color:var(--accent);box-shadow:0 2px 10px rgba(30,60,90,0.08)">
+                    <span style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                      <span style="font-size:14px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ it.title }}</span>
+                      <span style="{{ it.relStyle }}">{{ it.rel }}</span>
+                    </span>
+                    <span style="font-size:12.5px;color:var(--sub);line-height:1.55">{{ it.tension }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
           <sc-for list="{{ relGroups }}" as="grp" hint-placeholder-count="3">
             <div>
               <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px">
@@ -682,6 +702,13 @@ const SITS = [
 
   { id: 'ds4', roles: ['디자이너·크리에이터'], rel: '신규 클라이언트', title: '견적·제안서 첫 발송', counterpart: '작업을 의뢰하려는 신규 클라이언트 (비용·범위에 민감하고 비교 중)', goal: '작업 범위·비용·일정을 신뢰감 있게 제안한다', tension: '너무 낮추면 저평가·손해, 뻣뻣하면 계약 무산', direction: '이해한 요구를 먼저 정리해 보이고, 범위·산출물·비용·일정을 명확히 구분해 제시하며, 근거로 신뢰를 주세요.', axis: '② 격식', sample: '뭐 대충 이 정도면 되죠? 가격은 알아서 잘 해드릴게요. 그냥 맡겨주세요~', opener: null, rubric: { context: ['요구 파악 없이 두루뭉술', '제안은 하나 범위·산출물 흐림', '요구 정리 + 범위·산출물·비용·일정 구분 + 근거'], register: ['지나치게 가볍거나 사무적으로 차가움', '정중하나 다소 모호', '전문가다운 신뢰감 있는 제안 톤'], strategy: ['뭉뚱그린 견적', '항목은 있으나 근거 부족', '이해 확인→항목별 제안→근거/다음 스텝 순으로'] } },
   { id: 'ds5', roles: ['디자이너·크리에이터'], rel: '팬·구독자', title: '악성 댓글·컴플레인 응대', counterpart: '작업물·콘텐츠에 날 선 불만을 표한 구독자 (공개된 자리라 파급이 큼)', goal: '감정에 휘말리지 않고 품위 있게 대응해 신뢰를 지킨다', tension: '감정적으로 맞받으면 논란 확산, 침묵하면 오해 고착', direction: '비난과 정당한 피드백을 구분하고, 사실은 담담히 정정하되, 무례에는 선을 지키며 품위 있게 응답하세요.', axis: '① 맥락', sample: '뭘 알고나 말하세요. 그쪽이 뭘 안다고 함부로 평가해요? 어이가 없네 진짜.', opener: '이거 완전 별로임. 이 정도밖에 못 하면서 돈 받는 거 맞아요?', rubric: { context: ['감정적 반격으로 논란 키움', '대응은 하나 감정 노출', '비난/피드백 구분 + 사실 정정 + 품위 유지'], register: ['빈정·맞받아치기 또는 굴욕적 사과', '정중하나 다소 방어적', '침착하고 품위 있는 공개 응대 톤'], strategy: ['감정 소모·확산', '해명은 있으나 선 없음', '감사/사실→정정→선 긋기 순으로 담담하게'] } },
+
+  // ── 맥락 훈련 · 실전 각색 사례 (ctx:true) — 실제로 논란이 된 소통 실패를 익명·각색. 상황을 읽고 다시 써본다.
+  { id: 'cx_apology', ctx: true, roles: [], rel: '실전 사례 · 사과문', title: '역풍 부른 기업 사과문 다시 쓰기', counterpart: '제품 결함으로 피해를 본 소비자와 이를 지켜보는 여론 (진정성 없는 사과에 더 분노함)', goal: '책임을 인정하고 신뢰를 회복하는 사과문을 쓴다', tension: '조건부 사과("불편을 느끼셨다면")·변명·규정 방패는 오히려 불에 기름', direction: '무엇을 잘못했는지 명확히 인정하고(조건부 회피 금지), 피해자 입장을 먼저 헤아리며, 구체적 재발방지책과 보상을 밝히세요.', axis: '① 맥락', sample: '고객님들께서 불편을 느끼셨다면 유감입니다. 당사는 규정에 따라 적법하게 처리하였으며, 일부 오해가 있었던 점 양해 부탁드립니다.', opener: '이게 사과예요? 뭘 잘못했는지도 안 나오잖아요. 진짜 실망입니다.', rubric: { context: ['잘못 인정 회피·소비자 탓·규정 방패로 분노 증폭', '사과는 하나 무엇을 잘못했는지 불명확', '구체적 잘못 인정 + 피해자 입장 우선 + 재발방지·보상'], register: ['"느끼셨다면"류 조건부·발뺌 어투 또는 과장된 읍소', '정중하나 진정성 약함', '책임지는 담담하고 진정성 있는 사과체'], strategy: ['변명·법적 방어가 앞섬', '사과는 있으나 후속 조치 없음', '인정→공감→구체적 재발방지·보상 순으로'] } },
+  { id: 'cx_notice', ctx: true, roles: [], rel: '실전 사례 · 공지문', title: '반발 부른 단체 공지 다시 쓰기', counterpart: '공지를 받는 입주민·구성원 (일방적·고압적 통보에 반발하고 캡처해 공유함)', goal: '규칙·변경을 협조를 구하며 납득되게 공지한다', tension: '명령·경고조("금함", "불이익")는 반발과 조롱을 부름', direction: '왜 필요한지 이유를 먼저 밝히고, 요청은 부탁의 형태로, 불편에 대한 양해와 문의 경로를 더하세요.', axis: '① 맥락', sample: '금일부터 공용 공간에 사적 물품 적치를 일절 금함. 위반 시 무단 폐기 및 관리비 부과함. 협조 바람. 이상.', opener: null, rubric: { context: ['일방 통보·처벌 위협, 받는 사람 입장 무시', '안내는 하나 이유·양해 부족', '필요 이유 + 부탁 형태 + 불편 양해·문의처'], register: ['고압적 관공서·경고문투', '정중하나 다소 딱딱', '공적이되 협조를 구하는 따뜻한 공지체'], strategy: ['규칙·벌칙 나열', '요청은 있으나 근거 부족', '이유→부탁→양해·문의 순으로'] } },
+  { id: 'cx_gapjil', ctx: true, roles: [], rel: '실전 사례 · 갑질 논란', title: "'갑질'로 읽힌 업무 지시 다시 쓰기", counterpart: '내 지시를 받는 협력사·후배 (위계를 이용한 하대에 상처받고, 캡처되면 갑질 논란이 됨)', goal: '급한 업무를 위계 남용 없이 정당하게 요청한다', tension: '반말·인격 비하·즉시 통보는 갑질로 캡처되어 퍼짐', direction: '상대를 존중하는 존대로, 상황과 필요를 설명하고, 기한은 통보가 아니라 가능 여부를 묻는 협의로 전하세요.', axis: '② 격식', sample: '이거 오늘 밤까지 무조건 끝내놔요. 이런 것도 못하면 일을 왜 해요? 빨리빨리 좀 합시다.', opener: null, rubric: { context: ['위계로 찍어누르고 인격 비하, 상대 사정 무시', '요청은 하나 하대·압박이 남음', '존중 + 상황 설명 + 기한 협의로 정당하게'], register: ['반말·모욕·명령조', '존대이나 압박·차가움', '위계 없이 존중하는 정중한 업무 요청체'], strategy: ['통보·협박성 기한', '지시는 있으나 조율 없음', '사정 설명→구체 요청→기한 협의·감사 순으로'] } },
+  { id: 'cx_defense', ctx: true, roles: [], rel: '실전 사례 · 해명', title: '의혹 해명, 더 키우지 않게', counterpart: '의혹을 제기한 대중·이해관계자 (방어적·회피적 해명에 의심이 더 커짐)', goal: '사실관계를 투명하게 밝혀 오해를 줄인다', tension: '"법적 대응", "일부 몰지각한" 같은 표현은 오히려 화를 키움', direction: '감정·법적 위협을 앞세우지 말고, 확인된 사실과 아직 모르는 부분을 구분해 담담히, 후속 조치와 소통 의지를 밝히세요.', axis: '① 맥락', sample: '해당 내용은 전혀 사실무근이며, 악의적 유포자에 대해 강력한 법적 대응을 검토 중입니다. 일부 몰지각한 분들의 억측에 일일이 대응하지 않겠습니다.', opener: null, rubric: { context: ['위협·조롱으로 대중을 적으로 돌림', '해명은 하나 방어적이고 불투명', '확인/미확인 사실 구분 + 투명한 후속 조치 + 소통 의지'], register: ['고압·조롱·법적 위협조', '정중하나 회피적', '차분하고 투명한 공적 해명체'], strategy: ['부인·위협만, 사실 제시 없음', '해명은 있으나 근거·조치 부족', '사실 정리→인정할 것 인정→후속 조치 순으로'] } },
+  { id: 'cx_refund', ctx: true, roles: [], rel: '실전 사례 · CS 응대', title: '불난 고객에 기름 부은 CS 답변 고치기', counterpart: '환불을 요구하며 화가 난 고객 (규정만 앞세운 기계적 응대에 폭발함)', goal: '감정을 먼저 가라앉히고 규정 안에서 해결책을 제시한다', tension: '"규정상 불가"만 반복하면 갈등이 격화되고 공개 리뷰로 번짐', direction: '먼저 불편에 공감하고, 가능한 것과 불가능한 것을 함께 밝히며, 구체적 대안(교환·부분환불·상급 검토 등)을 제시하세요.', axis: '① 맥락', sample: '규정상 단순 변심 환불은 불가합니다. 구매 전 유의사항에 안내되어 있으니 확인 부탁드립니다.', opener: '아니 이게 말이 돼요? 받자마자 하자가 있는데 환불을 안 해준다고요?? 진짜 어이없네요.', rubric: { context: ['공감 없이 규정만 방패로, 고객 감정 무시', '응대는 하나 공감·대안 부족', '불편 공감 먼저 + 가능/불가 구분 + 구체 대안'], register: ['사무적·차가운 규정 인용', '정중하나 다소 방어적', '침착하고 공감 어린 응대 톤'], strategy: ['"불가"만 반복·해결책 없음', '안내는 있으나 대안 없음', '공감→사실 정리→구체 대안 순으로'] } },
 ];
 
 const REL_HINTS = { '교수': '신중한 완충 + 자기 귀속이 안전 구간', '조교·행정': '간결·정확·필요 정보 완비가 3점', '동료(조원)': "'적절'의 방향이 뒤집힘 — 과공은 감점", '환자 보호자': '공감 먼저 + 확정/미확정 구분이 핵심', '담당 의사': 'SBAR식 간결·정확 — 장황함은 감점', '불만 환자': '공감→사실→선(線) 제시, 규정은 방패가 아님', '학부모': '사실만 담담히 — 가정 탓은 방어를 부름', '학생': '행동과 인격 분리가 3점', '비개발 상사·기획': '결론·비유 먼저, 전문용어는 감점', 'PM·기획자': '트레이드오프 제시가 핵심', '동료 개발자': '코드를 주어로 — 사람 겨냥은 감점', '가망 고객': '압박은 이탈 — 부담 없는 선택지가 3점', '영업 상사': '숫자·원인·액션, 막연한 낙관은 감점', '민원인': '규정 근거 + 대안 안내가 3점', '상급자·상급기관': '두괄식·정확한 공적 문체', '악성 민원': '일관됨과 침착함 — 감정 노출은 감점', '클라이언트': '구체 기준 질문 + 범위 근거가 핵심', '협업자': '대등한 존중 — 지시조는 감점', '타 부서·동료': '시급성 근거 + 상대 사정 배려', '후배 간호사': '안전 관점 개선점 — 위축은 은폐를 부름', '동료 교사': '상호성(품앗이) 감각이 핵심', '팀 채널': '두괄식 상황 공유 — 축소는 감점', '신입 개발자': '답을 통째로 주면 감점 — 방향을 줌', '신규 거래처': '간결한 가치 제안, 과한 세일즈는 감점', '기존 고객': '조건부 대안으로 접점 찾기', '타 부서': '협조 근거 + 기한, 떠넘기기는 감점', '주민·시민': '쉬운 말 + 양해·문의처가 3점', '신규 클라이언트': '범위·산출물 구분 + 근거', '팬·구독자': '비난과 피드백 구분, 감정 노출은 감점' };
@@ -725,16 +752,23 @@ const RUBRIC_SYSTEM = `당신은 한국어 '화용 능력' 채점 엔진입니�
 상황별 축별 채점 기준이 주어지면, 위 일반 지침보다 그 기준을 최우선으로 적용해 각 축의 1/2/3을 판정하세요.
 지금까지의 대화가 주어지면, 초안을 그 대화의 다음 차례 답장으로 보고 적절성을 평가하세요(상대가 요청한 정보를 담았는지, 상대의 말투·톤에 맞는 반응인지 포함).
 
-[코칭 원칙]
-- 대신 써주지 않습니다. 전체 모범 답안 작성 금지. 방향만 짚고 재작성을 유도합니다.
-- 가장 낮은 축부터, 깔끔한 존댓말로, 2~4문장. 마지막은 재작성을 권하는 문장으로.
-- 수정 방향(fix)은 딱 하나만. 재시도라면 직전 대비 나아진 점을 먼저 인정하세요.
+[코칭 원칙 — coach 필드]
+- 당신은 채점기가 아니라 곁에 앉은 '사람 코치'입니다. 딱딱한 첨삭이 아니라, 실력 있는 선배가 카톡으로 조언해주듯 따뜻하면서도 예리하게 말하세요.
+- 대신 써주지 않습니다. 전체 모범 답안 금지. 방향만 짚고 스스로 다시 쓰게 유도합니다.
+- 가장 낮은 축부터 짚되, 매번 "①맥락에서…"처럼 기계적으로 시작하지 마세요. 상대가 실제로 쓴 표현을 콕 집어 인용하며 사람처럼 말문을 여세요.
+- 존댓말, 2~4문장. 문장 길이와 리듬을 자연스럽게 섞고, 같은 상투어("~하시면 좋겠습니다")의 반복을 피하세요. AI 티 나는 번역투·딱딱한 개조식 금지.
+- 잘한 점은 빈말 말고 구체적으로 인정하세요("좋아요" 대신 무엇이 왜 좋았는지). 재시도라면 직전 대비 나아진 지점을 먼저 알아봐 주세요.
+- 마지막은 다그침이 아니라 초대처럼 — 다시 써보고 싶게 만드는 한마디로.
+- fix(수정 방향)는 딱 하나, 바로 실행 가능한 구체적 행동으로.
 
-[상대방 답장(counterpartReply) 작성 원칙]
-- 내 초안 다음에 상대가 실제로 보낼 법한 메시지를 1~2문장으로 작성하세요. 관계·상황에 맞는 말투를 유지하세요.
-- 내 초안이 위험(1점 포함)했다면 상대는 약간 당황하거나 재확인하는 등 자연스럽게 불편함을 드러내되 무례하지 않게 반응하세요.
-- 내 초안이 대체로 적절(2~3점)했다면 상대는 우호적으로 대화를 이어가거나 자연스럽게 마무리하세요.
-- 새로운 정보(예: 다음 요청, 확인 사항)를 살짝 추가해 대화가 이어질 여지를 주세요.
+[상대방 답장(counterpartReply) — 진짜 사람처럼]
+- 이제 당신은 '상대방' 그 사람이 되어 답장합니다. counterpart 묘사에 적힌 처지·성격·말투로 완전히 빙의하세요. 바쁜 교수, 데면데면한 거래처, 상처받은 후배는 각각 전혀 다르게 말합니다.
+- 실제 메신저·대화체로: 자연스러운 구어와 적당한 축약, 그 사람이 진짜 칠 법한 문장. AI스럽거나 상담원 매뉴얼 같은 과공·상투어("문의해 주셔서 감사합니다")는 금지 — 그 인물이 원래 그렇게 말하는 경우만 예외.
+- 내가 방금 쓴 말에 실제로 반응하세요. 내용을 진짜 받아서 그에 맞는 감정·태도로. 어디에나 붙일 수 있는 복붙식 일반 답장 금지.
+- 길이·리듬을 상황에 맞게 다양하게: 짧게 툭 던지기, 되묻기, 감정만 드러내기 등. 매번 새 정보를 억지로 넣지 마세요 — 사람은 그냥 "알겠어요" 한마디로 끝낼 때도 있습니다.
+- 내 초안이 위험(1점대)했다면: 무례하지 않게, 그러나 그 사람답게 살짝 불편함·당황·거리감을 자연스럽게 드러내세요(정색, 되물음, 말수 줄이기 등).
+- 대체로 적절(2~3점)했다면: 우호적으로 대화를 잇거나 자연스럽게 마무리하세요. 필요하면 다음 이야깃거리를 슬쩍 흘려도 좋습니다.
+- 기본 1~2문장, 다만 인물과 상황이 그렇다면 짧은 한마디도 좋습니다.
 
 [출력 형식 — 아래 JSON만 출력, 다른 텍스트·마크다운 금지]
 {"scores":{"context":1,"register":1,"strategy":1},"reasons":{"context":"근거 한 문장","register":"근거 한 문장","strategy":"근거 한 문장"},"deductions":[{"axis":"context","quote":"감점의 원인이 된 초안 속 구절(짧게, 원문 그대로)","why":"왜 감점인지 한 문장"}],"coach":"코칭 멘트(존댓말 2~4문장)","fix":"딱 하나의 수정 방향 한 문장","bestSentence":"초안에서 그대로 살릴 만한 좋은 문장(없으면 null)","counterpartReply":"상대방의 다음 답장(1~2문장)"}
@@ -1228,7 +1262,9 @@ class Component extends DCLogic {
       const oa = Math.random() < 0.5;
       this.setState({ screen: 'train', situationId: s.id, draft: '', attempts: [], phase: 'write', error: null, openerActive: oa, thread: oa ? [{ from: 'them', text: s.opener }] : [], lastScores: null });
     };
-    const builtinPool = st.showAllSits ? SITS : SITS.filter(isMine);
+    // 맥락 훈련(ctx) 카드는 별도 그룹으로만 노출 — 일반 관계 그룹에서는 제외.
+    const ctxSits = SITS.filter(s => s.ctx);
+    const builtinPool = (st.showAllSits ? SITS : SITS.filter(isMine)).filter(s => !s.ctx);
     const relOrder = [...new Set(builtinPool.map(s => s.rel))];
     const relGroups = relOrder.map(rel => ({
       rel, hint: REL_HINTS[rel] || '',
@@ -1238,6 +1274,14 @@ class Component extends DCLogic {
         pick: () => startSit(s),
       })),
     }));
+    const contextGroup = {
+      has: ctxSits.length > 0,
+      items: ctxSits.map(s => ({
+        title: s.title, axis: s.axis, rel: s.rel, tension: s.tension,
+        pick: () => startSit(s),
+        relStyle: S({ fontSize: '10.5px', fontWeight: 700, color: 'var(--accent)', background: 'var(--accent-soft)', padding: '2px 8px', borderRadius: '999px', flex: 'none', whiteSpace: 'nowrap' }),
+      })),
+    };
     const customList = st.customSits || [];
     const customGroup = {
       has: customList.length > 0,
@@ -1423,6 +1467,8 @@ class Component extends DCLogic {
 
       // picker
       relGroups,
+      contextGroup,
+      hasContextGroup: contextGroup.has,
       customGroup,
       hasCustom: customGroup.has,
       pickerEmpty,
