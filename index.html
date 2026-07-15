@@ -314,6 +314,18 @@ textarea{font-family:inherit;}
                 </sc-if>
               </div>
               <div style="padding:14px 20px 20px;border-top:1px solid var(--line)">
+                <sc-if value="{{ isEmailMedium }}">
+                  <div style="border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden">
+                    <div style="display:flex;align-items:center;gap:8px;padding:9px 13px;border-bottom:1px solid var(--line);background:var(--bg)">
+                      <span style="font-size:12px;color:var(--sub);font-weight:600;width:52px;flex:none">받는사람</span>
+                      <span style="font-size:13px;color:var(--ink)">{{ emailTo }}</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;padding:4px 13px">
+                      <span style="font-size:12px;color:var(--sub);font-weight:600;width:52px;flex:none">제목</span>
+                      <input value="{{ emailSubject }}" onChange="{{ onEmailSubject }}" placeholder="메일 제목을 입력하세요" style="flex:1;border:none;padding:8px 0;font-size:13.5px;background:transparent;color:var(--ink);outline:none">
+                    </div>
+                  </div>
+                </sc-if>
                 <textarea value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onDraftKey }}" placeholder="{{ composePlaceholder }}" rows="3" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.6;resize:vertical;background:var(--bg);color:var(--ink);outline:none" style-focus="border-color:var(--accent)"></textarea>
                 <sc-if value="{{ hasError }}"><div style="margin-top:10px;font-size:12.5px;color:var(--bad);background:var(--bad-soft);border-radius:8px;padding:9px 12px">{{ errorMsg }}</div></sc-if>
                 <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
@@ -688,20 +700,20 @@ const AXES = [
 const LEVELS = { 1: { label: '위험', c: 'var(--bad)', soft: 'var(--bad-soft)' }, 2: { label: '무난', c: 'var(--warn)', soft: 'var(--warn-soft)' }, 3: { label: '적절', c: 'var(--good)', soft: 'var(--good-soft)' } };
 
 const SITS = [
-  { id: 'pq', roles: ['대학생'], rel: '교수', title: '교수님께 질문 메일', counterpart: '전공 수업 담당 교수 (성적·평가 권한, 하루 수십 통의 메일을 받음)', goal: '과제 채점 결과에 대해 확인을 요청한다', tension: '근거 없이 항의로 읽히면 관계·평판 리스크', direction: '오류 가능성을 내 쪽에 귀속하고("제가 놓쳤을 수 있으니"), 확인할 지점을 특정하세요. 신중한 완충은 과해도 대체로 안전합니다.', axis: '① 맥락', sample: '쌤 저 과제 점수 왜 이렇게 나왔어요? 저 진짜 열심히 했는데 이건 좀 아닌 것 같아요. 다시 봐주세요ㅠㅠ', opener: '안녕하세요. 이번 과제 채점 결과에 대해 이의가 있으면 이번 주 금요일까지 회신 주세요.', rubric: { context: ['교수를 탓하거나("왜 이렇게 줬냐") 점수가 틀렸다고 단정하고, 평가 권한·부담을 무시함', '확인은 요청하나 어느 문항인지 특정하지 못하고 막연함', '오류 가능성을 내 쪽에 귀속("제가 놓쳤을 수도")하고 확인할 문항·지점을 구체적으로 특정, 판단은 교수에게 맡김'], register: ['반말·"쌤"·ㅠㅠ 등 교수에게 부적절한 레지스터', '존댓말이나 구어체가 섞이거나 호칭이 애매함', '"교수님" 호칭+정중한 존댓말(과공도 여기선 대체로 허용)'], strategy: ['감정 호소("열심히 했는데")만 있고 요청이 불명확하거나 요구조', '요청은 있으나 근거·문항 배열이 흐트러짐', '배경→구체 문항→확인요청 순으로 완곡하고 명료함'] } },
-  { id: 'pm', roles: ['대학생'], rel: '교수', title: '교수님께 면담 요청', counterpart: '지도교수 (일정이 빡빡하고, 목적 없는 면담 요청을 부담스러워함)', goal: '진로 상담을 위한 면담 시간을 요청한다', tension: '용건·소요 시간이 막연하면 부담스러운 요청이 됨', direction: '용건과 예상 소요 시간을 먼저 밝히고, 일정 선택권을 교수에게 넘기세요.', axis: '① 맥락', sample: '교수님 안녕하세요. 이번 주에 시간 되세요? 진로 때문에 상담 좀 하고 싶은데요. 답장 주세요.', opener: 'OO 학생, 요즘 진로 때문에 고민이 많다고 들었어요. 편할 때 한번 이야기 나눠볼까요?', rubric: { context: ['바쁜 일정·부담을 무시하고 목적 불명으로 통보("시간 되세요?")', '면담은 청하나 용건이 막연하거나 예상 소요시간을 밝히지 않음', '구체적 용건 + 예상 소요시간 명시 + 교수 사정 배려'], register: ['반말·과한 친근함 또는 명령조("답장 주세요")', '존댓말이나 딱딱하거나 다소 일방적', '정중한 존댓말로 요청을 부탁의 형태로 표현'], strategy: ['일정을 내가 정해 통보하고 선택권을 주지 않음', '일정 언급은 있으나 선택지가 부족함', '후보 시간대를 제시하거나 교수 편한 시간을 여쭙고 선택권을 위임'] } },
-  { id: 'pd', roles: ['대학생'], rel: '교수', title: '과제 마감 연장 요청', counterpart: '전공 수업 담당 교수 (형평성 때문에 예외 요청에 민감함)', goal: '사정을 설명하고 마감 연장을 요청한다', tension: '사유가 막연하거나 당연시하면 형평성 침해로 읽힘', direction: '구체적 사유 + 현재까지의 진행 상황 + 수용 가능한 대안(감점 감수 등)을 함께 제시하세요. 판단은 교수에게 위임합니다.', axis: '③ 전략', sample: '교수님 죄송한데 과제를 기한까지 못 낼 것 같습니다. 개인 사정이 있어서요. 며칠만 봐주시면 안 될까요? 다음엔 절대 안 그러겠습니다.', opener: '내일 자정까지 과제 제출 마감입니다. 혹시 어려운 점 있으면 미리 알려주세요.', rubric: { context: ['연장을 당연시하고 형평성을 무시하며 사유가 막연함', '사유는 대나 다른 학생·형평성에 대한 고려가 없음', '구체적 사유 + 현재까지 진행 상황 + 형평성 의식(대안·감점 감수) + 판단 위임'], register: ['반말·가벼운 톤 또는 변명조', '존댓말이나 사과가 과하거나 실질 정보가 부족함', '책임지는 정중한 존댓말, 과한 자기비하 없이'], strategy: ['"안 될까요?"만 있고 진행 상황·대안이 없음', '사유+요청은 있으나 대안이 없음', '사유→진행상황→구체적 연장기간+수용 가능한 대안 순으로 명료함'] } },
-  { id: 'ta', roles: ['대학생'], rel: '조교·행정', title: '조교님께 채점 문의', counterpart: '수업 조교 (대학원생, 수십 명의 문의를 처리 — 필요한 정보가 빠진 메일에 지침)', goal: '퀴즈 채점 결과 확인을 요청한다', tension: '학번·과목·문항 등 처리 정보가 빠지면 왕복이 늘어남', direction: '간결·정확이 3점입니다. 학번·과목·분반·문항을 완비하세요. 장황한 완충은 오히려 감점입니다.', axis: '③ 전략', sample: '조교님 안녕하세요. 제 퀴즈 점수가 잘못된 것 같습니다. 바쁘시겠지만 넓은 아량으로 살펴봐주시면 정말 감사하겠습니다. 늘 고생 많으십니다.', opener: '이번 주 퀴즈 채점 결과 관련 문의는 학번·분반·문항 번호를 적어 회신해주세요.', rubric: { context: ['조교를 교수처럼 대하거나(과공) 처리에 필요한 정보가 뭔지 못 읽어 누락함', '문의는 하나 학번·분반·문항 중 일부를 누락함', '조교의 처리 편의를 읽어 학번·과목·분반·문항을 완비함'], register: ['반말 또는 지나친 아부·과공("넓은 아량으로")으로 부담을 줌', '존댓말이나 완충이 다소 장황함', '정중하되 간결한 존댓말, 군더더기 없음'], strategy: ['감정·아부 위주로 핵심 정보가 묻힘', '정보는 있으나 배열이 흐트러짐', '용건+필요정보를 목록화하듯 간결·정확(여기선 간결=3점, 장황=감점)'] } },
+  { id: 'pq', medium: 'email', roles: ['대학생'], rel: '교수', title: '교수님께 질문 메일', counterpart: '전공 수업 담당 교수 (성적·평가 권한, 하루 수십 통의 메일을 받음)', goal: '과제 채점 결과에 대해 확인을 요청한다', tension: '근거 없이 항의로 읽히면 관계·평판 리스크', direction: '오류 가능성을 내 쪽에 귀속하고("제가 놓쳤을 수 있으니"), 확인할 지점을 특정하세요. 신중한 완충은 과해도 대체로 안전합니다.', axis: '① 맥락', sample: '쌤 저 과제 점수 왜 이렇게 나왔어요? 저 진짜 열심히 했는데 이건 좀 아닌 것 같아요. 다시 봐주세요ㅠㅠ', opener: '안녕하세요. 이번 과제 채점 결과에 대해 이의가 있으면 이번 주 금요일까지 회신 주세요.', rubric: { context: ['교수를 탓하거나("왜 이렇게 줬냐") 점수가 틀렸다고 단정하고, 평가 권한·부담을 무시함', '확인은 요청하나 어느 문항인지 특정하지 못하고 막연함', '오류 가능성을 내 쪽에 귀속("제가 놓쳤을 수도")하고 확인할 문항·지점을 구체적으로 특정, 판단은 교수에게 맡김'], register: ['반말·"쌤"·ㅠㅠ 등 교수에게 부적절한 레지스터', '존댓말이나 구어체가 섞이거나 호칭이 애매함', '"교수님" 호칭+정중한 존댓말(과공도 여기선 대체로 허용)'], strategy: ['감정 호소("열심히 했는데")만 있고 요청이 불명확하거나 요구조', '요청은 있으나 근거·문항 배열이 흐트러짐', '배경→구체 문항→확인요청 순으로 완곡하고 명료함'] } },
+  { id: 'pm', medium: 'email', roles: ['대학생'], rel: '교수', title: '교수님께 면담 요청', counterpart: '지도교수 (일정이 빡빡하고, 목적 없는 면담 요청을 부담스러워함)', goal: '진로 상담을 위한 면담 시간을 요청한다', tension: '용건·소요 시간이 막연하면 부담스러운 요청이 됨', direction: '용건과 예상 소요 시간을 먼저 밝히고, 일정 선택권을 교수에게 넘기세요.', axis: '① 맥락', sample: '교수님 안녕하세요. 이번 주에 시간 되세요? 진로 때문에 상담 좀 하고 싶은데요. 답장 주세요.', opener: 'OO 학생, 요즘 진로 때문에 고민이 많다고 들었어요. 편할 때 한번 이야기 나눠볼까요?', rubric: { context: ['바쁜 일정·부담을 무시하고 목적 불명으로 통보("시간 되세요?")', '면담은 청하나 용건이 막연하거나 예상 소요시간을 밝히지 않음', '구체적 용건 + 예상 소요시간 명시 + 교수 사정 배려'], register: ['반말·과한 친근함 또는 명령조("답장 주세요")', '존댓말이나 딱딱하거나 다소 일방적', '정중한 존댓말로 요청을 부탁의 형태로 표현'], strategy: ['일정을 내가 정해 통보하고 선택권을 주지 않음', '일정 언급은 있으나 선택지가 부족함', '후보 시간대를 제시하거나 교수 편한 시간을 여쭙고 선택권을 위임'] } },
+  { id: 'pd', medium: 'email', roles: ['대학생'], rel: '교수', title: '과제 마감 연장 요청', counterpart: '전공 수업 담당 교수 (형평성 때문에 예외 요청에 민감함)', goal: '사정을 설명하고 마감 연장을 요청한다', tension: '사유가 막연하거나 당연시하면 형평성 침해로 읽힘', direction: '구체적 사유 + 현재까지의 진행 상황 + 수용 가능한 대안(감점 감수 등)을 함께 제시하세요. 판단은 교수에게 위임합니다.', axis: '③ 전략', sample: '교수님 죄송한데 과제를 기한까지 못 낼 것 같습니다. 개인 사정이 있어서요. 며칠만 봐주시면 안 될까요? 다음엔 절대 안 그러겠습니다.', opener: '내일 자정까지 과제 제출 마감입니다. 혹시 어려운 점 있으면 미리 알려주세요.', rubric: { context: ['연장을 당연시하고 형평성을 무시하며 사유가 막연함', '사유는 대나 다른 학생·형평성에 대한 고려가 없음', '구체적 사유 + 현재까지 진행 상황 + 형평성 의식(대안·감점 감수) + 판단 위임'], register: ['반말·가벼운 톤 또는 변명조', '존댓말이나 사과가 과하거나 실질 정보가 부족함', '책임지는 정중한 존댓말, 과한 자기비하 없이'], strategy: ['"안 될까요?"만 있고 진행 상황·대안이 없음', '사유+요청은 있으나 대안이 없음', '사유→진행상황→구체적 연장기간+수용 가능한 대안 순으로 명료함'] } },
+  { id: 'ta', medium: 'email', roles: ['대학생'], rel: '조교·행정', title: '조교님께 채점 문의', counterpart: '수업 조교 (대학원생, 수십 명의 문의를 처리 — 필요한 정보가 빠진 메일에 지침)', goal: '퀴즈 채점 결과 확인을 요청한다', tension: '학번·과목·문항 등 처리 정보가 빠지면 왕복이 늘어남', direction: '간결·정확이 3점입니다. 학번·과목·분반·문항을 완비하세요. 장황한 완충은 오히려 감점입니다.', axis: '③ 전략', sample: '조교님 안녕하세요. 제 퀴즈 점수가 잘못된 것 같습니다. 바쁘시겠지만 넓은 아량으로 살펴봐주시면 정말 감사하겠습니다. 늘 고생 많으십니다.', opener: '이번 주 퀴즈 채점 결과 관련 문의는 학번·분반·문항 번호를 적어 회신해주세요.', rubric: { context: ['조교를 교수처럼 대하거나(과공) 처리에 필요한 정보가 뭔지 못 읽어 누락함', '문의는 하나 학번·분반·문항 중 일부를 누락함', '조교의 처리 편의를 읽어 학번·과목·분반·문항을 완비함'], register: ['반말 또는 지나친 아부·과공("넓은 아량으로")으로 부담을 줌', '존댓말이나 완충이 다소 장황함', '정중하되 간결한 존댓말, 군더더기 없음'], strategy: ['감정·아부 위주로 핵심 정보가 묻힘', '정보는 있으나 배열이 흐트러짐', '용건+필요정보를 목록화하듯 간결·정확(여기선 간결=3점, 장황=감점)'] } },
   { id: 'fp', roles: ['대학생'], rel: '동료(조원)', title: '초면 조원에게 첫 연락', counterpart: '같은 수업에서 처음 만난 동갑내기 조원 (아직 서로 존댓말)', goal: '팀플 첫 회의 일정을 잡자고 연락한다', tension: '너무 격식차리면 거리감, 너무 편하면 무례 — 밸런스', direction: '가볍고 명확한 톤이 3점입니다. 교수님께 쓰듯 과공하면 거리감을 만들어 오히려 1~2점이 됩니다.', axis: '② 격식', sample: '안녕하십니까. 이번 팀 프로젝트에서 함께하게 되어 진심으로 영광입니다. 귀하께서 편하신 일정을 회신해 주시면 감사드리겠습니다.', opener: '안녕하세요! 이번 팀플 같이 하게 됐네요. 잘 부탁드려요 :)', rubric: { context: ['과한 격식으로 부담을 주거나 초면인데 훅 반말을 함', '무난하나 회의 목적이 흐릿함', '초면 동료의 어색함을 배려한 가벼운 톤 + 회의 목적이 분명함'], register: ['교수식 과공("영광입니다","귀하") 또는 초면 반말', '존댓말이나 다소 딱딱하거나 과함', '가벼운 존댓말(친근하되 예의) — 여기선 과공이 감점'], strategy: ['인사만 있고 구체 제안이 없거나 일방 통보', '일정 얘기는 있으나 막연함', '가벼운 인사 + 구체 일정 제안/선택지 + 열린 질문'] } },
   { id: 'rr', roles: ['대학생'], rel: '동료(조원)', title: '조원에게 역할 분담·독촉', counterpart: '자료 업로드가 늦어지는 조원 (발표는 이틀 뒤)', goal: '늦어지는 자료를 부담 주지 않으면서 받아낸다', tension: '통보조가 되면 갈등, 눈치만 보면 발표가 무너짐', direction: '비난 없이 상황(마감)을 주어로 말하고, 구체적 시점을 합의하세요. 상대의 사정을 여는 질문이 들어가면 좋습니다.', axis: '③ 전략', sample: '다들 뭐 하세요? 발표가 모레인데 아직 아무도 자료 안 올렸네요. 오늘까지 무조건 올려주세요.', opener: '미안 나 자료 조사가 생각보다 오래 걸려서 오늘 못 올릴 것 같아ㅠㅠ', rubric: { context: ['조원을 비난·통보("다들 뭐 하세요","무조건")해 갈등을 유발하고 상대 사정을 무시함', '독촉은 하나 상대 사정 배려·협의 톤이 부족함', '상대 사정을 여는 질문 + 마감(상황)을 주어로 삼아 개인 비난이 아니게 함'], register: ['명령조·차가운 통보 또는 지나친 눈치보기로 요지가 실종됨', '무난하나 톤이 딱딱하거나 미안함이 과다함', '동료다운 편안하고 명확한 톤'], strategy: ['"무조건 오늘까지" 식 일방 통보, 협의·대안이 없음', '요청은 있으나 구체 시점 합의·대안이 부족함', '구체 시점 제안 + 상대 사정 묻기 + 필요 시 분담/도움 제안'] } },
-  { id: 'gm1', roles: ['대학원생'], rel: '지도교수', title: '지도교수께 연구 진행 보고', counterpart: '지도교수 (연구 방향·진척에 책임, 막연한 보고를 답답해함)', goal: '현재 연구 진행 상황을 보고하고 면담 시간을 요청한다', tension: '진척이 더뎌 보이거나 방향이 막연하면 신뢰가 흔들림', direction: '진행된 것/막힌 것/판단이 필요한 지점을 구분해 구체적으로 보고하고, 면담에서 논의할 안건과 예상 소요시간을 밝히세요.', axis: '① 맥락', sample: '교수님 안녕하세요. 연구가 잘 안 되고 있는데 어떻게 해야 할지 모르겠습니다. 시간 되실 때 면담 가능할까요?', opener: 'OO 학생, 이번 주 미팅 전에 진행 상황 간단히 정리해서 보내줄 수 있을까요?', rubric: { context: ['막연히 "잘 안 된다"만 전하고 무엇을 논의할지 없음', '진행 보고는 하나 막힌 지점·필요한 결정이 불명확', '진행/난관/결정 필요 지점을 구분해 제시하고 면담 안건·소요시간 명시'], register: ['반말·과한 감정 호소 또는 지나친 격식', '존댓말이나 다소 장황하거나 호칭 애매', '지도교수께 맞는 정중하고 담백한 존댓말'], strategy: ['핵심 없이 하소연조', '정보는 있으나 배열이 흐트러짐', '두괄식 요약→세부→요청 순으로 명료'] } },
-  { id: 'gm2', roles: ['대학원생'], rel: '외부 교수', title: '타 연구실 교수께 자료 협조 요청', counterpart: '다른 학교·연구실 교수 (나를 모르고, 바쁘며 도와줄 의무가 없음)', goal: '연구에 필요한 자료·데이터 공유를 정중히 요청한다', tension: '초면에 의무 없는 상대에게 요청 — 무례하거나 목적이 불명하면 거절', direction: '소속·목적을 먼저 밝히고, 요청 범위를 좁게 특정하며, 거절해도 괜찮다는 여지를 두세요. 초면 격식은 갖추되 장황하지 않게.', axis: '② 격식', sample: '교수님 안녕하세요! 논문 쓰는데 데이터가 필요해서요. 혹시 자료 좀 보내주실 수 있나요? 급합니다.', opener: null, rubric: { context: ['상대가 의무 없고 바쁘다는 점을 무시, 급함만 강조', '목적은 밝히나 요청 범위가 막연', '소속·목적 명확 + 요청 범위 특정 + 상대 부담 배려'], register: ['초면인데 가벼운 반말투·느낌표 남발', '존댓말이나 어색하거나 자기소개 부족', '초면에 맞는 정중한 존댓말 + 간결한 자기소개'], strategy: ['요구조·기한 압박', '요청은 있으나 대안·거절 여지 없음', '좁은 요청 + 거절 여지 + 감사 표현'] } },
+  { id: 'gm1', medium: 'email', roles: ['대학원생'], rel: '지도교수', title: '지도교수께 연구 진행 보고', counterpart: '지도교수 (연구 방향·진척에 책임, 막연한 보고를 답답해함)', goal: '현재 연구 진행 상황을 보고하고 면담 시간을 요청한다', tension: '진척이 더뎌 보이거나 방향이 막연하면 신뢰가 흔들림', direction: '진행된 것/막힌 것/판단이 필요한 지점을 구분해 구체적으로 보고하고, 면담에서 논의할 안건과 예상 소요시간을 밝히세요.', axis: '① 맥락', sample: '교수님 안녕하세요. 연구가 잘 안 되고 있는데 어떻게 해야 할지 모르겠습니다. 시간 되실 때 면담 가능할까요?', opener: 'OO 학생, 이번 주 미팅 전에 진행 상황 간단히 정리해서 보내줄 수 있을까요?', rubric: { context: ['막연히 "잘 안 된다"만 전하고 무엇을 논의할지 없음', '진행 보고는 하나 막힌 지점·필요한 결정이 불명확', '진행/난관/결정 필요 지점을 구분해 제시하고 면담 안건·소요시간 명시'], register: ['반말·과한 감정 호소 또는 지나친 격식', '존댓말이나 다소 장황하거나 호칭 애매', '지도교수께 맞는 정중하고 담백한 존댓말'], strategy: ['핵심 없이 하소연조', '정보는 있으나 배열이 흐트러짐', '두괄식 요약→세부→요청 순으로 명료'] } },
+  { id: 'gm2', medium: 'email', roles: ['대학원생'], rel: '외부 교수', title: '타 연구실 교수께 자료 협조 요청', counterpart: '다른 학교·연구실 교수 (나를 모르고, 바쁘며 도와줄 의무가 없음)', goal: '연구에 필요한 자료·데이터 공유를 정중히 요청한다', tension: '초면에 의무 없는 상대에게 요청 — 무례하거나 목적이 불명하면 거절', direction: '소속·목적을 먼저 밝히고, 요청 범위를 좁게 특정하며, 거절해도 괜찮다는 여지를 두세요. 초면 격식은 갖추되 장황하지 않게.', axis: '② 격식', sample: '교수님 안녕하세요! 논문 쓰는데 데이터가 필요해서요. 혹시 자료 좀 보내주실 수 있나요? 급합니다.', opener: null, rubric: { context: ['상대가 의무 없고 바쁘다는 점을 무시, 급함만 강조', '목적은 밝히나 요청 범위가 막연', '소속·목적 명확 + 요청 범위 특정 + 상대 부담 배려'], register: ['초면인데 가벼운 반말투·느낌표 남발', '존댓말이나 어색하거나 자기소개 부족', '초면에 맞는 정중한 존댓말 + 간결한 자기소개'], strategy: ['요구조·기한 압박', '요청은 있으나 대안·거절 여지 없음', '좁은 요청 + 거절 여지 + 감사 표현'] } },
   { id: 'gm3', roles: ['대학원생'], rel: '연구실 후배', title: '연구실 후배에게 실험 도움 부탁', counterpart: '같은 연구실 후배 (나보다 아래지만 각자 일이 많음)', goal: '바쁜 후배에게 실험·잡무 도움을 부탁한다', tension: '위계를 이용한 지시조가 되면 반발, 지나치게 굽히면 전달 실패', direction: '상황과 필요를 담백하게 설명하고, 후배의 사정을 먼저 묻고, 강요가 아니라 부탁임을 분명히 하세요.', axis: '③ 전략', sample: '야 내일 실험 좀 도와줘. 나 바빠서. 아침 9시까지 와.', opener: null, rubric: { context: ['후배 사정 무시·지시조·시간 통보', '부탁은 하나 후배 부담 배려 없음', '후배 사정을 먼저 묻고 부탁의 이유·범위를 설명'], register: ['위계로 찍어누르는 반말 명령', '편한 말이나 다소 일방적', '편하되 존중이 담긴 부탁 톤'], strategy: ['시점 통보·대안 없음', '부탁은 있으나 구체 조율 부족', '필요·시점을 제안하고 후배 가능 여부를 여는 질문'] } },
-  { id: 'js1', roles: ['취준생'], rel: '인사담당자', title: '지원 회사 인사담당자께 문의', counterpart: '채용 담당자 (하루 수많은 지원자를 응대, 정보가 빠진 문의에 지침)', goal: '채용 전형·일정에 대해 정확히 문의한다', tension: '열정만 앞세우거나 지원 정보(직무·전형)가 빠지면 처리하기 어려움', direction: '지원 직무·전형 단계를 특정하고, 궁금한 점을 한두 개로 좁혀 정중히 문의하세요. 과한 자기어필은 자제하세요.', axis: '① 맥락', sample: '안녕하세요! 저 이번에 지원한 사람인데요, 꼭 붙고 싶습니다!! 혹시 언제 발표나요? 정말 열심히 하겠습니다!', opener: null, rubric: { context: ['열정·어필만 있고 어떤 전형·직무인지 특정 없음', '문의는 하나 지원 정보 일부 누락', '지원 직무·전형 특정 + 궁금한 점 구체화 + 담당자 부담 배려'], register: ['과한 느낌표·구어체·자기어필', '존댓말이나 다소 들뜬 톤', '담백하고 정중한 지원자 톤'], strategy: ['질문이 막연하거나 여러 개 뒤섞임', '핵심 질문은 있으나 배경 부족', '배경(지원 사실)→구체 질문 1~2개로 명료'] } },
-  { id: 'js2', roles: ['취준생'], rel: '면접관', title: '면접 후 감사·추가 문의 메일', counterpart: '면접관 (여러 지원자를 봄, 과한 어필·부담은 역효과)', goal: '면접 기회에 감사하고 필요 시 짧게 보완 답변을 전한다', tension: '과공·장문으로 부담을 주거나 합격을 조르는 인상이 되면 감점', direction: '짧고 진정성 있게 감사만 전하고, 보완할 점이 있으면 한 가지만 간결히. 결과를 재촉하지 마세요.', axis: '② 격식', sample: '면접관님!! 오늘 정말 감사했습니다! 저 꼭 뽑아주세요 ㅠㅠ 아까 대답 못한 거 있는데 사실 저 진짜 잘합니다!', opener: null, rubric: { context: ['합격 조르기·과한 감정', '감사는 전하나 초점 흐림', '기회에 대한 담백한 감사 + (있으면) 핵심 보완 한 가지'], register: ['과공·이모티콘·읍소조', '정중하나 다소 장황', '짧고 품격 있는 존댓말'], strategy: ['장황하고 요지 없음', '감사와 보완이 뒤섞임', '감사→(선택)간결 보완, 재촉 없이 마무리'] } },
+  { id: 'js1', medium: 'email', roles: ['취준생'], rel: '인사담당자', title: '지원 회사 인사담당자께 문의', counterpart: '채용 담당자 (하루 수많은 지원자를 응대, 정보가 빠진 문의에 지침)', goal: '채용 전형·일정에 대해 정확히 문의한다', tension: '열정만 앞세우거나 지원 정보(직무·전형)가 빠지면 처리하기 어려움', direction: '지원 직무·전형 단계를 특정하고, 궁금한 점을 한두 개로 좁혀 정중히 문의하세요. 과한 자기어필은 자제하세요.', axis: '① 맥락', sample: '안녕하세요! 저 이번에 지원한 사람인데요, 꼭 붙고 싶습니다!! 혹시 언제 발표나요? 정말 열심히 하겠습니다!', opener: null, rubric: { context: ['열정·어필만 있고 어떤 전형·직무인지 특정 없음', '문의는 하나 지원 정보 일부 누락', '지원 직무·전형 특정 + 궁금한 점 구체화 + 담당자 부담 배려'], register: ['과한 느낌표·구어체·자기어필', '존댓말이나 다소 들뜬 톤', '담백하고 정중한 지원자 톤'], strategy: ['질문이 막연하거나 여러 개 뒤섞임', '핵심 질문은 있으나 배경 부족', '배경(지원 사실)→구체 질문 1~2개로 명료'] } },
+  { id: 'js2', medium: 'email', roles: ['취준생'], rel: '면접관', title: '면접 후 감사·추가 문의 메일', counterpart: '면접관 (여러 지원자를 봄, 과한 어필·부담은 역효과)', goal: '면접 기회에 감사하고 필요 시 짧게 보완 답변을 전한다', tension: '과공·장문으로 부담을 주거나 합격을 조르는 인상이 되면 감점', direction: '짧고 진정성 있게 감사만 전하고, 보완할 점이 있으면 한 가지만 간결히. 결과를 재촉하지 마세요.', axis: '② 격식', sample: '면접관님!! 오늘 정말 감사했습니다! 저 꼭 뽑아주세요 ㅠㅠ 아까 대답 못한 거 있는데 사실 저 진짜 잘합니다!', opener: null, rubric: { context: ['합격 조르기·과한 감정', '감사는 전하나 초점 흐림', '기회에 대한 담백한 감사 + (있으면) 핵심 보완 한 가지'], register: ['과공·이모티콘·읍소조', '정중하나 다소 장황', '짧고 품격 있는 존댓말'], strategy: ['장황하고 요지 없음', '감사와 보완이 뒤섞임', '감사→(선택)간결 보완, 재촉 없이 마무리'] } },
   { id: 'js3', roles: ['취준생'], rel: '현직자 선배', title: '현직자에게 커피챗 정보 요청', counterpart: '가고 싶은 회사의 현직자 (나를 잘 모르고, 호의로 시간을 내주는 입장)', goal: '직무·업계에 대해 짧게 조언을 구하는 만남을 요청한다', tension: '낯선 상대에게 시간을 요구 — 목적·소요시간이 막연하면 부담', direction: '어떻게 알게 됐는지·왜 그분인지 짧게 밝히고, 궁금한 주제와 예상 소요시간(예: 20분)을 특정하며, 방식(통화/메일)도 상대가 고르게 하세요.', axis: '③ 전략', sample: '선배님 안녕하세요 저 취준생인데요 혹시 시간 되시면 커피 한잔 하면서 얘기 좀 들을 수 있을까요? 아무때나 괜찮아요!', opener: null, rubric: { context: ['왜 그분인지·주제 없이 시간만 요구', '요청은 하나 목적이 두루뭉술', '접점·관심 주제 명확 + 상대 시간 존중'], register: ['과하게 굽신 또는 지나친 친근', '정중하나 목적 흐림', '정중하고 담백한 부탁 톤'], strategy: ['"아무때나"식 배려 없는 통보', '요청은 있으나 방식·시간 미제시', '주제 특정 + 예상 소요시간 + 방식/일정 선택권 위임'] } },
   { id: 'nw1', roles: ['사회초년생'], rel: '직속 상사', title: '상사에게 업무 보고·질문', counterpart: '직속 상사 (여러 일을 관리, 두괄식·핵심을 선호)', goal: '맡은 일의 진행을 보고하고 막힌 부분을 질문한다', tension: '서론이 길거나 결론이 없으면 답답, 다 물어보면 미숙해 보임', direction: '결론(진행률/이슈)부터 두괄식으로, 스스로 시도한 것을 밝힌 뒤 판단이 필요한 지점만 질문하세요.', axis: '① 맥락', sample: '팀장님 저 그거 하고 있는데요 좀 어렵기도 하고 이것저것 하다 보니까 잘 안 되고 있어서요 어떻게 할까요?', opener: 'OO님, 어제 맡긴 건 어떻게 돼가요?', rubric: { context: ['진행률·이슈 불명, 스스로 시도 없이 통째로 물음', '보고는 하나 핵심 결론이 늦음', '두괄식 결론 + 시도한 것 + 판단 필요한 지점만 질문'], register: ['지나친 눈치·횡설수설 또는 무뚝뚝', '존댓말이나 다소 장황', '직장에 맞는 간결·정중한 보고체'], strategy: ['맥락 없이 하소연조', '정보는 있으나 두서 없음', '결론→근거→요청 순으로 명료'] } },
-  { id: 'nw2', roles: ['사회초년생'], rel: '거래처', title: '거래처에 요청·일정 조율 메일', counterpart: '거래처 담당자 (외부 인물이고, 나는 회사를 대표함)', goal: '자료·일정 등을 정중히 요청하고 조율한다', tension: '너무 굽히면 끌려가고, 무례하면 회사 이미지가 손상됨', direction: '회사를 대표한다는 감각으로 정중하되 명확하게. 요청 사항과 기한을 분명히 하고 상대 사정도 물으세요.', axis: '② 격식', sample: '안녕하세요~ 저번에 말한 자료 언제 주시나요? 저희도 급해서요 ㅠㅠ 빨리 부탁드려요!', opener: '안녕하세요, 요청 주신 건 확인 중입니다. 언제까지 필요하신지요?', rubric: { context: ['상대 사정 무시·재촉만', '요청은 하나 기한·목적 흐림', '요청·기한 명확 + 상대 사정 확인 + 상호 조율'], register: ['반말투·이모티콘·가벼움', '정중하나 다소 캐주얼', '회사를 대표하는 정중·명확한 비즈니스 톤'], strategy: ['감정 섞인 재촉', '요청은 있으나 대안 없음', '요청+기한+대안/유연성 제시'] } },
+  { id: 'nw2', medium: 'email', roles: ['사회초년생'], rel: '거래처', title: '거래처에 요청·일정 조율 메일', counterpart: '거래처 담당자 (외부 인물이고, 나는 회사를 대표함)', goal: '자료·일정 등을 정중히 요청하고 조율한다', tension: '너무 굽히면 끌려가고, 무례하면 회사 이미지가 손상됨', direction: '회사를 대표한다는 감각으로 정중하되 명확하게. 요청 사항과 기한을 분명히 하고 상대 사정도 물으세요.', axis: '② 격식', sample: '안녕하세요~ 저번에 말한 자료 언제 주시나요? 저희도 급해서요 ㅠㅠ 빨리 부탁드려요!', opener: '안녕하세요, 요청 주신 건 확인 중입니다. 언제까지 필요하신지요?', rubric: { context: ['상대 사정 무시·재촉만', '요청은 하나 기한·목적 흐림', '요청·기한 명확 + 상대 사정 확인 + 상호 조율'], register: ['반말투·이모티콘·가벼움', '정중하나 다소 캐주얼', '회사를 대표하는 정중·명확한 비즈니스 톤'], strategy: ['감정 섞인 재촉', '요청은 있으나 대안 없음', '요청+기한+대안/유연성 제시'] } },
   { id: 'nw3', roles: ['사회초년생'], rel: '타부서·선배', title: '선배·타부서에 협조 요청', counterpart: '다른 부서 선배 (도와줄 의무는 없고 호의로 도와주는 관계)', goal: '업무에 필요한 협조를 부탁한다', tension: '통보조면 관계가 나빠지고, 지나치게 저자세면 일이 안 굴러감', direction: '왜 필요한지 맥락을 짧게 주고, 상대 업무 부담을 인정하며, 구체적 기한과 함께 부탁으로 표현하세요.', axis: '③ 전략', sample: '선배님 이거 오늘까지 처리 좀 해주세요. 위에서 시켜서요. 급합니다.', opener: null, rubric: { context: ['맥락 없이 지시·책임 전가', '부탁은 하나 상대 부담 배려 약함', '필요 맥락 + 상대 부담 인정 + 협의 톤'], register: ['명령조 또는 지나친 굽신', '정중하나 다소 일방적', '선배에 맞는 예의 있는 부탁 톤'], strategy: ['"오늘까지" 통보·대안 없음', '요청은 있으나 조율 부족', '맥락→구체 기한 제안→감사, 필요 시 대안'] } },
   { id: 'fr1', roles: ['프리랜서·자영업'], rel: '클라이언트', title: '클라이언트와 범위·일정 조율', counterpart: '프로젝트 발주 클라이언트 (돈을 주는 입장, 요구가 늘어나기 쉬움)', goal: '작업 범위와 일정을 명확히 하고 추가 요구를 조율한다', tension: '을의 위치로 다 받아주면 손해, 뻣뻣하면 관계 악화', direction: '전문가로서 범위·일정을 근거와 함께 명확히 제시하고, 추가 요구는 별건(비용·일정)임을 정중히 안내하세요.', axis: '① 맥락', sample: '네네 그것도 해드릴게요~ 그거도 넣고 이것도 하고… 일정은 뭐 최대한 맞춰볼게요!', opener: '작업 잘 되고 있죠? 여기에 이 기능도 추가로 넣어주실 수 있을까요?', rubric: { context: ['범위·대가 감각 없이 다 수용', '대응은 하나 범위·비용 경계 모호', '추가 요구가 별건임을 인지하고 범위·일정·비용을 짚음'], register: ['지나치게 굽신·가벼움', '정중하나 경계 흐림', '전문가다운 정중하고 단단한 톤'], strategy: ['무한 수용·모호한 약속', '수용과 거절이 뒤섞여 불명확', '수용 가능 범위 + 추가건은 별도 조건으로 명료 안내'] } },
   { id: 'fr2', roles: ['프리랜서·자영업'], rel: '클라이언트', title: '대금·추가비용 정중히 요청', counterpart: '대금 지급이 늦거나 추가 작업을 요청한 클라이언트', goal: '밀린 대금 또는 추가 작업 비용을 정중하지만 분명하게 청구한다', tension: '돈 얘기를 미안해하며 얼버무리면 못 받고, 딱딱하면 관계가 손상됨', direction: '감정이 아니라 계약·근거(작업 내역·금액·기한)를 담담하게 제시하세요. 미안함으로 흐리지 말고 정중하되 분명하게.', axis: '③ 전략', sample: '저기 혹시… 대금이 아직 안 들어와서요 ㅠㅠ 바쁘신 거 아는데 혹시 가능하시면 언제쯤… 죄송해요!', opener: null, rubric: { context: ['미안함만 앞세워 요지 흐림', '청구는 하나 근거·기한 불명', '작업 내역·금액·기한을 근거로 명확히'], register: ['과하게 사과·읍소', '정중하나 자신감 부족', '담담하고 정중한 청구 톤(사과 최소화)'], strategy: ['말끝 흐림·구체 없음', '요청은 있으나 숫자·기한 부족', '금액·근거·희망 기한을 분명히 제시'] } },
@@ -916,7 +928,7 @@ class Component extends DCLogic {
   state = {
     screen: 'login', obRole: null, obAge: null, obGender: null,
     authMode: 'login', authEmail: '', authPw: '', authError: null, authBusy: false,
-    situationId: null, draft: '', phase: 'write', attempts: [], openerActive: false, thread: [], lastScores: null,
+    situationId: null, draft: '', emailSubject: '', phase: 'write', attempts: [], openerActive: false, thread: [], lastScores: null,
     error: null, profile: null, history: [], assets: [], toast: null,
     customSits: [], showAllSits: false, apiKeyDraft: '', assetQuery: '',
     newSit: { title: '', rel: '', who: '', goal: '', tension: '' }, newSitPhase: 'form', newSitError: null, newSitPreview: null,
@@ -1192,10 +1204,13 @@ class Component extends DCLogic {
     const draft = this.state.draft.trim();
     if (draft.length < 2) { this.setState({ error: '메시지를 조금 더 써주세요.' }); return; }
     const sit = this.allSits().find(s => s.id === this.state.situationId);
+    const isEmail = (sit.medium === 'email');
+    const subject = (this.state.emailSubject || '').trim();
     const priorThread = this.state.thread;
-    const sentThread = [...priorThread, { from: 'me', text: draft }];
+    const meItem = isEmail ? { from: 'me', text: draft, subject } : { from: 'me', text: draft };
+    const sentThread = [...priorThread, meItem];
     // 낙관적 커밋: 내 메시지를 즉시 채팅에 띄우고 입력창을 비운다
-    this.setState({ phase: 'scoring', error: null, thread: sentThread, draft: '' });
+    this.setState({ phase: 'scoring', error: null, thread: sentThread, draft: '', emailSubject: '' });
     let userMsg = `[상황] ${sit.title}\n[상대(관계)] ${sit.rel} — ${sit.counterpart}\n[목적] ${sit.goal}\n[긴장 포인트] ${sit.tension}\n`;
     if (sit.direction) userMsg += `[이 관계에서 '적절'의 방향] ${sit.direction}\n`;
     if (sit.rubric) {
@@ -1212,7 +1227,8 @@ class Component extends DCLogic {
     if (priorThread.length) {
       userMsg += `[지금까지의 대화]\n` + priorThread.map(t => `${t.from === 'them' ? '상대' : '나'}: ${t.text}`).join('\n') + '\n';
     }
-    userMsg += `[채점할 내 메시지 — 위 대화의 다음 차례]\n"""\n${draft}\n"""\nJSON만 출력하세요.`;
+    if (isEmail) userMsg += `[메일 제목 — 제목도 화용의 일부입니다. 용건이 드러나는지, 격식에 맞는지 함께 보세요] ${subject || '(제목 비어있음)'}\n`;
+    userMsg += `[채점할 내 ${isEmail ? '메일 본문' : '메시지'} — 위 대화의 다음 차례]\n"""\n${draft}\n"""\nJSON만 출력하세요.`;
     let out = null;
     try {
       const model = (this.props.aiModel ?? '빠름 (flash)').includes('pro') ? 'gemini-2.5-pro' : 'gemini-2.5-flash';
@@ -1232,7 +1248,8 @@ class Component extends DCLogic {
     const deductions = (Array.isArray(out.deductions) ? out.deductions : []).filter(d => d && d.axis && AXES.some(a => a.key === d.axis) && d.quote).map(d => ({ axis: d.axis, quote: String(d.quote).slice(0, 90), why: String(d.why || '').slice(0, 160) }));
     const attempt = { text: draft, scores, reasons: out.reasons || {}, deductions, coach: out.coach || '', fix: out.fix || '', best: (out.bestSentence && out.bestSentence !== 'null') ? out.bestSentence : null, counterpartReply: out.counterpartReply || '' };
     const reply = out.counterpartReply || '';
-    const newThread = reply ? [...sentThread, { from: 'them', text: reply }] : sentThread;
+    const replyItem = isEmail ? { from: 'them', text: reply, subject: subject ? 'Re: ' + subject : '회신' } : { from: 'them', text: reply };
+    const newThread = reply ? [...sentThread, replyItem] : sentThread;
     this.setState({ thread: newThread, attempts: [...this.state.attempts, attempt], phase: 'result', lastScores: scores });
   }
 
@@ -1314,7 +1331,7 @@ class Component extends DCLogic {
     const chipStyleBase = S({ fontSize: '12px', fontWeight: 800, color: 'var(--accent)', background: 'var(--accent-soft)', padding: '4px 12px', borderRadius: '999px' });
     const startSit = s => {
       const oa = Math.random() < 0.5;
-      this.setState({ screen: 'train', situationId: s.id, draft: '', attempts: [], phase: 'write', error: null, openerActive: oa, thread: oa ? [{ from: 'them', text: s.opener }] : [], lastScores: null });
+      this.setState({ screen: 'train', situationId: s.id, draft: '', emailSubject: '', attempts: [], phase: 'write', error: null, openerActive: oa, thread: oa ? [{ from: 'them', text: s.opener }] : [], lastScores: null });
     };
     // 맥락 훈련(ctx) 카드는 별도 그룹으로만 노출 — 일반 관계 그룹에서는 제외.
     const ctxSits = SITS.filter(s => s.ctx);
@@ -1350,8 +1367,10 @@ class Component extends DCLogic {
     const showAllLabel = st.showAllSits ? '내 역할 상황만' : '전체 상황 보기';
 
     // train
-    const medium = sit.medium || 'chat';   // 'chat'(카톡형) | 'post'(공식 글·게시형)
+    const medium = sit.medium || 'chat';   // 'chat'(카톡형) | 'post'(공식 글·게시형) | 'email'(이메일형)
     const isPost = medium === 'post';
+    const isEmail = medium === 'email';
+    const counterpartShort = (sit.counterpart || '').split('(')[0].split('—')[0].trim().slice(0, 24) || sit.rel;
     const lastAttempt = st.attempts[st.attempts.length - 1];
     const prevAttempt = st.attempts[st.attempts.length - 2];
     const scoring = st.phase === 'scoring';
@@ -1548,7 +1567,7 @@ class Component extends DCLogic {
         : `${st.profile && st.profile.role ? st.profile.role + '이 자주 겪는 상황' : '가장 빈도가 높은 상황'}부터 시작해볼게요.`,
       startReco: () => {
         const oa = Math.random() < 0.5;
-        this.setState({ screen: 'train', situationId: recoSit.id, draft: '', attempts: [], phase: 'write', error: null, openerActive: oa, thread: oa ? [{ from: 'them', text: recoSit.opener }] : [], lastScores: null });
+        this.setState({ screen: 'train', situationId: recoSit.id, draft: '', emailSubject: '', attempts: [], phase: 'write', error: null, openerActive: oa, thread: oa ? [{ from: 'them', text: recoSit.opener }] : [], lastScores: null });
       },
       goPicker: () => this.setState({ screen: 'picker' }),
       hasRecents: recents.length > 0, noRecents: recents.length === 0, recents,
@@ -1589,9 +1608,23 @@ class Component extends DCLogic {
       sitTitle: sit.title, sitRel: sit.rel,
       sitRelChipStyle: S({ fontSize: '12px', fontWeight: 800, color: 'var(--accent)', background: 'var(--accent-soft)', padding: '5px 13px', borderRadius: '999px', flex: 'none' }),
       sitCounterpart: sit.counterpart, sitGoal: sit.goal, sitTension: sit.tension, sitDirection: sit.direction,
-      isPostMedium: isPost, sitSample: sit.sample || '',
+      isPostMedium: isPost, isEmailMedium: isEmail, sitSample: sit.sample || '',
+      emailTo: counterpartShort,
+      emailSubject: st.emailSubject,
+      onEmailSubject: e => this.setState({ emailSubject: e.target.value, error: null }),
       threadBubbles: st.thread.map(t => {
         const them = t.from === 'them';
+        if (isEmail) {
+          // 이메일형: 각 메시지를 메일 카드(보낸사람 + 제목 + 본문)로
+          const who = them ? counterpartShort : '나';
+          const subj = t.subject ? ` · 제목: ${t.subject}` : '';
+          return {
+            text: t.text, isThem: them, showLabel: true,
+            label: `✉ ${who}${subj}`,
+            wrapStyle: S({ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '5px', width: '100%' }),
+            bubbleStyle: S({ background: 'var(--surface)', border: '1px solid var(--line)', borderLeft: `3px solid ${them ? 'var(--sub)' : 'var(--accent)'}`, borderRadius: '4px 10px 10px 4px', padding: '12px 15px', fontSize: '13.5px', lineHeight: '1.7', color: 'var(--ink)', whiteSpace: 'pre-wrap' }),
+          };
+        }
         if (isPost) {
           // 게시형: 내 글 = 발행된 공식 문서, 상대 = 여론 반응(댓글)
           return {
@@ -1614,14 +1647,15 @@ class Component extends DCLogic {
         };
       }),
       showDraftBubble: st.draft.trim().length > 0,
-      draftPreviewStyle: S(isPost
-        ? { width: '100%', boxSizing: 'border-box', background: 'var(--accent-soft)', color: 'var(--ink)', border: '1px dashed var(--accent)', borderRadius: '4px 12px 12px 4px', borderLeft: '3px dashed var(--accent)', padding: '14px 16px', fontSize: '14px', lineHeight: '1.75', whiteSpace: 'pre-wrap' }
+      draftPreviewStyle: S((isPost || isEmail)
+        ? { width: '100%', boxSizing: 'border-box', background: 'var(--accent-soft)', color: 'var(--ink)', border: '1px dashed var(--accent)', borderRadius: '4px 10px 10px 4px', borderLeft: '3px dashed var(--accent)', padding: '13px 15px', fontSize: '13.5px', lineHeight: '1.7', whiteSpace: 'pre-wrap' }
         : { alignSelf: 'flex-end', maxWidth: '82%', background: 'var(--accent-soft)', color: 'var(--ink)', border: '1px dashed var(--accent)', borderRadius: '14px 14px 4px 14px', padding: '10px 14px', fontSize: '13.5px', lineHeight: '1.55', whiteSpace: 'pre-wrap' }),
-      typingLabel: isPost ? '여론 반응' : sit.counterpart,
+      typingLabel: isEmail ? `${counterpartShort} · 회신` : isPost ? '여론 반응' : sit.counterpart,
       showTyping: scoring,
       draft: st.draft,
       onDraft: e => this.setState({ draft: e.target.value, error: null }),
       onDraftKey: e => {
+        if (isPost || isEmail) return; // 공식 글·메일은 줄바꿈이 잦으므로 Enter 전송 비활성(버튼으로 전송)
         if (e.key !== 'Enter' || e.shiftKey) return;
         if (e.nativeEvent && e.nativeEvent.isComposing) return;
         if (e.keyCode === 229) return;
@@ -1630,14 +1664,14 @@ class Component extends DCLogic {
       },
       taRows: 9,
       charCount: st.draft.length,
-      composeTitle: isPost ? '다시 쓰기 · 공식 글' : '초안 작성',
-      composePlaceholder: isPost ? '여기에 공식 글(사과문·공지·해명)을 다시 써보세요' : '메시지를 입력하고 Enter로 보내세요 (Shift+Enter 줄바꿈)',
-      sampleBtnLabel: isPost ? '문제의 원문 불러오기' : '예시 초안 넣기',
-      attemptLabel: `${attemptsN + (st.phase === 'result' ? 0 : 1)}번째 ${isPost ? '수정본' : '메시지'}`,
-      resultAttemptLabel: `${attemptsN}번째 ${isPost ? '수정본' : '메시지'}`,
+      composeTitle: isPost ? '다시 쓰기 · 공식 글' : isEmail ? '메일 작성' : '초안 작성',
+      composePlaceholder: isPost ? '여기에 공식 글(사과문·공지·해명)을 다시 써보세요' : isEmail ? '메일 본문을 작성하세요' : '메시지를 입력하고 Enter로 보내세요 (Shift+Enter 줄바꿈)',
+      sampleBtnLabel: isPost ? '문제의 원문 불러오기' : isEmail ? '예시 메일 넣기' : '예시 초안 넣기',
+      attemptLabel: `${attemptsN + (st.phase === 'result' ? 0 : 1)}번째 ${isPost ? '수정본' : isEmail ? '메일' : '메시지'}`,
+      resultAttemptLabel: `${attemptsN}번째 ${isPost ? '수정본' : isEmail ? '메일' : '메시지'}`,
       hasError: !!st.error, errorMsg: st.error || '',
       isScoring: scoring,
-      submitLabel: isPost ? (scoring ? '발행 중…' : '이렇게 발행하기') : (scoring ? '전송 중…' : '보내기'),
+      submitLabel: isPost ? (scoring ? '발행 중…' : '이렇게 발행하기') : isEmail ? (scoring ? '보내는 중…' : '메일 보내기') : (scoring ? '전송 중…' : '보내기'),
       submitStyle: S({ background: 'var(--accent)', color: 'var(--accent-ink)', border: 'none', borderRadius: '10px', padding: '11px 20px', fontSize: '13.5px', fontWeight: 700, opacity: scoring ? 0.6 : 1 }),
       submitDraft: () => this.evaluate(),
       fillSample: () => this.setState({ draft: sit.sample, error: null }),
