@@ -1040,16 +1040,37 @@ class Component extends DCLogic {
     return { rate: 1.0, pitch: 1.0 };
   }
   speak(text, sit) {
+    const synth = (typeof window !== 'undefined') && window.speechSynthesis;
+    if (!synth || this.state.ttsMuted || !text) return;
+    const utter = () => {
+      try {
+        synth.cancel();
+        const u = new SpeechSynthesisUtterance(String(text));
+        u.lang = 'ko-KR';
+        const t = this.ttsTone(sit); u.rate = t.rate; u.pitch = t.pitch;
+        const voices = synth.getVoices() || [];
+        const ko = voices.find(v => /ko(-|_)?KR/i.test(v.lang)) || voices.find(v => /ko/i.test(v.lang));
+        if (ko) u.voice = ko;
+        u.onerror = () => { this._ttsErr = true; };
+        synth.speak(u);
+        if (synth.paused) synth.resume(); // 크롬이 가끔 pause 상태로 걸리는 것 방지
+      } catch (e) {}
+    };
+    // 음성 목록이 아직 로딩 전이면 로딩을 기다렸다가 말한다(첫 재생 무음 방지).
+    if ((synth.getVoices() || []).length) { utter(); return; }
+    let fired = false;
+    const h = () => { if (fired) return; fired = true; try { synth.removeEventListener('voiceschanged', h); } catch (e) {} utter(); };
+    try { synth.addEventListener('voiceschanged', h); } catch (e) {}
+    setTimeout(h, 350);
+  }
+  // 첫 사용자 제스처에서 음성 엔진을 깨워둔다(브라우저 자동재생 잠금 해제).
+  warmTts() {
     try {
       const synth = window.speechSynthesis;
-      if (!synth || this.state.ttsMuted || !text) return;
-      synth.cancel();
-      const u = new SpeechSynthesisUtterance(String(text));
-      u.lang = 'ko-KR';
-      const t = this.ttsTone(sit); u.rate = t.rate; u.pitch = t.pitch;
-      const ko = (synth.getVoices() || []).find(v => /ko/i.test(v.lang));
-      if (ko) u.voice = ko;
-      synth.speak(u);
+      if (!synth || this._ttsWarmed) return;
+      this._ttsWarmed = true;
+      synth.getVoices();
+      const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u);
     } catch (e) {}
   }
   toggleTts() {
@@ -1057,6 +1078,7 @@ class Component extends DCLogic {
     this.setState({ ttsMuted: m });
     try { localStorage.setItem('uncoach-tts-muted', m ? '1' : '0'); } catch (e) {}
     try { if (m && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    if (!m) { this.warmTts(); this.speak('음성이 켜졌습니다', { rel: '' }); } // 켤 때 바로 한 번 재생해 동작 확인
     this.showToast(m ? '상대 목소리를 껐습니다' : '상대 목소리를 켰습니다');
   }
 
@@ -1231,6 +1253,7 @@ class Component extends DCLogic {
   }
 
   async evaluate() {
+    this.warmTts();
     const draft = this.state.draft.trim();
     if (draft.length < 2) { this.setState({ error: '메시지를 조금 더 써주세요.' }); return; }
     const sit = this.allSits().find(s => s.id === this.state.situationId);
@@ -1361,6 +1384,7 @@ class Component extends DCLogic {
     // picker
     const chipStyleBase = S({ fontSize: '12px', fontWeight: 800, color: 'var(--accent)', background: 'var(--accent-soft)', padding: '4px 12px', borderRadius: '999px' });
     const startSit = s => {
+      this.warmTts();
       const oa = Math.random() < 0.5;
       this.setState({ screen: 'train', situationId: s.id, draft: '', emailSubject: '', attempts: [], phase: 'write', error: null, openerActive: oa, thread: oa ? [{ from: 'them', text: s.opener }] : [], lastScores: null });
       if (oa) this.speak(s.opener, s);
@@ -1597,6 +1621,7 @@ class Component extends DCLogic {
         ? `최근 세션에서 '${weakAxis.name}' 축이 가장 낮았어요. 이 상황이 그 축을 정면으로 훈련합니다.`
         : `${st.profile && st.profile.role ? st.profile.role + '이 자주 겪는 상황' : '가장 빈도가 높은 상황'}부터 시작해볼게요.`,
       startReco: () => {
+        this.warmTts();
         const oa = Math.random() < 0.5;
         this.setState({ screen: 'train', situationId: recoSit.id, draft: '', emailSubject: '', attempts: [], phase: 'write', error: null, openerActive: oa, thread: oa ? [{ from: 'them', text: recoSit.opener }] : [], lastScores: null });
         if (oa) this.speak(recoSit.opener, recoSit);
