@@ -28,6 +28,33 @@ textarea{font-family:inherit;}
 @keyframes hero-area{from{opacity:0}to{opacity:.55}}
 @keyframes hero-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes hero-dot{0%,80%,100%{opacity:.3}40%{opacity:1}}
+
+/* ── 모바일 반응형 · 앱 모드 (인라인 스타일을 미디어쿼리로 오버라이드) ── */
+@media (max-width: 720px) {
+  html, body { overflow-x: hidden; }
+  /* 사이드바(228px) → 하단 고정 탭바 */
+  [style*="width:228px"][style*="var(--side)"] {
+    position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; top: auto !important;
+    width: 100% !important; height: auto !important; flex-direction: row !important; align-items: center !important;
+    padding: 6px 4px !important; padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 200 !important; box-shadow: 0 -2px 14px rgba(0,0,0,0.28) !important;
+  }
+  [style*="width:228px"][style*="var(--side)"] > div { display: none !important; }
+  [style*="width:228px"][style*="var(--side)"] > nav {
+    flex-direction: row !important; justify-content: space-around !important; width: 100% !important; gap: 2px !important; margin: 0 !important;
+  }
+  [style*="width:228px"][style*="var(--side)"] > nav > button {
+    flex: 1 !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
+    gap: 3px !important; font-size: 11px !important; padding: 7px 2px !important;
+  }
+  /* 화면 래퍼: 좌우 여백 축소 + 하단 탭바 공간 확보 */
+  [data-screen-label] { padding-left: 16px !important; padding-right: 16px !important; padding-bottom: 80px !important; }
+  /* 고정폭(680px) 컨테이너 유동화 */
+  [style*="width:680px"] { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+  /* 다열 그리드 → 1열 (아이콘+본문형 Npx 1fr 그리드는 미포함) */
+  [style*="grid-template-columns:1fr 1fr"],
+  [style*="grid-template-columns:1.2fr 1fr"] { grid-template-columns: 1fr !important; }
+}
 </style>
 </helmet>
 <div style="display:flex;min-height:100vh;background:var(--bg)">
