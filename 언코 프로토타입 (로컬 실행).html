@@ -260,6 +260,7 @@ textarea{font-family:inherit;}
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px">
           <button onClick="{{ goPicker }}" style="background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 14px;font-size:12.5px;font-weight:600;color:var(--sub)" style-hover="color:var(--ink);border-color:var(--accent)">← 상황 다시 고르기</button>
           <h1 style="font-size:20px;font-weight:800;margin:0;flex:1">{{ sitTitle }}</h1>
+          <button onClick="{{ toggleTts }}" title="{{ ttsTitle }}" style="background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:15px;line-height:1;flex:none" style-hover="border-color:var(--accent)">{{ ttsIcon }}</button>
           <span style="{{ sitRelChipStyle }}">{{ sitRel }}</span>
         </div>
 
@@ -294,6 +295,7 @@ textarea{font-family:inherit;}
                   <div style="{{ tb.wrapStyle }}">
                     <sc-if value="{{ tb.showLabel }}"><span style="font-size:11px;color:var(--sub);padding:0 4px">{{ tb.label }}</span></sc-if>
                     <div style="{{ tb.bubbleStyle }}">{{ tb.text }}</div>
+                    <sc-if value="{{ tb.isThem }}"><button onClick="{{ tb.speak }}" title="다시 듣기" style="align-self:flex-start;background:transparent;border:none;color:var(--sub);font-size:11.5px;cursor:pointer;padding:2px 4px" style-hover="color:var(--accent)">🔊 다시 듣기</button></sc-if>
                   </div>
                 </sc-for>
                 <sc-if value="{{ showDraftBubble }}">
@@ -920,12 +922,13 @@ class Component extends DCLogic {
     authMode: 'login', authEmail: '', authPw: '', authError: null, authBusy: false,
     situationId: null, draft: '', emailSubject: '', phase: 'write', attempts: [], openerActive: false, thread: [], lastScores: null,
     error: null, profile: null, history: [], assets: [], toast: null,
-    customSits: [], showAllSits: false, apiKeyDraft: '', assetQuery: '',
+    customSits: [], showAllSits: false, apiKeyDraft: '', assetQuery: '', ttsMuted: false,
     newSit: { title: '', rel: '', who: '', goal: '', tension: '' }, newSitPhase: 'form', newSitError: null, newSitPreview: null,
   };
 
   componentDidMount() {
     this.applyTheme();
+    try { if (localStorage.getItem('uncoach-tts-muted') === '1') this.setState({ ttsMuted: true }); } catch (e) {}
     try {
       const s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
       if (s && s.profile) this.setState({ profile: s.profile, history: s.history || [], assets: s.assets || [], customSits: s.customSits || [], screen: 'home' });
@@ -1020,6 +1023,36 @@ class Component extends DCLogic {
     if (window.UncoachStore) window.UncoachStore.saveBlob(blob).catch(() => {});
   }
   allSits() { return SITS.concat(this.state.customSits || []); }
+
+  // ── 상대방 목소리(TTS) — 대화 몰입용. 브라우저 내장 Web Speech API(무료). ──────────
+  ttsTone(sit) {
+    // 페르소나별 톤: 윗사람·공식은 낮고 차분하게, 또래·아랫사람은 밝고 보통 속도로.
+    const rel = (sit && sit.rel) || '';
+    if ((sit && sit.medium === 'post') || /교수|상사|상급|지도|면접|인사|거래처|클라이언트|고객|민원|주민|여론|팀장|부서/.test(rel)) return { rate: 0.95, pitch: 0.9 };
+    if (/후배|신입|동료|조원|학생|친구|팬|구독/.test(rel)) return { rate: 1.04, pitch: 1.08 };
+    return { rate: 1.0, pitch: 1.0 };
+  }
+  speak(text, sit) {
+    try {
+      const synth = window.speechSynthesis;
+      if (!synth || this.state.ttsMuted || !text) return;
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = 'ko-KR';
+      const t = this.ttsTone(sit); u.rate = t.rate; u.pitch = t.pitch;
+      const ko = (synth.getVoices() || []).find(v => /ko/i.test(v.lang));
+      if (ko) u.voice = ko;
+      synth.speak(u);
+    } catch (e) {}
+  }
+  toggleTts() {
+    const m = !this.state.ttsMuted;
+    this.setState({ ttsMuted: m });
+    try { localStorage.setItem('uncoach-tts-muted', m ? '1' : '0'); } catch (e) {}
+    try { if (m && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    this.showToast(m ? '상대 목소리를 껐습니다' : '상대 목소리를 켰습니다');
+  }
+
   removeCustom(id) {
     if (!window.confirm('이 상황을 삭제할까요?')) return;
     const customSits = (this.state.customSits || []).filter(s => s.id !== id);
@@ -1241,6 +1274,7 @@ class Component extends DCLogic {
     const replyItem = isEmail ? { from: 'them', text: reply, subject: subject ? 'Re: ' + subject : '회신' } : { from: 'them', text: reply };
     const newThread = reply ? [...sentThread, replyItem] : sentThread;
     this.setState({ thread: newThread, attempts: [...this.state.attempts, attempt], phase: 'result', lastScores: scores });
+    if (reply) this.speak(reply, sit); // 상대 답장을 목소리로 (음소거 아니면)
   }
 
   finishSession() {
@@ -1322,6 +1356,7 @@ class Component extends DCLogic {
     const startSit = s => {
       const oa = Math.random() < 0.5;
       this.setState({ screen: 'train', situationId: s.id, draft: '', emailSubject: '', attempts: [], phase: 'write', error: null, openerActive: oa, thread: oa ? [{ from: 'them', text: s.opener }] : [], lastScores: null });
+      if (oa) this.speak(s.opener, s);
     };
     // 맥락 훈련(ctx) 카드는 별도 그룹으로만 노출 — 일반 관계 그룹에서는 제외.
     const ctxSits = SITS.filter(s => s.ctx);
@@ -1557,6 +1592,7 @@ class Component extends DCLogic {
       startReco: () => {
         const oa = Math.random() < 0.5;
         this.setState({ screen: 'train', situationId: recoSit.id, draft: '', emailSubject: '', attempts: [], phase: 'write', error: null, openerActive: oa, thread: oa ? [{ from: 'them', text: recoSit.opener }] : [], lastScores: null });
+        if (oa) this.speak(recoSit.opener, recoSit);
       },
       goPicker: () => this.setState({ screen: 'picker' }),
       hasRecents: recents.length > 0, noRecents: recents.length === 0, recents,
@@ -1596,6 +1632,9 @@ class Component extends DCLogic {
       // train
       sitTitle: sit.title, sitRel: sit.rel,
       sitRelChipStyle: S({ fontSize: '12px', fontWeight: 800, color: 'var(--accent)', background: 'var(--accent-soft)', padding: '5px 13px', borderRadius: '999px', flex: 'none' }),
+      ttsIcon: st.ttsMuted ? '🔇' : '🔊',
+      ttsTitle: st.ttsMuted ? '상대 목소리 켜기' : '상대 목소리 끄기',
+      toggleTts: () => this.toggleTts(),
       sitCounterpart: sit.counterpart, sitGoal: sit.goal, sitTension: sit.tension, sitDirection: sit.direction,
       isPostMedium: isPost, isEmailMedium: isEmail, sitSample: sit.sample || '',
       emailTo: counterpartShort,
@@ -1608,7 +1647,7 @@ class Component extends DCLogic {
           const who = them ? counterpartShort : '나';
           const subj = t.subject ? ` · 제목: ${t.subject}` : '';
           return {
-            text: t.text, isThem: them, showLabel: true,
+            text: t.text, isThem: them, speak: () => this.speak(t.text, sit), showLabel: true,
             label: `✉ ${who}${subj}`,
             wrapStyle: S({ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '5px', width: '100%' }),
             bubbleStyle: S({ background: 'var(--surface)', border: '1px solid var(--line)', borderLeft: `3px solid ${them ? 'var(--sub)' : 'var(--accent)'}`, borderRadius: '4px 10px 10px 4px', padding: '12px 15px', fontSize: '13.5px', lineHeight: '1.7', color: 'var(--ink)', whiteSpace: 'pre-wrap' }),
@@ -1617,7 +1656,7 @@ class Component extends DCLogic {
         if (isPost) {
           // 게시형: 내 글 = 발행된 공식 문서, 상대 = 여론 반응(댓글)
           return {
-            text: t.text, isThem: them, showLabel: true,
+            text: t.text, isThem: them, speak: () => this.speak(t.text, sit), showLabel: true,
             label: them ? '💬 여론 반응' : '📢 내가 발행한 글',
             wrapStyle: S({ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '5px', width: '100%' }),
             bubbleStyle: S(them
@@ -1626,7 +1665,7 @@ class Component extends DCLogic {
           };
         }
         return {
-          text: t.text, isThem: them, showLabel: them, label: sit.counterpart,
+          text: t.text, isThem: them, speak: () => this.speak(t.text, sit), showLabel: them, label: sit.counterpart,
           wrapStyle: S(them
             ? { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px', maxWidth: '82%' }
             : { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px', maxWidth: '82%', alignSelf: 'flex-end' }),
