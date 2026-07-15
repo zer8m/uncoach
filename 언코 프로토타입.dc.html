@@ -1675,7 +1675,6 @@ class Component extends DCLogic {
 
       // settings
       profileRole: st.profile ? st.profile.role : '-',
-      profileGoal: st.profile ? st.profile.goal : '-',
       profileAge: st.profile && st.profile.age ? st.profile.age : '-',
       profileGender: st.profile && st.profile.gender ? st.profile.gender : '-',
       modelLabel: this.props.aiModel ?? '빠름 (flash)',
@@ -1724,7 +1723,6 @@ class Component extends DCLogic {
       customGroup,
       hasCustom: customGroup.has,
       pickerEmpty,
-      showAllSits: st.showAllSits,
       showAllLabel,
       toggleAllSits: () => this.setState({ showAllSits: !st.showAllSits }),
       goNewSit: () => this.setState({ screen: 'newsit', newSit: { title: '', rel: '', who: '', goal: '', tension: '' }, newSitPhase: 'form', newSitError: null, newSitPreview: null }),
@@ -1741,7 +1739,7 @@ class Component extends DCLogic {
       nsPvRel: st.newSitPreview ? st.newSitPreview.rel : '', nsPvTitle: st.newSitPreview ? st.newSitPreview.title : '',
       nsPvCounterpart: st.newSitPreview ? st.newSitPreview.counterpart : '', nsPvGoal: st.newSitPreview ? st.newSitPreview.goal : '',
       nsPvTension: st.newSitPreview ? st.newSitPreview.tension : '', nsPvDirection: st.newSitPreview ? st.newSitPreview.direction : '',
-      nsPvAxis: st.newSitPreview ? st.newSitPreview.axis : '', nsPvSample: st.newSitPreview ? st.newSitPreview.sample : '',
+      nsPvAxis: st.newSitPreview ? st.newSitPreview.axis : '',
       nsPvHasOpener: !!(st.newSitPreview && st.newSitPreview.opener), nsPvOpener: st.newSitPreview && st.newSitPreview.opener ? st.newSitPreview.opener : '',
       nsPvHasRubric: !!(st.newSitPreview && st.newSitPreview.rubric),
       generateSit: () => this.generateSituation(),
@@ -1826,7 +1824,6 @@ class Component extends DCLogic {
         e.preventDefault();
         if (this.state.phase !== 'scoring' && !this.state.themTyping) this.evaluate();
       },
-      taRows: 9,
       charCount: st.draft.length,
       composeTitle: isPost ? '다시 쓰기 · 공식 글' : isEmail ? '메일 작성' : '초안 작성',
       composePlaceholder: isPost ? '여기에 공식 글(사과문·공지·해명)을 다시 써보세요' : isEmail ? '메일 본문을 작성하세요' : '메시지를 입력하고 Enter로 보내세요 (Shift+Enter 줄바꿈)',
@@ -1879,10 +1876,8 @@ class Component extends DCLogic {
       // assets
       hasAssets: assetCards.length > 0, assetCards,
       hasAnyAsset: assetTotalN > 0,
-      trueEmptyAssets: assetTotalN === 0,
       assetQuery: st.assetQuery,
       onAssetQuery: e => this.setState({ assetQuery: e.target.value }),
-      assetTotalN,
       assetCountLabel: aq ? `검색 결과 ${assetCards.length}개 / 전체 ${assetTotalN}개` : `저장된 표현 ${assetTotalN}개`,
       assetsEmptyByQuery: assetTotalN > 0 && assetCards.length === 0,
 
