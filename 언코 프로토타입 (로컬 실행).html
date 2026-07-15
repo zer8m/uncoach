@@ -210,8 +210,14 @@ textarea{font-family:inherit;}
             <button onClick="{{ goNewSit }}" style="background:var(--accent);color:var(--accent-ink);border:none;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:700" style-hover="filter:brightness(1.08)">＋ 직접 상황 만들기</button>
           </div>
         </div>
-        <p style="font-size:14px;color:var(--sub);margin:0 0 26px">'적절'의 방향은 관계마다 달라집니다 — 교수에게는 완충이, 조원에게는 가벼움이 3점입니다.</p>
+        <p style="font-size:13.5px;color:var(--sub);margin:0 0 14px">'적절'의 방향은 관계마다 달라집니다 — 교수에게는 완충이, 조원에게는 가벼움이 3점입니다.</p>
+        <div style="display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:5px;margin-bottom:12px">
+          <button onClick="{{ setScenarioMode }}" style="{{ pickerTabScenarioStyle }}">{{ scenarioTabLabel }}</button>
+          <button onClick="{{ setContextMode }}" style="{{ pickerTabContextStyle }}">{{ contextTabLabel }}</button>
+        </div>
+        <input value="{{ sitQuery }}" onChange="{{ onSitQuery }}" type="text" placeholder="상황 검색 — 제목·관계·긴장 포인트" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:14px;background:var(--bg);color:var(--ink);outline:none;margin-bottom:22px" style-focus="border-color:var(--accent)">
         <div style="display:flex;flex-direction:column;gap:26px">
+          <sc-if value="{{ isContextMode }}">
           <sc-if value="{{ hasContextGroup }}">
             <div style="background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--accent);border-radius:16px;padding:20px 22px">
               <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px">
@@ -232,6 +238,9 @@ textarea{font-family:inherit;}
               </div>
             </div>
           </sc-if>
+          <sc-if value="{{ contextEmpty }}"><div style="background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:36px;text-align:center;font-size:13.5px;color:var(--sub)">검색과 일치하는 실전 사례가 없어요. 검색어를 지워보세요.</div></sc-if>
+          </sc-if>
+          <sc-if value="{{ isScenarioMode }}">
           <sc-for list="{{ relGroups }}" as="grp" hint-placeholder-count="3">
             <div>
               <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:10px">
@@ -270,8 +279,9 @@ textarea{font-family:inherit;}
               </div>
             </div>
           </sc-if>
-          <sc-if value="{{ pickerEmpty }}">
-            <div style="background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:44px;text-align:center;font-size:14px;color:var(--sub)">이 역할에 맞는 기본 상황이 아직 없어요. '전체 상황 보기'로 다른 상황을 보거나, '＋ 직접 상황 만들기'로 나만의 상황을 추가해보세요.</div>
+          <sc-if value="{{ scenarioEmpty }}">
+            <div style="background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:44px;text-align:center;font-size:14px;color:var(--sub)">{{ scenarioEmptyMsg }}</div>
+          </sc-if>
           </sc-if>
         </div>
       </div>
@@ -1033,7 +1043,7 @@ class Component extends DCLogic {
     authMode: 'login', authEmail: '', authPw: '', authError: null, authBusy: false,
     situationId: null, draft: '', emailSubject: '', phase: 'write', attempts: [], openerActive: false, thread: [], lastScores: null, themTyping: false,
     error: null, profile: null, history: [], assets: [], toast: null,
-    customSits: [], showAllSits: false, apiKeyDraft: '', assetQuery: '', ttsMuted: true,
+    customSits: [], showAllSits: false, apiKeyDraft: '', assetQuery: '', ttsMuted: true, pickerMode: 'scenario', sitQuery: '',
     newSit: { title: '', rel: '', who: '', goal: '', tension: '' }, newSitPhase: 'form', newSitError: null, newSitPreview: null,
   };
 
@@ -1518,9 +1528,13 @@ class Component extends DCLogic {
     // picker
     const chipStyleBase = S({ fontSize: '12px', fontWeight: 800, color: 'var(--accent)', background: 'var(--accent-soft)', padding: '4px 12px', borderRadius: '999px' });
     const startSit = s => this.startSituation(s);
+    // picker 과부하 축소: 2모드(시나리오/실전사례) 탭 + 검색
+    const pmode = st.pickerMode || 'scenario';
+    const sq = (st.sitQuery || '').trim().toLowerCase();
+    const matchSit = s => !sq || (`${s.title} ${s.rel || ''} ${s.tension || ''} ${s.counterpart || ''} ${s.goal || ''}`).toLowerCase().includes(sq);
     // 맥락 훈련(ctx) 카드는 별도 그룹으로만 노출 — 일반 관계 그룹에서는 제외.
-    const ctxSits = SITS.filter(s => s.ctx);
-    const builtinPool = (st.showAllSits ? SITS : SITS.filter(isMine)).filter(s => !s.ctx);
+    const ctxSits = SITS.filter(s => s.ctx).filter(matchSit);
+    const builtinPool = (st.showAllSits ? SITS : SITS.filter(isMine)).filter(s => !s.ctx).filter(matchSit);
     const relOrder = [...new Set(builtinPool.map(s => s.rel))];
     const relGroups = relOrder.map(rel => ({
       rel, hint: REL_HINTS[rel] || '',
@@ -1538,7 +1552,7 @@ class Component extends DCLogic {
         relStyle: S({ fontSize: '10.5px', fontWeight: 700, color: 'var(--accent)', background: 'var(--accent-soft)', padding: '2px 8px', borderRadius: '999px', flex: 'none', whiteSpace: 'nowrap' }),
       })),
     };
-    const customList = st.customSits || [];
+    const customList = (st.customSits || []).filter(matchSit);
     const customGroup = {
       has: customList.length > 0,
       chipStyle: chipStyleBase,
@@ -1550,6 +1564,11 @@ class Component extends DCLogic {
     };
     const pickerEmpty = builtinPool.length === 0 && customList.length === 0;
     const showAllLabel = st.showAllSits ? '내 역할 상황만' : '전체 상황 보기';
+    const scenarioCount = builtinPool.length + customList.length;
+    const contextCount = ctxSits.length;
+    const isScenarioMode = pmode !== 'context';
+    const isContextMode = pmode === 'context';
+    const pickerTab = (on) => S({ flex: 1, textAlign: 'center', padding: '10px 12px', fontSize: '13.5px', fontWeight: 700, borderRadius: '9px', border: 'none', cursor: 'pointer', background: on ? 'var(--accent)' : 'transparent', color: on ? 'var(--accent-ink)' : 'var(--sub)', transition: 'all .18s ease' });
 
     // train
     const medium = sit.medium || 'chat';   // 'chat'(카톡형) | 'post'(공식 글·게시형) | 'email'(이메일형)
@@ -1763,6 +1782,18 @@ class Component extends DCLogic {
       hasCustom: customGroup.has,
       pickerEmpty,
       showAllLabel,
+      isScenarioMode, isContextMode,
+      pickerTabScenarioStyle: pickerTab(isScenarioMode),
+      pickerTabContextStyle: pickerTab(isContextMode),
+      scenarioTabLabel: `시나리오 훈련 · ${scenarioCount}`,
+      contextTabLabel: `실전 사례 · ${contextCount}`,
+      setScenarioMode: () => this.setState({ pickerMode: 'scenario' }),
+      setContextMode: () => this.setState({ pickerMode: 'context' }),
+      sitQuery: st.sitQuery || '',
+      onSitQuery: (e) => this.setState({ sitQuery: e.target.value }),
+      scenarioEmpty: isScenarioMode && scenarioCount === 0,
+      contextEmpty: isContextMode && contextCount === 0,
+      scenarioEmptyMsg: sq ? `'${st.sitQuery}'에 맞는 시나리오 상황이 없어요. 검색어를 지우거나 '실전 사례' 탭을 확인해보세요.` : `이 역할에 맞는 기본 상황이 아직 없어요. '전체 상황 보기'로 다른 상황을 보거나, '＋ 직접 상황 만들기'로 나만의 상황을 추가해보세요.`,
       toggleAllSits: () => this.setState({ showAllSits: !st.showAllSits }),
       goNewSit: () => this.setState({ screen: 'newsit', newSit: { title: '', rel: '', who: '', goal: '', tension: '' }, newSitPhase: 'form', newSitError: null, newSitPreview: null }),
 
