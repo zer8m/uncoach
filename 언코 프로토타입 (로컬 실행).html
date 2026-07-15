@@ -1408,6 +1408,13 @@ class Component extends DCLogic {
     if (scores) this.showToast('세션이 궤적에 기록되었습니다');
   }
 
+  startSituation(s) {
+    this.warmTts();
+    const oa = !!s.opener && Math.random() < 0.5; // opener가 있는 상황만 상대 선톡 — 없으면 빈 말풍선 방지
+    this.setState({ screen: 'train', situationId: s.id, draft: '', emailSubject: '', attempts: [], phase: 'write', error: null, openerActive: oa, thread: oa ? [{ from: 'them', text: s.opener }] : [], lastScores: null, themTyping: false });
+    if (oa && (s.medium || 'chat') === 'chat') this.speak(s.opener, s);
+  }
+
   renderVals() {
     const st = this.state;
     const S = (o) => o; // style-object shorthand
@@ -1472,12 +1479,7 @@ class Component extends DCLogic {
 
     // picker
     const chipStyleBase = S({ fontSize: '12px', fontWeight: 800, color: 'var(--accent)', background: 'var(--accent-soft)', padding: '4px 12px', borderRadius: '999px' });
-    const startSit = s => {
-      this.warmTts();
-      const oa = !!s.opener && Math.random() < 0.5; // opener가 있는 상황만 상대 선톡 — 없으면 빈 말풍선 방지
-      this.setState({ screen: 'train', situationId: s.id, draft: '', emailSubject: '', attempts: [], phase: 'write', error: null, openerActive: oa, thread: oa ? [{ from: 'them', text: s.opener }] : [], lastScores: null, themTyping: false });
-      if (oa && (s.medium || 'chat') === 'chat') this.speak(s.opener, s);
-    };
+    const startSit = s => this.startSituation(s);
     // 맥락 훈련(ctx) 카드는 별도 그룹으로만 노출 — 일반 관계 그룹에서는 제외.
     const ctxSits = SITS.filter(s => s.ctx);
     const builtinPool = (st.showAllSits ? SITS : SITS.filter(isMine)).filter(s => !s.ctx);
@@ -1711,12 +1713,7 @@ class Component extends DCLogic {
       recoReason: last
         ? `최근 세션에서 '${weakAxis.name}' 축이 가장 낮았어요. 이 상황이 그 축을 정면으로 훈련합니다.`
         : `${st.profile && st.profile.role ? st.profile.role + '이 자주 겪는 상황' : '가장 빈도가 높은 상황'}부터 시작해볼게요.`,
-      startReco: () => {
-        this.warmTts();
-        const oa = !!recoSit.opener && Math.random() < 0.5;
-        this.setState({ screen: 'train', situationId: recoSit.id, draft: '', emailSubject: '', attempts: [], phase: 'write', error: null, openerActive: oa, thread: oa ? [{ from: 'them', text: recoSit.opener }] : [], lastScores: null, themTyping: false });
-        if (oa && (recoSit.medium || 'chat') === 'chat') this.speak(recoSit.opener, recoSit);
-      },
+      startReco: () => this.startSituation(recoSit),
       goPicker: () => this.setState({ screen: 'picker' }),
       hasRecents: recents.length > 0, noRecents: recents.length === 0, recents,
 
