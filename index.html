@@ -283,34 +283,42 @@ textarea{font-family:inherit;}
               <div style="margin-top:14px;background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.6;color:var(--ink)"><strong style="color:var(--accent)">이 관계에서 '적절'의 방향</strong><br>{{ sitDirection }}</div>
             </div>
 
+            <sc-if value="{{ isPostMedium }}">
+              <div style="background:var(--bad-soft);border:1px solid var(--bad);border-radius:14px;padding:18px 20px">
+                <div style="font-size:12px;font-weight:800;color:var(--bad);margin-bottom:8px">🔴 실제로 나갔던 원문 — 무엇이 문제일까요?</div>
+                <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:13px 15px;font-size:13.5px;line-height:1.7;color:var(--ink);white-space:pre-wrap">{{ sitSample }}</div>
+                <div style="font-size:11.5px;color:var(--sub);line-height:1.55;margin-top:9px">이 글이 왜 역풍을 맞았는지 읽고, 아래에서 당신의 공식 글로 다시 써보세요.</div>
+              </div>
+            </sc-if>
+
             <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column">
               <div style="display:flex;align-items:baseline;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)">
-                <div style="font-size:12px;font-weight:700;letter-spacing:0.05em;color:var(--sub)">초안 작성</div>
+                <div style="font-size:12px;font-weight:700;letter-spacing:0.05em;color:var(--sub)">{{ composeTitle }}</div>
                 <div style="font-size:11.5px;color:var(--sub)">{{ attemptLabel }}</div>
               </div>
               <div style="display:flex;flex-direction:column;gap:10px;padding:16px 20px;min-height:96px;max-height:300px;overflow-y:auto;background:var(--bg)">
                 <sc-for list="{{ threadBubbles }}" as="tb" hint-placeholder-count="0">
                   <div style="{{ tb.wrapStyle }}">
-                    <sc-if value="{{ tb.isThem }}"><span style="font-size:11px;color:var(--sub);padding:0 4px">{{ tb.label }}</span></sc-if>
+                    <sc-if value="{{ tb.showLabel }}"><span style="font-size:11px;color:var(--sub);padding:0 4px">{{ tb.label }}</span></sc-if>
                     <div style="{{ tb.bubbleStyle }}">{{ tb.text }}</div>
                   </div>
                 </sc-for>
                 <sc-if value="{{ showDraftBubble }}">
-                  <div style="align-self:flex-end;max-width:82%;background:var(--accent-soft);color:var(--ink);border:1px dashed var(--accent);border-radius:14px 14px 4px 14px;padding:10px 14px;font-size:13.5px;line-height:1.55;white-space:pre-wrap">{{ draft }}</div>
+                  <div style="{{ draftPreviewStyle }}">{{ draft }}</div>
                 </sc-if>
                 <sc-if value="{{ showTyping }}">
                   <div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:82%">
-                    <span style="font-size:11px;color:var(--sub);padding:0 4px">{{ sitCounterpart }}</span>
+                    <span style="font-size:11px;color:var(--sub);padding:0 4px">{{ typingLabel }}</span>
                     <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 16px;font-size:15px;letter-spacing:2px;color:var(--sub);animation:pc-pulse 1.4s ease infinite">···</div>
                   </div>
                 </sc-if>
               </div>
               <div style="padding:14px 20px 20px;border-top:1px solid var(--line)">
-                <textarea value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onDraftKey }}" placeholder="메시지를 입력하고 Enter로 보내세요 (Shift+Enter 줄바꿈)" rows="3" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.6;resize:vertical;background:var(--bg);color:var(--ink);outline:none" style-focus="border-color:var(--accent)"></textarea>
+                <textarea value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onDraftKey }}" placeholder="{{ composePlaceholder }}" rows="3" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.6;resize:vertical;background:var(--bg);color:var(--ink);outline:none" style-focus="border-color:var(--accent)"></textarea>
                 <sc-if value="{{ hasError }}"><div style="margin-top:10px;font-size:12.5px;color:var(--bad);background:var(--bad-soft);border-radius:8px;padding:9px 12px">{{ errorMsg }}</div></sc-if>
                 <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
                   <button onClick="{{ submitDraft }}" disabled="{{ isScoring }}" style="{{ submitStyle }}" style-hover="filter:brightness(1.08)">{{ submitLabel }}</button>
-                  <button onClick="{{ fillSample }}" style="background:transparent;border:1px solid var(--line);border-radius:10px;padding:11px 16px;font-size:13px;font-weight:600;color:var(--sub)" style-hover="border-color:var(--accent);color:var(--ink)">예시 초안 넣기</button>
+                  <button onClick="{{ fillSample }}" style="background:transparent;border:1px solid var(--line);border-radius:10px;padding:11px 16px;font-size:13px;font-weight:600;color:var(--sub)" style-hover="border-color:var(--accent);color:var(--ink)">{{ sampleBtnLabel }}</button>
                   <span style="margin-left:auto;font-size:11.5px;color:var(--sub)">{{ charCount }}자</span>
                 </div>
               </div>
@@ -745,10 +753,10 @@ const SITS = [
   { id: 'ds5', roles: ['디자이너·크리에이터'], rel: '팬·구독자', title: '악성 댓글·컴플레인 응대', counterpart: '작업물·콘텐츠에 날 선 불만을 표한 구독자 (공개된 자리라 파급이 큼)', goal: '감정에 휘말리지 않고 품위 있게 대응해 신뢰를 지킨다', tension: '감정적으로 맞받으면 논란 확산, 침묵하면 오해 고착', direction: '비난과 정당한 피드백을 구분하고, 사실은 담담히 정정하되, 무례에는 선을 지키며 품위 있게 응답하세요.', axis: '① 맥락', sample: '뭘 알고나 말하세요. 그쪽이 뭘 안다고 함부로 평가해요? 어이가 없네 진짜.', opener: '이거 완전 별로임. 이 정도밖에 못 하면서 돈 받는 거 맞아요?', rubric: { context: ['감정적 반격으로 논란 키움', '대응은 하나 감정 노출', '비난/피드백 구분 + 사실 정정 + 품위 유지'], register: ['빈정·맞받아치기 또는 굴욕적 사과', '정중하나 다소 방어적', '침착하고 품위 있는 공개 응대 톤'], strategy: ['감정 소모·확산', '해명은 있으나 선 없음', '감사/사실→정정→선 긋기 순으로 담담하게'] } },
 
   // ── 맥락 훈련 · 실전 각색 사례 (ctx:true) — 실제로 논란이 된 소통 실패를 익명·각색. 상황을 읽고 다시 써본다.
-  { id: 'cx_apology', ctx: true, roles: [], rel: '실전 사례 · 사과문', title: '역풍 부른 기업 사과문 다시 쓰기', counterpart: '제품 결함으로 피해를 본 소비자와 이를 지켜보는 여론 (진정성 없는 사과에 더 분노함)', goal: '책임을 인정하고 신뢰를 회복하는 사과문을 쓴다', tension: '조건부 사과("불편을 느끼셨다면")·변명·규정 방패는 오히려 불에 기름', direction: '무엇을 잘못했는지 명확히 인정하고(조건부 회피 금지), 피해자 입장을 먼저 헤아리며, 구체적 재발방지책과 보상을 밝히세요.', axis: '① 맥락', sample: '고객님들께서 불편을 느끼셨다면 유감입니다. 당사는 규정에 따라 적법하게 처리하였으며, 일부 오해가 있었던 점 양해 부탁드립니다.', opener: '이게 사과예요? 뭘 잘못했는지도 안 나오잖아요. 진짜 실망입니다.', rubric: { context: ['잘못 인정 회피·소비자 탓·규정 방패로 분노 증폭', '사과는 하나 무엇을 잘못했는지 불명확', '구체적 잘못 인정 + 피해자 입장 우선 + 재발방지·보상'], register: ['"느끼셨다면"류 조건부·발뺌 어투 또는 과장된 읍소', '정중하나 진정성 약함', '책임지는 담담하고 진정성 있는 사과체'], strategy: ['변명·법적 방어가 앞섬', '사과는 있으나 후속 조치 없음', '인정→공감→구체적 재발방지·보상 순으로'] } },
-  { id: 'cx_notice', ctx: true, roles: [], rel: '실전 사례 · 공지문', title: '반발 부른 단체 공지 다시 쓰기', counterpart: '공지를 받는 입주민·구성원 (일방적·고압적 통보에 반발하고 캡처해 공유함)', goal: '규칙·변경을 협조를 구하며 납득되게 공지한다', tension: '명령·경고조("금함", "불이익")는 반발과 조롱을 부름', direction: '왜 필요한지 이유를 먼저 밝히고, 요청은 부탁의 형태로, 불편에 대한 양해와 문의 경로를 더하세요.', axis: '① 맥락', sample: '금일부터 공용 공간에 사적 물품 적치를 일절 금함. 위반 시 무단 폐기 및 관리비 부과함. 협조 바람. 이상.', opener: null, rubric: { context: ['일방 통보·처벌 위협, 받는 사람 입장 무시', '안내는 하나 이유·양해 부족', '필요 이유 + 부탁 형태 + 불편 양해·문의처'], register: ['고압적 관공서·경고문투', '정중하나 다소 딱딱', '공적이되 협조를 구하는 따뜻한 공지체'], strategy: ['규칙·벌칙 나열', '요청은 있으나 근거 부족', '이유→부탁→양해·문의 순으로'] } },
+  { id: 'cx_apology', ctx: true, medium: 'post', roles: [], rel: '실전 사례 · 사과문', title: '역풍 부른 기업 사과문 다시 쓰기', counterpart: '제품 결함으로 피해를 본 소비자와 이를 지켜보는 여론 (진정성 없는 사과에 더 분노함)', goal: '책임을 인정하고 신뢰를 회복하는 사과문을 쓴다', tension: '조건부 사과("불편을 느끼셨다면")·변명·규정 방패는 오히려 불에 기름', direction: '무엇을 잘못했는지 명확히 인정하고(조건부 회피 금지), 피해자 입장을 먼저 헤아리며, 구체적 재발방지책과 보상을 밝히세요.', axis: '① 맥락', sample: '고객님들께서 불편을 느끼셨다면 유감입니다. 당사는 규정에 따라 적법하게 처리하였으며, 일부 오해가 있었던 점 양해 부탁드립니다.', opener: '이게 사과예요? 뭘 잘못했는지도 안 나오잖아요. 진짜 실망입니다.', rubric: { context: ['잘못 인정 회피·소비자 탓·규정 방패로 분노 증폭', '사과는 하나 무엇을 잘못했는지 불명확', '구체적 잘못 인정 + 피해자 입장 우선 + 재발방지·보상'], register: ['"느끼셨다면"류 조건부·발뺌 어투 또는 과장된 읍소', '정중하나 진정성 약함', '책임지는 담담하고 진정성 있는 사과체'], strategy: ['변명·법적 방어가 앞섬', '사과는 있으나 후속 조치 없음', '인정→공감→구체적 재발방지·보상 순으로'] } },
+  { id: 'cx_notice', ctx: true, medium: 'post', roles: [], rel: '실전 사례 · 공지문', title: '반발 부른 단체 공지 다시 쓰기', counterpart: '공지를 받는 입주민·구성원 (일방적·고압적 통보에 반발하고 캡처해 공유함)', goal: '규칙·변경을 협조를 구하며 납득되게 공지한다', tension: '명령·경고조("금함", "불이익")는 반발과 조롱을 부름', direction: '왜 필요한지 이유를 먼저 밝히고, 요청은 부탁의 형태로, 불편에 대한 양해와 문의 경로를 더하세요.', axis: '① 맥락', sample: '금일부터 공용 공간에 사적 물품 적치를 일절 금함. 위반 시 무단 폐기 및 관리비 부과함. 협조 바람. 이상.', opener: null, rubric: { context: ['일방 통보·처벌 위협, 받는 사람 입장 무시', '안내는 하나 이유·양해 부족', '필요 이유 + 부탁 형태 + 불편 양해·문의처'], register: ['고압적 관공서·경고문투', '정중하나 다소 딱딱', '공적이되 협조를 구하는 따뜻한 공지체'], strategy: ['규칙·벌칙 나열', '요청은 있으나 근거 부족', '이유→부탁→양해·문의 순으로'] } },
   { id: 'cx_gapjil', ctx: true, roles: [], rel: '실전 사례 · 갑질 논란', title: "'갑질'로 읽힌 업무 지시 다시 쓰기", counterpart: '내 지시를 받는 협력사·후배 (위계를 이용한 하대에 상처받고, 캡처되면 갑질 논란이 됨)', goal: '급한 업무를 위계 남용 없이 정당하게 요청한다', tension: '반말·인격 비하·즉시 통보는 갑질로 캡처되어 퍼짐', direction: '상대를 존중하는 존대로, 상황과 필요를 설명하고, 기한은 통보가 아니라 가능 여부를 묻는 협의로 전하세요.', axis: '② 격식', sample: '이거 오늘 밤까지 무조건 끝내놔요. 이런 것도 못하면 일을 왜 해요? 빨리빨리 좀 합시다.', opener: null, rubric: { context: ['위계로 찍어누르고 인격 비하, 상대 사정 무시', '요청은 하나 하대·압박이 남음', '존중 + 상황 설명 + 기한 협의로 정당하게'], register: ['반말·모욕·명령조', '존대이나 압박·차가움', '위계 없이 존중하는 정중한 업무 요청체'], strategy: ['통보·협박성 기한', '지시는 있으나 조율 없음', '사정 설명→구체 요청→기한 협의·감사 순으로'] } },
-  { id: 'cx_defense', ctx: true, roles: [], rel: '실전 사례 · 해명', title: '의혹 해명, 더 키우지 않게', counterpart: '의혹을 제기한 대중·이해관계자 (방어적·회피적 해명에 의심이 더 커짐)', goal: '사실관계를 투명하게 밝혀 오해를 줄인다', tension: '"법적 대응", "일부 몰지각한" 같은 표현은 오히려 화를 키움', direction: '감정·법적 위협을 앞세우지 말고, 확인된 사실과 아직 모르는 부분을 구분해 담담히, 후속 조치와 소통 의지를 밝히세요.', axis: '① 맥락', sample: '해당 내용은 전혀 사실무근이며, 악의적 유포자에 대해 강력한 법적 대응을 검토 중입니다. 일부 몰지각한 분들의 억측에 일일이 대응하지 않겠습니다.', opener: null, rubric: { context: ['위협·조롱으로 대중을 적으로 돌림', '해명은 하나 방어적이고 불투명', '확인/미확인 사실 구분 + 투명한 후속 조치 + 소통 의지'], register: ['고압·조롱·법적 위협조', '정중하나 회피적', '차분하고 투명한 공적 해명체'], strategy: ['부인·위협만, 사실 제시 없음', '해명은 있으나 근거·조치 부족', '사실 정리→인정할 것 인정→후속 조치 순으로'] } },
+  { id: 'cx_defense', ctx: true, medium: 'post', roles: [], rel: '실전 사례 · 해명', title: '의혹 해명, 더 키우지 않게', counterpart: '의혹을 제기한 대중·이해관계자 (방어적·회피적 해명에 의심이 더 커짐)', goal: '사실관계를 투명하게 밝혀 오해를 줄인다', tension: '"법적 대응", "일부 몰지각한" 같은 표현은 오히려 화를 키움', direction: '감정·법적 위협을 앞세우지 말고, 확인된 사실과 아직 모르는 부분을 구분해 담담히, 후속 조치와 소통 의지를 밝히세요.', axis: '① 맥락', sample: '해당 내용은 전혀 사실무근이며, 악의적 유포자에 대해 강력한 법적 대응을 검토 중입니다. 일부 몰지각한 분들의 억측에 일일이 대응하지 않겠습니다.', opener: null, rubric: { context: ['위협·조롱으로 대중을 적으로 돌림', '해명은 하나 방어적이고 불투명', '확인/미확인 사실 구분 + 투명한 후속 조치 + 소통 의지'], register: ['고압·조롱·법적 위협조', '정중하나 회피적', '차분하고 투명한 공적 해명체'], strategy: ['부인·위협만, 사실 제시 없음', '해명은 있으나 근거·조치 부족', '사실 정리→인정할 것 인정→후속 조치 순으로'] } },
   { id: 'cx_refund', ctx: true, roles: [], rel: '실전 사례 · CS 응대', title: '불난 고객에 기름 부은 CS 답변 고치기', counterpart: '환불을 요구하며 화가 난 고객 (규정만 앞세운 기계적 응대에 폭발함)', goal: '감정을 먼저 가라앉히고 규정 안에서 해결책을 제시한다', tension: '"규정상 불가"만 반복하면 갈등이 격화되고 공개 리뷰로 번짐', direction: '먼저 불편에 공감하고, 가능한 것과 불가능한 것을 함께 밝히며, 구체적 대안(교환·부분환불·상급 검토 등)을 제시하세요.', axis: '① 맥락', sample: '규정상 단순 변심 환불은 불가합니다. 구매 전 유의사항에 안내되어 있으니 확인 부탁드립니다.', opener: '아니 이게 말이 돼요? 받자마자 하자가 있는데 환불을 안 해준다고요?? 진짜 어이없네요.', rubric: { context: ['공감 없이 규정만 방패로, 고객 감정 무시', '응대는 하나 공감·대안 부족', '불편 공감 먼저 + 가능/불가 구분 + 구체 대안'], register: ['사무적·차가운 규정 인용', '정중하나 다소 방어적', '침착하고 공감 어린 응대 톤'], strategy: ['"불가"만 반복·해결책 없음', '안내는 있으나 대안 없음', '공감→사실 정리→구체 대안 순으로'] } },
 ];
 
@@ -1342,6 +1350,8 @@ class Component extends DCLogic {
     const showAllLabel = st.showAllSits ? '내 역할 상황만' : '전체 상황 보기';
 
     // train
+    const medium = sit.medium || 'chat';   // 'chat'(카톡형) | 'post'(공식 글·게시형)
+    const isPost = medium === 'post';
     const lastAttempt = st.attempts[st.attempts.length - 1];
     const prevAttempt = st.attempts[st.attempts.length - 2];
     const scoring = st.phase === 'scoring';
@@ -1579,18 +1589,35 @@ class Component extends DCLogic {
       sitTitle: sit.title, sitRel: sit.rel,
       sitRelChipStyle: S({ fontSize: '12px', fontWeight: 800, color: 'var(--accent)', background: 'var(--accent-soft)', padding: '5px 13px', borderRadius: '999px', flex: 'none' }),
       sitCounterpart: sit.counterpart, sitGoal: sit.goal, sitTension: sit.tension, sitDirection: sit.direction,
-      threadBubbles: st.thread.map(t => ({
-        text: t.text,
-        isThem: t.from === 'them',
-        label: sit.counterpart,
-        wrapStyle: S(t.from === 'them'
-          ? { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px', maxWidth: '82%' }
-          : { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px', maxWidth: '82%', alignSelf: 'flex-end' }),
-        bubbleStyle: S(t.from === 'them'
-          ? { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '14px 14px 14px 4px', padding: '10px 14px', fontSize: '13.5px', lineHeight: '1.55', color: 'var(--ink)', whiteSpace: 'pre-wrap' }
-          : { background: 'var(--accent)', color: 'var(--accent-ink)', borderRadius: '14px 14px 4px 14px', padding: '10px 14px', fontSize: '13.5px', lineHeight: '1.55', whiteSpace: 'pre-wrap' }),
-      })),
+      isPostMedium: isPost, sitSample: sit.sample || '',
+      threadBubbles: st.thread.map(t => {
+        const them = t.from === 'them';
+        if (isPost) {
+          // 게시형: 내 글 = 발행된 공식 문서, 상대 = 여론 반응(댓글)
+          return {
+            text: t.text, isThem: them, showLabel: true,
+            label: them ? '💬 여론 반응' : '📢 내가 발행한 글',
+            wrapStyle: S({ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '5px', width: '100%' }),
+            bubbleStyle: S(them
+              ? { background: 'var(--bad-soft)', border: '1px solid var(--line)', borderRadius: '10px', padding: '12px 14px', fontSize: '13px', lineHeight: '1.6', color: 'var(--ink)', whiteSpace: 'pre-wrap' }
+              : { background: 'var(--surface)', border: '1px solid var(--line)', borderLeft: '3px solid var(--accent)', borderRadius: '4px 12px 12px 4px', padding: '14px 16px', fontSize: '14px', lineHeight: '1.75', color: 'var(--ink)', whiteSpace: 'pre-wrap' }),
+          };
+        }
+        return {
+          text: t.text, isThem: them, showLabel: them, label: sit.counterpart,
+          wrapStyle: S(them
+            ? { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '4px', maxWidth: '82%' }
+            : { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px', maxWidth: '82%', alignSelf: 'flex-end' }),
+          bubbleStyle: S(them
+            ? { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '14px 14px 14px 4px', padding: '10px 14px', fontSize: '13.5px', lineHeight: '1.55', color: 'var(--ink)', whiteSpace: 'pre-wrap' }
+            : { background: 'var(--accent)', color: 'var(--accent-ink)', borderRadius: '14px 14px 4px 14px', padding: '10px 14px', fontSize: '13.5px', lineHeight: '1.55', whiteSpace: 'pre-wrap' }),
+        };
+      }),
       showDraftBubble: st.draft.trim().length > 0,
+      draftPreviewStyle: S(isPost
+        ? { width: '100%', boxSizing: 'border-box', background: 'var(--accent-soft)', color: 'var(--ink)', border: '1px dashed var(--accent)', borderRadius: '4px 12px 12px 4px', borderLeft: '3px dashed var(--accent)', padding: '14px 16px', fontSize: '14px', lineHeight: '1.75', whiteSpace: 'pre-wrap' }
+        : { alignSelf: 'flex-end', maxWidth: '82%', background: 'var(--accent-soft)', color: 'var(--ink)', border: '1px dashed var(--accent)', borderRadius: '14px 14px 4px 14px', padding: '10px 14px', fontSize: '13.5px', lineHeight: '1.55', whiteSpace: 'pre-wrap' }),
+      typingLabel: isPost ? '여론 반응' : sit.counterpart,
       showTyping: scoring,
       draft: st.draft,
       onDraft: e => this.setState({ draft: e.target.value, error: null }),
@@ -1603,11 +1630,14 @@ class Component extends DCLogic {
       },
       taRows: 9,
       charCount: st.draft.length,
-      attemptLabel: `${attemptsN + (st.phase === 'result' ? 0 : 1)}번째 메시지`,
-      resultAttemptLabel: `${attemptsN}번째 메시지`,
+      composeTitle: isPost ? '다시 쓰기 · 공식 글' : '초안 작성',
+      composePlaceholder: isPost ? '여기에 공식 글(사과문·공지·해명)을 다시 써보세요' : '메시지를 입력하고 Enter로 보내세요 (Shift+Enter 줄바꿈)',
+      sampleBtnLabel: isPost ? '문제의 원문 불러오기' : '예시 초안 넣기',
+      attemptLabel: `${attemptsN + (st.phase === 'result' ? 0 : 1)}번째 ${isPost ? '수정본' : '메시지'}`,
+      resultAttemptLabel: `${attemptsN}번째 ${isPost ? '수정본' : '메시지'}`,
       hasError: !!st.error, errorMsg: st.error || '',
       isScoring: scoring,
-      submitLabel: scoring ? '전송 중…' : '보내기',
+      submitLabel: isPost ? (scoring ? '발행 중…' : '이렇게 발행하기') : (scoring ? '전송 중…' : '보내기'),
       submitStyle: S({ background: 'var(--accent)', color: 'var(--accent-ink)', border: 'none', borderRadius: '10px', padding: '11px 20px', fontSize: '13.5px', fontWeight: 700, opacity: scoring ? 0.6 : 1 }),
       submitDraft: () => this.evaluate(),
       fillSample: () => this.setState({ draft: sit.sample, error: null }),
