@@ -72,8 +72,11 @@ textarea{font-family:inherit;}
   .m-sidebar > nav > button { flex: 1 !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 3px !important; font-size: 11px !important; padding: 7px 2px !important; }
   /* 화면 래퍼: 좌우 여백 축소 + 하단 탭바 공간 */
   [data-screen-label] { padding-left: 16px !important; padding-right: 16px !important; padding-bottom: 84px !important; }
-  /* 다열 그리드 → 1열 */
+  /* 다열 그리드 → 1열 + 항목 축소 허용(그리드 항목 기본 min-width:auto가 오버플로우 유발) */
   .m-stack { grid-template-columns: 1fr !important; }
+  .m-stack > * { min-width: 0 !important; }
+  /* 긴 제목/토큰이 컨테이너를 밀어내지 않도록 */
+  [data-screen-label], [data-screen-label] * { overflow-wrap: anywhere; }
 }
 </style>
 </helmet>
