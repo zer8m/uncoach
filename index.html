@@ -1481,7 +1481,7 @@ class Component extends DCLogic {
     const chipStyleBase = S({ fontSize: '12px', fontWeight: 800, color: 'var(--accent)', background: 'var(--accent-soft)', padding: '4px 12px', borderRadius: '999px' });
     const startSit = s => {
       this.warmTts();
-      const oa = Math.random() < 0.5;
+      const oa = !!s.opener && Math.random() < 0.5; // opener가 있는 상황만 상대 선톡 — 없으면 빈 말풍선 방지
       this.setState({ screen: 'train', situationId: s.id, draft: '', emailSubject: '', attempts: [], phase: 'write', error: null, openerActive: oa, thread: oa ? [{ from: 'them', text: s.opener }] : [], lastScores: null, themTyping: false });
       if (oa && (s.medium || 'chat') === 'chat') this.speak(s.opener, s);
     };
@@ -1721,7 +1721,7 @@ class Component extends DCLogic {
         : `${st.profile && st.profile.role ? st.profile.role + '이 자주 겪는 상황' : '가장 빈도가 높은 상황'}부터 시작해볼게요.`,
       startReco: () => {
         this.warmTts();
-        const oa = Math.random() < 0.5;
+        const oa = !!recoSit.opener && Math.random() < 0.5;
         this.setState({ screen: 'train', situationId: recoSit.id, draft: '', emailSubject: '', attempts: [], phase: 'write', error: null, openerActive: oa, thread: oa ? [{ from: 'them', text: recoSit.opener }] : [], lastScores: null, themTyping: false });
         if (oa && (recoSit.medium || 'chat') === 'chat') this.speak(recoSit.opener, recoSit);
       },
