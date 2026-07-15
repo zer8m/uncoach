@@ -1050,7 +1050,15 @@ class Component extends DCLogic {
         const t = this.ttsTone(sit); u.rate = t.rate; u.pitch = t.pitch;
         const voices = synth.getVoices() || [];
         const ko = voices.find(v => /ko(-|_)?KR/i.test(v.lang)) || voices.find(v => /ko/i.test(v.lang));
-        if (ko) u.voice = ko;
+        if (!ko) {
+          // 한국어 음성이 아예 없으면 엉뚱한 발음 대신 재생하지 않고, 한 번만 안내한다.
+          if (voices.length && !this._ttsNoVoiceWarned) {
+            this._ttsNoVoiceWarned = true;
+            this.showToast('이 브라우저·기기에 한국어 음성이 없어 소리가 안 나요 — 크롬을 쓰거나 한국어 음성을 설치해 주세요');
+          }
+          return;
+        }
+        u.voice = ko;
         u.onerror = () => { this._ttsErr = true; };
         synth.speak(u);
         if (synth.paused) synth.resume(); // 크롬이 가끔 pause 상태로 걸리는 것 방지
