@@ -1,6 +1,7 @@
 "use client";
 import { useApp } from "@/lib/client/store";
 import { useTheme } from "@/lib/client/theme";
+import AccountSection from "../AccountSection";
 
 export default function Settings({ onReprofile }: { onReprofile: () => void }) {
   const app = useApp();
@@ -10,7 +11,9 @@ export default function Settings({ onReprofile }: { onReprofile: () => void }) {
   return (
     <div>
       <h1 className="mb-1 text-2xl font-extrabold">설정</h1>
-      <p className="mb-5 text-[13.5px]" style={{ color: "var(--sub)" }}>프로필과 데이터를 관리합니다.</p>
+      <p className="mb-5 text-[13.5px]" style={{ color: "var(--sub)" }}>계정·프로필·데이터를 관리합니다.</p>
+
+      <AccountSection />
 
       <div className="mb-4 flex items-center justify-between rounded-2xl border p-4" style={{ background: "var(--surface)", borderColor: "var(--line)" }}>
         <div>

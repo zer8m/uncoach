@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDeviceId } from '@/lib/server/device';
+import { getOwnerId } from '@/lib/server/auth';
 import { getBlob, saveBlob } from '@/lib/db/repo';
 import { dbConfigured } from '@/lib/db/client';
 import type { AppStateBlob } from '@/lib/domain/types';
@@ -8,9 +8,9 @@ export const runtime = 'nodejs';
 
 const EMPTY: AppStateBlob = { profile: null, history: [], assets: [], customSits: [] };
 
-/** 현재 기기의 저장 상태를 반환 (DB 미설정 시 null → 클라이언트가 localStorage 폴백) */
+/** 현재 소유자(계정 또는 기기)의 저장 상태를 반환 (DB 미설정 시 null → 클라이언트가 localStorage 폴백) */
 export async function GET() {
-  const id = await getDeviceId();
+  const id = await getOwnerId();
   if (!dbConfigured()) return NextResponse.json({ state: null, persisted: false });
   try {
     const state = await getBlob(id);
@@ -21,9 +21,9 @@ export async function GET() {
   }
 }
 
-/** 현재 기기의 상태 blob 저장 */
+/** 현재 소유자(계정 또는 기기)의 상태 blob 저장 */
 export async function PUT(req: NextRequest) {
-  const id = await getDeviceId();
+  const id = await getOwnerId();
   let body: { state?: Partial<AppStateBlob> };
   try {
     body = await req.json();

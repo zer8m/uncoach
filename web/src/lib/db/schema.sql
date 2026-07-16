@@ -55,8 +55,25 @@ create index if not exists custom_sit_device_idx on custom_situations (device_id
 -- 프로토타입 브리지용: localStorage 전체 blob을 device별로 1:1 미러링.
 -- (자체 런타임 프로토타입은 blob 저장 모델이라 세분 테이블 대신 이걸 쓴다.
 --  React 재구현은 위 세분 테이블 + /api/data 세분 action을 쓰면 된다.)
+-- app_state 는 owner 키로 저장: 로그인 전 device_id, 로그인 후 'u:{userId}'.
 create table if not exists app_state (
-  device_id  text primary key,
+  device_id  text primary key,      -- owner 키(호환 위해 컬럼명 유지)
   data       jsonb not null,
   updated_at timestamptz not null default now()
 );
+
+-- ── 계정(옵션) — 익명(기기)으로 시작 후 원하면 계정으로 승격 ──────────────
+create table if not exists users (
+  id         text primary key,      -- uuid
+  email      text unique not null,
+  pass_hash  text not null,         -- 'salt:hash' (scrypt)
+  created_at timestamptz not null default now()
+);
+
+create table if not exists auth_sessions (
+  token      text primary key,      -- 랜덤 opaque 토큰(쿠키)
+  user_id    text not null references users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null
+);
+create index if not exists auth_sessions_user_idx on auth_sessions (user_id);

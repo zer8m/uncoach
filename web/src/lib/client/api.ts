@@ -46,6 +46,36 @@ export async function scoreDraft(input: {
   return j as ScoreResult;
 }
 
+// ── 계정 ─────────────────────────────────────────────────────────────
+export interface Me {
+  user: { email: string } | null;
+  authAvailable: boolean;
+}
+
+export async function fetchMe(): Promise<Me> {
+  try {
+    const r = await fetch("/api/auth/me", { cache: "no-store" });
+    return await r.json();
+  } catch {
+    return { user: null, authAvailable: false };
+  }
+}
+
+async function authPost(path: string, body?: unknown): Promise<{ email: string } | null> {
+  const r = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || "요청에 실패했습니다.");
+  return j.user ?? null;
+}
+
+export const login = (email: string, password: string) => authPost("/api/auth/login", { email, password });
+export const signup = (email: string, password: string) => authPost("/api/auth/signup", { email, password });
+export const logout = () => authPost("/api/auth/logout");
+
 export async function generateSituation(input: {
   title: string;
   who?: string;

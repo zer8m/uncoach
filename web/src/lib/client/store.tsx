@@ -26,6 +26,8 @@ interface Store {
   addCustomSit: (s: Situation) => void;
   removeCustomSit: (id: string) => void;
   reset: () => void;
+  /** 서버에서 상태 재로딩 (로그인/로그아웃으로 소유자가 바뀔 때) */
+  reload: () => Promise<void>;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -89,6 +91,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     addCustomSit: (s) => persist({ ...blob, customSits: [...blob.customSits, s] }),
     removeCustomSit: (id) => persist({ ...blob, customSits: blob.customSits.filter((c) => c.id !== id) }),
     reset: () => persist(EMPTY),
+    reload: async () => {
+      const { state } = await fetchState();
+      const next = state ? { ...EMPTY, ...state } : EMPTY;
+      setBlob(next);
+      try {
+        localStorage.setItem(LS_KEY, JSON.stringify(next));
+      } catch {}
+    },
   };
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
