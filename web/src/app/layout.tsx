@@ -1,15 +1,23 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 
 export const metadata: Metadata = {
   title: "언코 — 화용 능력 코칭",
   description: "상황·관계에 맞는 '적절한 말'을 3축 루브릭으로 훈련하는 화용 코칭 앱",
+  applicationName: "언코",
+  appleWebApp: { capable: true, title: "언코", statusBarStyle: "black-translucent" },
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/icon-192.png" }],
+  },
 };
 
 export const viewport: Viewport = {
   themeColor: "#13293a",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -29,7 +37,10 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full">{children}</body>
+      <body className="min-h-full">
+        <ServiceWorkerRegister />
+        {children}
+      </body>
     </html>
   );
 }
