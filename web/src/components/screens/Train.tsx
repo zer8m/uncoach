@@ -48,7 +48,7 @@ export default function Train({
     try {
       const res = await scoreDraft({
         situationId: sit.id,
-        customSit: sit.id.startsWith("c") ? sit : undefined,
+        customSit: app.customSits.some((c) => c.id === sit.id) ? sit : undefined,
         draft: d,
         thread,
         profile: app.profile,

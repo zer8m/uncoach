@@ -30,21 +30,31 @@ interface Store {
 
 const Ctx = createContext<Store | null>(null);
 
+function initialBlob(): AppStateBlob {
+  if (typeof window === "undefined") return EMPTY;
+  try {
+    const local = localStorage.getItem(LS_KEY);
+    if (local) return { ...EMPTY, ...JSON.parse(local) };
+  } catch {}
+  return EMPTY;
+}
+
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
-  const [blob, setBlob] = useState<AppStateBlob>(EMPTY);
+  // localStorage는 렌더 시 lazy 초기화(effect에서 setState 금지 규칙 준수). 화면은 ready 전까지 로딩.
+  const [blob, setBlob] = useState<AppStateBlob>(initialBlob);
   const [ready, setReady] = useState(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // 최초 로드: localStorage → 서버 순으로 복원
+  // 서버(DB) 상태를 비동기로 복원 — 프로필이 있으면 우선 적용. (async 콜백 내 setState는 허용)
   useEffect(() => {
     let alive = true;
-    try {
-      const local = localStorage.getItem(LS_KEY);
-      if (local) setBlob({ ...EMPTY, ...JSON.parse(local) });
-    } catch {}
-    fetchState().then(({ state }) => {
-      if (alive && state && state.profile) setBlob({ ...EMPTY, ...state });
-    }).finally(() => alive && setReady(true));
+    fetchState()
+      .then(({ state }) => {
+        if (alive && state && state.profile) setBlob({ ...EMPTY, ...state });
+      })
+      .finally(() => {
+        if (alive) setReady(true);
+      });
     return () => {
       alive = false;
     };

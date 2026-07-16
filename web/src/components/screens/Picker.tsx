@@ -15,7 +15,8 @@ export default function Picker({ onPick, onNewSit }: { onPick: (s: Situation) =>
     !query || `${s.title} ${s.rel} ${s.tension} ${s.counterpart} ${s.goal}`.toLowerCase().includes(query);
 
   const all = useMemo(() => [...SITUATIONS, ...app.customSits], [app.customSits]);
-  const scenarioSits = all.filter((s) => !s.ctx && (!role || !s.roles || s.roles.includes(role) || s.id.startsWith("c")) && match(s));
+  const customIds = useMemo(() => new Set(app.customSits.map((s) => s.id)), [app.customSits]);
+  const scenarioSits = all.filter((s) => !s.ctx && (!role || !s.roles || s.roles.includes(role) || customIds.has(s.id)) && match(s));
   const contextSits = all.filter((s) => s.ctx && match(s));
 
   const relGroups = useMemo(() => {
@@ -82,9 +83,9 @@ export default function Picker({ onPick, onNewSit }: { onPick: (s: Situation) =>
                 <SitCard
                   key={s.id}
                   s={s}
-                  chip={s.id.startsWith("c") ? "내 상황" : `핵심 ${s.axis}`}
+                  chip={customIds.has(s.id) ? "내 상황" : `핵심 ${s.axis}`}
                   onClick={() => onPick(s)}
-                  onDelete={s.id.startsWith("c") ? () => app.removeCustomSit(s.id) : undefined}
+                  onDelete={customIds.has(s.id) ? () => app.removeCustomSit(s.id) : undefined}
                 />
               ))}
             </div>

@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateSituation } from "@/lib/scoring/generate";
+import { sameOrigin, rateLimit, clientIp } from "@/lib/server/guard";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function POST(req: NextRequest) {
+  if (!sameOrigin(req)) return NextResponse.json({ error: "허용되지 않은 요청입니다." }, { status: 403 });
+  if (!rateLimit(`situation:${clientIp(req)}`, 10, 60_000))
+    return NextResponse.json({ error: "요청이 너무 많습니다. 잠시 후 다시 시도해주세요." }, { status: 429 });
+
   let body: { title?: string; who?: string; goal?: string; tension?: string };
   try {
     body = await req.json();
