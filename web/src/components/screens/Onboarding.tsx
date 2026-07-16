@@ -11,7 +11,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
   const ready = role && age && gender;
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-5 py-10" style={{ animation: "ob-pop .4s ease both" }}>
+    <div className="mx-auto flex min-h-screen max-w-xl flex-col justify-center px-5 py-10 sm:max-w-2xl" style={{ animation: "ob-pop .4s ease both" }}>
       <div className="mb-6 text-center">
         <div className="text-3xl font-extrabold" style={{ letterSpacing: "-0.02em" }}>언코</div>
         <div className="mt-1.5 text-[13px]" style={{ color: "var(--sub)" }}>
@@ -24,7 +24,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
         <div className="mb-4 text-[12.5px]" style={{ color: "var(--sub)" }}>훈련 상황과 코칭 눈높이를 맞춥니다.</div>
 
         <div className="mb-2 text-[13px] font-bold">어떤 상황을 자주 겪나요?</div>
-        <div className="mb-5 grid grid-cols-1 gap-2">
+        <div className="mb-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {ROLES.map(([title, desc]) => (
             <button
               key={title}

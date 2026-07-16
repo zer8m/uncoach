@@ -62,7 +62,7 @@ export default function Picker({ onPick, onNewSit }: { onPick: (s: Situation) =>
           <div className="mb-3.5 text-[12.5px]" style={{ color: "var(--sub)" }}>
             실제로 논란이 된 소통 실패(사과문·공지·갑질·해명·CS 등)를 익명·각색했습니다. 무엇이 문제인지 읽고 다시 써보세요.
           </div>
-          <div className="grid grid-cols-1 gap-2.5">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {contextSits.map((s) => (
               <SitCard key={s.id} s={s} chip={s.rel} onClick={() => onPick(s)} />
             ))}
@@ -77,7 +77,7 @@ export default function Picker({ onPick, onNewSit }: { onPick: (s: Situation) =>
               <span className="rounded-full px-3 py-1 text-[12px] font-extrabold" style={{ color: "var(--accent)", background: "var(--accent-soft)" }}>{g.rel}</span>
               <span className="text-[12px]" style={{ color: "var(--sub)" }}>{g.hint}</span>
             </div>
-            <div className="grid grid-cols-1 gap-2.5">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {g.items.map((s) => (
                 <SitCard key={s.id} s={s} chip={`핵심 ${s.axis}`} onClick={() => onPick(s)} />
               ))}

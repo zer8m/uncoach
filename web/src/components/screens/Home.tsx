@@ -24,7 +24,7 @@ export default function Home({ onPick, startSit }: { onPick: () => void; startSi
       </p>
 
       {/* 축별 현황 */}
-      <div className="mb-4 grid grid-cols-1 gap-2.5">
+      <div className="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
         {AXES.map((ax) => {
           const cur = last ? last.scores[ax.key] : null;
           const delta = cur != null && first ? cur - first.scores[ax.key] : 0;
