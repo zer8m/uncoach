@@ -8,8 +8,6 @@
       "node_modules/**",
       "web/**",
       "api/**",
-      "db/**",
-      "scoring/**",
       "package.json",
       "package-lock.json",
       "README.md",
