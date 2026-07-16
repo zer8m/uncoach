@@ -45,3 +45,19 @@ export async function scoreDraft(input: {
   if (!r.ok) throw new Error(j.error || "채점에 실패했습니다.");
   return j as ScoreResult;
 }
+
+export async function generateSituation(input: {
+  title: string;
+  who?: string;
+  goal?: string;
+  tension?: string;
+}): Promise<Situation> {
+  const r = await fetch("/api/situation", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || "상황 생성에 실패했습니다.");
+  return j.situation as Situation;
+}

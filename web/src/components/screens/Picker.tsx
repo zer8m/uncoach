@@ -4,7 +4,7 @@ import { useApp } from "@/lib/client/store";
 import { SITUATIONS, REL_HINTS, personaOf } from "@/lib/domain/situations";
 import type { Situation } from "@/lib/domain/types";
 
-export default function Picker({ onPick }: { onPick: (s: Situation) => void }) {
+export default function Picker({ onPick, onNewSit }: { onPick: (s: Situation) => void; onNewSit: () => void }) {
   const app = useApp();
   const [mode, setMode] = useState<"scenario" | "context">("scenario");
   const [q, setQ] = useState("");
@@ -27,7 +27,12 @@ export default function Picker({ onPick }: { onPick: (s: Situation) => void }) {
 
   return (
     <div>
-      <h1 className="mb-1 text-2xl font-extrabold">훈련 상황</h1>
+      <div className="mb-1 flex items-start justify-between gap-3">
+        <h1 className="text-2xl font-extrabold">훈련 상황</h1>
+        <button onClick={onNewSit} className="shrink-0 rounded-lg px-3 py-2 text-[12.5px] font-bold" style={{ background: "var(--accent)", color: "var(--accent-ink)" }}>
+          ＋ 내 상황
+        </button>
+      </div>
       <p className="mb-3.5 text-[13.5px]" style={{ color: "var(--sub)" }}>
         &apos;적절&apos;의 방향은 관계마다 달라집니다 — 교수에게는 완충이, 조원에게는 가벼움이 3점입니다.
       </p>

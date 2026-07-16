@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
 import { useApp } from "@/lib/client/store";
-import { AXES, LEVELS, personaOf, totalOf } from "@/lib/domain/situations";
+import { AXES, LEVELS, personaOf, splitBubbles, totalOf } from "@/lib/domain/situations";
 import { scoreDraft, type ScoreResult } from "@/lib/client/api";
 import type { Situation, ThreadItem } from "@/lib/domain/types";
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function Train({
   situation: sit,
@@ -29,6 +31,7 @@ export default function Train({
   const [attempt, setAttempt] = useState<ScoreResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [themTyping, setThemTyping] = useState(false);
 
   async function submit() {
     const d = draft.trim();
@@ -53,13 +56,27 @@ export default function Train({
       setPhase("result");
       setSaved(false);
       app.addSession(sit.id, res.scores);
-      if (res.counterpartReply) {
-        setThread([...sent, { from: "them", text: res.counterpartReply }]);
-      }
       setDraft("");
+      // 상대 답장 — 채팅은 여러 말풍선으로 뜸들이며, 그 외는 한 덩어리로.
+      if (res.counterpartReply) {
+        const chunks = medium === "chat" ? splitBubbles(res.counterpartReply) : [res.counterpartReply];
+        let cur = sent;
+        for (let i = 0; i < chunks.length; i++) {
+          setThemTyping(true);
+          await sleep(420 + Math.min(chunks[i].length * 16, 1100));
+          const item: ThreadItem = isEmail
+            ? { from: "them", text: chunks[i], subject: subject ? "Re: " + subject : "회신" }
+            : { from: "them", text: chunks[i] };
+          cur = [...cur, item];
+          setThread(cur);
+          setThemTyping(false);
+          if (i < chunks.length - 1) await sleep(260);
+        }
+      }
     } catch (e) {
       setError((e as Error).message);
       setPhase("write");
+      setThemTyping(false);
       setThread(thread); // 롤백
     }
   }
@@ -100,27 +117,38 @@ export default function Train({
         </div>
       )}
 
-      {/* 대화 스레드 */}
+      {/* 대화/응답 스레드 */}
       {thread.length > 0 && (
         <div className="mb-3 flex flex-col gap-2.5 rounded-2xl border p-4" style={{ background: "var(--bg)", borderColor: "var(--line)" }}>
           {thread.map((t, i) => (
-            <Bubble key={i} item={t} persona={persona} />
+            <Bubble key={i} item={t} persona={persona} isPost={isPost} />
           ))}
-          {phase === "scoring" && (
-            <div className="text-[12px]" style={{ color: "var(--sub)" }}>{persona.emoji} {persona.name} 채점·응답 중…</div>
+          {(phase === "scoring" || themTyping) && (
+            <div className="text-[12px]" style={{ color: "var(--sub)" }}>
+              {persona.emoji} {persona.name} {phase === "scoring" ? "채점 중…" : "입력 중…"}
+            </div>
           )}
         </div>
       )}
 
       {/* 작성 영역 */}
       {isEmail && (
-        <input
-          value={subject}
-          onChange={(e) => setSubject(e.target.value)}
-          placeholder="제목"
-          className="mb-2 w-full rounded-lg border px-3 py-2.5 text-[14px] font-semibold outline-none"
-          style={{ background: "var(--surface)", borderColor: "var(--line)", color: "var(--ink)" }}
-        />
+        <>
+          <div className="mb-2 flex items-center gap-2 rounded-lg border px-3 py-2" style={{ background: "var(--surface)", borderColor: "var(--line)" }}>
+            <span className="text-[11.5px] font-semibold" style={{ color: "var(--sub)" }}>받는 사람</span>
+            <span className="flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[12px] font-semibold" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}>
+              <span>{persona.emoji}</span>
+              {persona.name}
+            </span>
+          </div>
+          <input
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            placeholder="제목"
+            className="mb-2 w-full rounded-lg border px-3 py-2.5 text-[14px] font-semibold outline-none"
+            style={{ background: "var(--surface)", borderColor: "var(--line)", color: "var(--ink)" }}
+          />
+        </>
       )}
       <textarea
         value={draft}
@@ -135,11 +163,11 @@ export default function Train({
       <div className="mt-3 flex gap-2">
         <button
           onClick={submit}
-          disabled={phase === "scoring"}
+          disabled={phase === "scoring" || themTyping}
           className="flex-1 rounded-xl py-3 text-[14.5px] font-bold"
-          style={{ background: "var(--accent)", color: "var(--accent-ink)", opacity: phase === "scoring" ? 0.6 : 1 }}
+          style={{ background: "var(--accent)", color: "var(--accent-ink)", opacity: phase === "scoring" || themTyping ? 0.6 : 1 }}
         >
-          {phase === "scoring" ? "채점 중…" : "화용 채점 받기"}
+          {phase === "scoring" ? "채점 중…" : isPost ? "발행하고 채점 받기" : "화용 채점 받기"}
         </button>
         {phase === "result" && (
           <button onClick={onFinish} className="rounded-xl border px-4 py-3 text-[13.5px] font-semibold" style={{ background: "var(--surface)", borderColor: "var(--line)", color: "var(--sub)" }}>
@@ -210,8 +238,27 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-function Bubble({ item, persona }: { item: ThreadItem; persona: { emoji: string; name: string; color: string } }) {
+function Bubble({
+  item,
+  persona,
+  isPost,
+}: {
+  item: ThreadItem;
+  persona: { emoji: string; name: string; color: string };
+  isPost: boolean;
+}) {
   const them = item.from === "them";
+  // 게시형은 좌우 정렬 대신 전체 폭 카드로 (내가 발행한 글 / 여론 반응)
+  if (isPost) {
+    return (
+      <div className="rounded-xl border p-3" style={{ background: them ? "var(--surface)" : "var(--accent-soft)", borderColor: "var(--line)" }}>
+        <div className="mb-1 text-[11px] font-bold" style={{ color: them ? persona.color : "var(--accent)" }}>
+          {them ? `💬 여론 반응` : `📢 내가 발행한 글`}
+        </div>
+        <div className="text-[13.5px]" style={{ color: "var(--ink)", lineHeight: 1.6, whiteSpace: "pre-wrap" }}>{item.text}</div>
+      </div>
+    );
+  }
   return (
     <div className={`flex ${them ? "justify-start" : "justify-end"}`}>
       <div

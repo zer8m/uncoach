@@ -7,21 +7,24 @@ import Home from "./screens/Home";
 import Picker from "./screens/Picker";
 import Train from "./screens/Train";
 import Trajectory from "./screens/Trajectory";
+import NewSituation from "./screens/NewSituation";
+import Settings from "./screens/Settings";
 
-export type Screen = "home" | "picker" | "train" | "trajectory";
+export type Screen = "home" | "picker" | "train" | "trajectory" | "newsit" | "settings";
 
 const NAV: { key: Screen; label: string; dot: string }[] = [
   { key: "home", label: "홈", dot: "🏠" },
   { key: "picker", label: "훈련", dot: "✍️" },
   { key: "trajectory", label: "궤적", dot: "📈" },
+  { key: "settings", label: "설정", dot: "⚙️" },
 ];
 
 export default function AppShell() {
   const app = useApp();
   const [screen, setScreen] = useState<Screen>("home");
   const [activeSit, setActiveSit] = useState<Situation | null>(null);
+  const [reprofile, setReprofile] = useState(false);
 
-  // 프로필 없으면 온보딩
   if (!app.ready) {
     return (
       <div className="flex min-h-screen items-center justify-center" style={{ color: "var(--sub)" }}>
@@ -29,8 +32,16 @@ export default function AppShell() {
       </div>
     );
   }
-  if (!app.profile) {
-    return <Onboarding onDone={() => setScreen("home")} />;
+  // 최초 온보딩 또는 프로필 재설정
+  if (!app.profile || reprofile) {
+    return (
+      <Onboarding
+        onDone={() => {
+          setReprofile(false);
+          setScreen("home");
+        }}
+      />
+    );
   }
 
   const startSit = (s: Situation) => {
@@ -38,18 +49,23 @@ export default function AppShell() {
     setScreen("train");
   };
 
+  const navActive = (key: Screen) =>
+    screen === key ||
+    (key === "picker" && (screen === "train" || screen === "newsit"));
+
   return (
     <div className="min-h-screen pb-20" style={{ background: "var(--bg)" }}>
       <div className="mx-auto w-full max-w-3xl px-4 pt-6 sm:px-6">
         {screen === "home" && <Home onPick={() => setScreen("picker")} startSit={startSit} />}
-        {screen === "picker" && <Picker onPick={startSit} />}
+        {screen === "picker" && <Picker onPick={startSit} onNewSit={() => setScreen("newsit")} />}
         {screen === "train" && activeSit && (
           <Train situation={activeSit} onExit={() => setScreen("picker")} onFinish={() => setScreen("home")} />
         )}
+        {screen === "newsit" && <NewSituation onStart={startSit} onCancel={() => setScreen("picker")} />}
         {screen === "trajectory" && <Trajectory />}
+        {screen === "settings" && <Settings onReprofile={() => setReprofile(true)} />}
       </div>
 
-      {/* 하단 탭바 */}
       <nav
         className="fixed inset-x-0 bottom-0 z-50 flex"
         style={{
@@ -59,7 +75,7 @@ export default function AppShell() {
         }}
       >
         {NAV.map((n) => {
-          const on = screen === n.key || (n.key === "picker" && screen === "train");
+          const on = navActive(n.key);
           return (
             <button
               key={n.key}
