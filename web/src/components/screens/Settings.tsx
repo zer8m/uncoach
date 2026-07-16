@@ -1,14 +1,36 @@
 "use client";
 import { useApp } from "@/lib/client/store";
+import { useTheme } from "@/lib/client/theme";
 
 export default function Settings({ onReprofile }: { onReprofile: () => void }) {
   const app = useApp();
   const p = app.profile;
+  const [theme, toggleTheme] = useTheme();
 
   return (
     <div>
       <h1 className="mb-1 text-2xl font-extrabold">설정</h1>
       <p className="mb-5 text-[13.5px]" style={{ color: "var(--sub)" }}>프로필과 데이터를 관리합니다.</p>
+
+      <div className="mb-4 flex items-center justify-between rounded-2xl border p-4" style={{ background: "var(--surface)", borderColor: "var(--line)" }}>
+        <div>
+          <div className="text-[13.5px] font-bold">화면 테마</div>
+          <div className="text-[12px]" style={{ color: "var(--sub)" }}>{theme === "dark" ? "다크 모드" : "라이트 모드"}</div>
+        </div>
+        <button
+          onClick={toggleTheme}
+          aria-label="테마 전환"
+          className="relative h-7 w-12 rounded-full transition"
+          style={{ background: theme === "dark" ? "var(--accent)" : "var(--line)" }}
+        >
+          <span
+            className="absolute top-0.5 flex h-6 w-6 items-center justify-center rounded-full text-[12px] transition-all"
+            style={{ left: theme === "dark" ? "22px" : "2px", background: "var(--surface)" }}
+          >
+            {theme === "dark" ? "🌙" : "☀️"}
+          </span>
+        </button>
+      </div>
 
       <div className="mb-4 rounded-2xl border p-4" style={{ background: "var(--surface)", borderColor: "var(--line)" }}>
         <div className="mb-3 text-[12px] font-extrabold" style={{ color: "var(--sub)" }}>내 프로필</div>

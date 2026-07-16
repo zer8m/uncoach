@@ -21,6 +21,27 @@
   --side-dim: #7d95a8;
 }
 
+/* 다크 모드 (Settings 토글로 data-theme="dark" 지정) */
+:root[data-theme="dark"] {
+  --bg: #0f1720;
+  --surface: #18232f;
+  --ink: #e6edf3;
+  --sub: #9fb0c0;
+  --line: #2a3844;
+  --accent: #4a90d9;
+  --accent-ink: #0b1118;
+  --accent-soft: #1b2f40;
+  --good: #4caf7d;
+  --good-soft: #14302a;
+  --warn: #d0a24a;
+  --warn-soft: #33291680;
+  --bad: #d96a6a;
+  --bad-soft: #3a1f1f;
+  --side: #0a1119;
+  --side-ink: #cfe0ee;
+  --side-dim: #6b8098;
+}
+
 html,
 body {
   background: var(--bg);

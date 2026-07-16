@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useApp } from "@/lib/client/store";
 import { AXES, LEVELS, personaOf, splitBubbles, totalOf } from "@/lib/domain/situations";
 import { scoreDraft, type ScoreResult } from "@/lib/client/api";
-import type { Situation, ThreadItem } from "@/lib/domain/types";
+import type { Situation, ThreadItem, Scores } from "@/lib/domain/types";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -29,6 +29,8 @@ export default function Train({
   );
   const [phase, setPhase] = useState<"write" | "scoring" | "result">("write");
   const [attempt, setAttempt] = useState<ScoreResult | null>(null);
+  const [prevScores, setPrevScores] = useState<Scores | null>(null);
+  const [tries, setTries] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [themTyping, setThemTyping] = useState(false);
@@ -52,9 +54,11 @@ export default function Train({
         profile: app.profile,
         emailSubject: subject,
       });
+      setPrevScores(attempt ? attempt.scores : null);
       setAttempt(res);
       setPhase("result");
       setSaved(false);
+      setTries((t) => t + 1);
       app.addSession(sit.id, res.scores);
       setDraft("");
       // 상대 답장 — 채팅은 여러 말풍선으로 뜸들이며, 그 외는 한 덩어리로.
@@ -167,7 +171,21 @@ export default function Train({
           className="flex-1 rounded-xl py-3 text-[14.5px] font-bold"
           style={{ background: "var(--accent)", color: "var(--accent-ink)", opacity: phase === "scoring" || themTyping ? 0.6 : 1 }}
         >
-          {phase === "scoring" ? "채점 중…" : isPost ? "발행하고 채점 받기" : "화용 채점 받기"}
+          {phase === "scoring" ? (
+            <span className="inline-flex items-center gap-2">
+              <span
+                className="inline-block h-3.5 w-3.5 rounded-full border-2 border-white/40 border-t-white"
+                style={{ animation: "pc-spin .7s linear infinite" }}
+              />
+              채점 중…
+            </span>
+          ) : tries > 0 ? (
+            "다시 써서 채점 받기"
+          ) : isPost ? (
+            "발행하고 채점 받기"
+          ) : (
+            "화용 채점 받기"
+          )}
         </button>
         {phase === "result" && (
           <button onClick={onFinish} className="rounded-xl border px-4 py-3 text-[13.5px] font-semibold" style={{ background: "var(--surface)", borderColor: "var(--line)", color: "var(--sub)" }}>
@@ -188,11 +206,27 @@ export default function Train({
               const sc = attempt.scores[ax.key];
               const lvl = LEVELS[sc];
               const color = sc >= 3 ? "var(--good)" : sc === 2 ? "var(--warn)" : "var(--bad)";
+              const delta = prevScores ? sc - prevScores[ax.key] : 0;
               return (
                 <div key={ax.key} className="rounded-xl border p-3.5" style={{ background: "var(--surface)", borderColor: "var(--line)" }}>
                   <div className="flex items-center justify-between">
                     <span className="text-[13.5px] font-bold">{ax.num} {ax.name}</span>
-                    <span className="rounded-full px-2 py-0.5 text-[11.5px] font-bold" style={{ background: `color-mix(in srgb, ${color} 16%, transparent)`, color }}>{lvl.label} {sc}/3</span>
+                    <span className="flex items-center gap-1.5">
+                      {delta !== 0 && (
+                        <span className="text-[11px] font-extrabold" style={{ color: delta > 0 ? "var(--good)" : "var(--bad)" }}>
+                          {delta > 0 ? `▲ +${delta}` : `▼ ${delta}`}
+                        </span>
+                      )}
+                      <span className="rounded-full px-2 py-0.5 text-[11.5px] font-bold" style={{ background: `color-mix(in srgb, ${color} 16%, transparent)`, color }}>{lvl.label} {sc}/3</span>
+                    </span>
+                  </div>
+                  {/* 애니메이션 게이지 */}
+                  <div className="mt-2 h-2 overflow-hidden rounded-full" style={{ background: "var(--bg)" }}>
+                    <div
+                      key={`${tries}-${ax.key}`}
+                      className="h-full rounded-full"
+                      style={{ width: `${(sc / 3) * 100}%`, background: color, transition: "width .6s cubic-bezier(.2,.8,.2,1)" }}
+                    />
                   </div>
                   {attempt.reasons?.[ax.key] && (
                     <div className="mt-1.5 text-[12.5px]" style={{ color: "var(--sub)", lineHeight: 1.6 }}>{attempt.reasons[ax.key]}</div>

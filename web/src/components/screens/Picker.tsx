@@ -79,7 +79,13 @@ export default function Picker({ onPick, onNewSit }: { onPick: (s: Situation) =>
             </div>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {g.items.map((s) => (
-                <SitCard key={s.id} s={s} chip={`핵심 ${s.axis}`} onClick={() => onPick(s)} />
+                <SitCard
+                  key={s.id}
+                  s={s}
+                  chip={s.id.startsWith("c") ? "내 상황" : `핵심 ${s.axis}`}
+                  onClick={() => onPick(s)}
+                  onDelete={s.id.startsWith("c") ? () => app.removeCustomSit(s.id) : undefined}
+                />
               ))}
             </div>
           </div>
@@ -100,22 +106,37 @@ function Tab({ on, onClick, children }: { on: boolean; onClick: () => void; chil
   );
 }
 
-function SitCard({ s, chip, onClick }: { s: Situation; chip: string; onClick: () => void }) {
+function SitCard({ s, chip, onClick, onDelete }: { s: Situation; chip: string; onClick: () => void; onDelete?: () => void }) {
   const p = personaOf(s);
   return (
-    <button
-      onClick={onClick}
-      className="flex flex-col gap-1.5 rounded-xl border p-4 text-left transition"
-      style={{ background: "var(--surface)", borderColor: "var(--line)" }}
-    >
-      <span className="flex flex-wrap items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 text-[14.5px] font-bold" style={{ minWidth: 0 }}>
-          <span>{p.emoji}</span>
-          {s.title}
+    <div className="relative">
+      <button
+        onClick={onClick}
+        className="flex w-full flex-col gap-1.5 rounded-xl border p-4 text-left transition"
+        style={{ background: "var(--surface)", borderColor: "var(--line)" }}
+      >
+        <span className="flex flex-wrap items-center justify-between gap-2 pr-6">
+          <span className="flex items-center gap-1.5 text-[14.5px] font-bold" style={{ minWidth: 0 }}>
+            <span>{p.emoji}</span>
+            {s.title}
+          </span>
+          <span className="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold" style={{ color: "var(--accent)", background: "var(--accent-soft)" }}>{chip}</span>
         </span>
-        <span className="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-bold" style={{ color: "var(--accent)", background: "var(--accent-soft)" }}>{chip}</span>
-      </span>
-      <span className="text-[12.5px]" style={{ color: "var(--sub)", lineHeight: 1.55 }}>{s.tension}</span>
-    </button>
+        <span className="text-[12.5px]" style={{ color: "var(--sub)", lineHeight: 1.55 }}>{s.tension}</span>
+      </button>
+      {onDelete && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            if (confirm("이 상황을 삭제할까요?")) onDelete();
+          }}
+          aria-label="삭제"
+          className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-md text-[14px] transition"
+          style={{ color: "var(--sub)" }}
+        >
+          ×
+        </button>
+      )}
+    </div>
   );
 }

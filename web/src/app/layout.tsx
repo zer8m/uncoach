@@ -22,6 +22,12 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
         />
+        {/* 무플래시: 하이드레이션 전에 저장된 테마 적용 */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('uncoach-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}`,
+          }}
+        />
       </head>
       <body className="min-h-full">{children}</body>
     </html>
