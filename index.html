@@ -1074,15 +1074,17 @@ class Component extends DCLogic {
   componentDidMount() {
     this.applyTheme();
     try { if (localStorage.getItem('uncoach-tts-muted') === '0') this.setState({ ttsMuted: false }); } catch (e) {}
-    try {
-      const s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-      if (s && s.profile) this.setState({ profile: s.profile, history: s.history || [], assets: s.assets || [], customSits: s.customSits || [], screen: 'home' });
-    } catch (e) {}
+    let local = null;
+    try { local = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) {}
+    if (local && local.profile) this.adopt(local, 'home'); // 먼저 로컬로 즉시 그린다(오프라인·첫 페인트)
     // 서버(배포 시)에서 저장 상태를 불러와 로컬보다 우선 적용. 실패(file://·서버없음)하면 로컬 유지.
     if (window.UncoachStore) {
       window.UncoachStore.loadBlob().then(r => {
         const s = r && r.state;
-        if (s && s.profile) { this.setState({ profile: s.profile, history: s.history || [], assets: s.assets || [], customSits: s.customSits || [], screen: 'home' }); return; }
+        if (s && s.profile) { this.adopt(s, 'home'); return; }
+        // 서버가 비었는데 로컬 사본이 다른 계정 것이면 화면에서 걷어낸다 —
+        // 그대로 두면 다음 persist()가 앞 사용자의 기록을 이 계정 문서에 써버린다.
+        if (this.foreignLocal(local)) { this.wipeLocal(); this.adopt(null, 'login'); return; }
         // 프로필은 없지만 이미 로그인된 계정이면(재방문) 로그인 화면을 건너뛰고 개인정보 입력으로.
         if (this.state.screen === 'login' && hasFirebaseAuth()) {
           const u = firebase.auth().currentUser;
@@ -1092,14 +1094,61 @@ class Component extends DCLogic {
     }
   }
 
+  // blob 하나를 화면 상태로 '통째로' 갈아끼운다. 필드를 개별로 덮으면 앞 사용자의
+  // history/assets가 남아 새 계정 데이터와 섞인다.
+  adopt(s, screen) {
+    this.setState({
+      profile: (s && s.profile) || null,
+      history: (s && s.history) || [],
+      assets: (s && s.assets) || [],
+      customSits: (s && s.customSits) || [],
+      screen,
+    });
+  }
+  wipeLocal() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
+
+  // 로그아웃 = '이 기기에서 내리기'. 계정 종류에 따라 서버 데이터 처리가 다르다:
+  //   - 계정(이메일/구글): 서버 데이터를 보존한다. 로그아웃은 탈퇴가 아니다 —
+  //     예전처럼 여기서 문서를 비우면 다른 기기에 있던 기록까지 영구 삭제된다.
+  //   - 익명 세션: 로그아웃하면 그 uid로 다시 로그인할 방법이 없다. 문서를 남기면
+  //     주인도 우리도 못 지우는 쓰레기가 되므로, 비운 '뒤에' signOut한다.
+  //     (예전엔 saveBlob과 signOut이 경합해 이 초기화가 조용히 실패하기도 했다.)
+  // signOut 후에는 새 익명 uid가 발급되므로 앞 사용자의 문서를 다시 읽지 않는다.
+  async logout() {
+    if (!window.confirm('로그아웃하면 이 기기에 저장된 프로필·훈련 기록·자산·내 상황이 모두 지워집니다. 계속할까요?')) return;
+    this.wipeLocal();
+    if (hasFirebaseAuth()) {
+      const auth = firebase.auth();
+      const u = auth.currentUser;
+      if (u && u.isAnonymous && window.UncoachStore) {
+        await window.UncoachStore.saveBlob({ profile: null, history: [], assets: [], customSits: [] }).catch(() => {});
+      }
+      await auth.signOut().catch(() => {});
+    }
+    this.adopt(null, 'login');
+    this.setState({ showAllSits: false, obRole: null, obAge: null, obGender: null, situationId: null, attempts: [], thread: [], draft: '', phase: 'write' });
+  }
+  // 로컬 사본이 '지금 로그인한 계정이 아닌 다른 계정'의 것인가?
+  // uid가 안 찍힌 옛 사본이나 로컬 전용 실행은 false — 확증 없이는 지우지 않는다.
+  foreignLocal(local) {
+    const uid = window.UncoachStore ? window.UncoachStore.getUid() : null;
+    return !!(local && local.uid && uid && local.uid !== uid);
+  }
+
   // ── 인증 (로그인 화면) ────────────────────────────────────────────────
   // 로그인/회원가입 성공 후: 계정 데이터를 불러와 프로필이 있으면 홈, 없으면 개인정보 입력으로.
   afterAuth() {
     this.setState({ authBusy: false, authError: null, authPw: '' });
+    // 로그인 직후엔 서버가 이 계정의 진실이다. 서버가 비었는데 화면에 로컬 데이터가
+    // 남아 있고 그게 '다른 계정'의 것이면 걷어낸다(공용 기기에서 A의 기록이 B에게 새던 문제).
+    // 익명→계정 승격(link)은 uid가 그대로라 foreign이 아니므로 데이터가 보존된다.
     const route = (r) => {
       const s = r && r.state;
-      if (s && s.profile) this.setState({ profile: s.profile, history: s.history || [], assets: s.assets || [], customSits: s.customSits || [], screen: 'home' });
-      else this.setState({ screen: 'profile' });
+      if (s && s.profile) { this.adopt(s, 'home'); return; }
+      let local = null;
+      try { local = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) {}
+      if (this.foreignLocal(local)) { this.wipeLocal(); this.adopt(null, 'profile'); return; }
+      this.setState({ screen: this.state.profile ? 'home' : 'profile' });
     };
     if (window.UncoachStore) window.UncoachStore.loadBlob().then(route).catch(() => route(null));
     else route(null);
@@ -1163,7 +1212,10 @@ class Component extends DCLogic {
   persist(extra) {
     const m = { ...this.state, ...extra };
     const blob = { profile: m.profile, history: m.history, assets: m.assets, customSits: m.customSits };
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(blob)); } catch (e) {}
+    // 로컬 사본에는 주인(uid)을 함께 새긴다 — 공용 기기에서 다음 사용자가 이 데이터를
+    // 자기 것으로 오인해 자기 계정 문서에 써버리는 것을 막는다(uid는 서버로 보내지 않는다).
+    const uid = window.UncoachStore ? window.UncoachStore.getUid() : null;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(uid ? { ...blob, uid } : blob)); } catch (e) {}
     // 서버(배포 시)에도 미러링. 실패해도 로컬 저장은 유지되므로 무해.
     if (window.UncoachStore) window.UncoachStore.saveBlob(blob).catch(() => {});
   }
@@ -1342,7 +1394,13 @@ class Component extends DCLogic {
           return res;
         }
       } catch (e) {
-        proxyState = 'absent';   // 네트워크 차단·CORS 등
+        // 네트워크 예외는 '프록시 없음'의 증거가 아니다(오프라인·와이파이 전환일 수 있다).
+        // 여기서 'absent'로 확정해버리면 일시적 끊김 한 번에 세션 내내 방문자 키를 요구했다.
+        // 프록시가 살아있는 걸 이미 확인했다면 호출부의 재시도에 맡긴다.
+        if (proxyState === 'present') throw e;
+        // 아직 확인 전(unknown): 키가 있으면 이번 요청만 키로 처리하고, 없으면 네트워크 오류로 알린다.
+        // proxyState는 'unknown'으로 남겨 다음 요청에서 프록시를 다시 시도한다.
+        if (!this.getApiKey()) throw e;
       }
     }
     const key = this.getApiKey();
@@ -1775,7 +1833,7 @@ class Component extends DCLogic {
       changeApiKey: () => this.resetApiKey(),
       clearHistory: () => { if (window.confirm('훈련 기록(궤적)을 모두 지울까요? 되돌릴 수 없습니다.')) { this.setState({ history: [] }); this.persist({ history: [] }); this.showToast('훈련 기록을 초기화했습니다'); } },
       clearAssets: () => { if (window.confirm('저장한 표현을 모두 비울까요? 되돌릴 수 없습니다.')) { this.setState({ assets: [] }); this.persist({ assets: [] }); this.showToast('자산집을 비웠습니다'); } },
-      logout: () => { if (window.confirm('로그아웃하면 이 기기에 저장된 프로필·훈련 기록·자산·내 상황이 모두 지워집니다. 계속할까요?')) { try { localStorage.removeItem(STORE_KEY); } catch (e) {} if (window.UncoachStore) window.UncoachStore.saveBlob({ profile: null, history: [], assets: [], customSits: [] }).catch(() => {}); if (hasFirebaseAuth() && firebase.auth().currentUser && !firebase.auth().currentUser.isAnonymous) firebase.auth().signOut().catch(() => {}); this.setState({ profile: null, history: [], assets: [], customSits: [], showAllSits: false, obRole: null, obAge: null, obGender: null, situationId: null, attempts: [], thread: [], draft: '', phase: 'write', screen: 'login' }); } },
+      logout: () => this.logout(),
 
       // onboarding (개인정보)
       roleCards, ageChips, genderChips,
