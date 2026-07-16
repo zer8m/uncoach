@@ -88,10 +88,3 @@ export function splitBubbles(text: string): string[] {
   }
   return merged.slice(0, 3);
 }
-
-export function situationsForRole(role: string | null | undefined): Situation[] {
-  if (!role) return SITUATIONS.filter((s) => !s.ctx);
-  return SITUATIONS.filter((s) => !s.ctx && s.roles?.includes(role));
-}
-
-export const CONTEXT_SITUATIONS = SITUATIONS.filter((s) => s.ctx);

@@ -9,7 +9,6 @@ import type {
   Situation,
   Scores,
 } from "@/lib/domain/types";
-import { totalOf } from "@/lib/domain/situations";
 import { fetchState, putState } from "./api";
 
 const LS_KEY = "uncoach-web-v1";
@@ -90,5 +89,3 @@ export function useApp(): Store {
   if (!v) throw new Error("useApp must be used within AppStateProvider");
   return v;
 }
-
-export { totalOf };
