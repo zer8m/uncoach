@@ -246,9 +246,9 @@ textarea{font-family:inherit;}
             <div style="background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--accent);border-radius:16px;padding:20px 22px">
               <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px">
                 <span style="font-size:13px;font-weight:800;color:var(--accent-ink);background:var(--accent);padding:4px 12px;border-radius:999px">맥락 읽기</span>
-                <span style="font-size:13.5px;font-weight:800">고전 속 상황, 핵심을 한 줄로</span>
+                <span style="font-size:13.5px;font-weight:800">고전소설·요즘 이야기 속 상황, 핵심을 한 줄로</span>
               </div>
-              <div style="font-size:12.5px;color:var(--sub);line-height:1.55;margin-bottom:14px">고전소설 속 한 장면을 읽고, 줄거리가 아니라 <strong>누가 뭘 원하고 무슨 긴장이 있는지</strong>를 한 줄로 요약해보세요. 맥락을 읽는 눈이 화용의 첫 축입니다.</div>
+              <div style="font-size:12.5px;color:var(--sub);line-height:1.55;margin-bottom:14px">고전소설과 요즘 이야기 속 한 장면을 읽고, 줄거리가 아니라 <strong>누가 뭘 원하고 무슨 긴장이 있는지</strong>를 한 줄로 요약해보세요. 맥락을 읽는 눈이 화용의 첫 축입니다.</div>
               <div class="m-stack" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
                 <sc-for list="{{ contextGroup.items }}" as="it" hint-placeholder-count="4">
                   <button onClick="{{ it.pick }}" style="text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px 17px;display:flex;flex-direction:column;gap:6px" style-hover="border-color:var(--accent);box-shadow:0 2px 10px rgba(30,60,90,0.08)">
@@ -545,7 +545,7 @@ textarea{font-family:inherit;}
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px">
           <button onClick="{{ goPicker }}" style="background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 14px;font-size:12.5px;font-weight:600;color:var(--sub)" style-hover="color:var(--ink);border-color:var(--accent)">← 지문 다시 고르기</button>
           <h1 style="font-size:20px;font-weight:800;margin:0;flex:1">{{ summaryWork }}</h1>
-          <span style="{{ sitRelChipStyle }}">고전 · 맥락 읽기</span>
+          <span style="{{ sitRelChipStyle }}">맥락 읽기</span>
         </div>
 
         <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:16px">
@@ -1004,6 +1004,56 @@ const PASSAGES = [
       '자라는 자신의 진짜 의도를 숨기고 상대가 혹할 이익만 앞세워 설득한다',
       '토끼는 상대 말의 숨은 의도를 읽지 못하고 눈앞의 이익에 넘어간다',
       '겉으로 드러난 호의와 실제 목적이 어긋나는, 신뢰가 시험받는 관계다',
+    ],
+  },
+  {
+    id: 'n_noise', work: '이웃 갈등', scene: '층간소음 항의 쪽지',
+    hint: '피해 호소 vs 방어, 감정의 골',
+    text: '아랫집이 윗집 현관에 "밤마다 쿵쿵거려 잠을 못 잔다"는 쪽지를 붙였다. 윗집은 "아이가 있어 어쩔 수 없다, 우리도 조심하는데 너무한다"며 억울해한다. 몇 차례 쪽지가 오가며 감정이 상해 이제는 마주쳐도 인사를 하지 않는다.',
+    keyPoints: [
+      '아랫집은 실제 피해(수면 방해)를 호소하지만, 대면이 아닌 쪽지 방식이라 감정이 쌓인다',
+      '윗집은 잘못을 인정하기보다 사정(아이)을 앞세워 방어하며 억울함을 느낀다',
+      '누구도 상대 입장을 먼저 인정하지 않아, 문제 해결이 아니라 감정 대립으로 번진다',
+    ],
+  },
+  {
+    id: 'n_hoesik', work: '직장 이야기', scene: '회식 참석을 둘러싼 신입과 팀장',
+    hint: '위계가 만든 부담 vs 친목이라는 명분',
+    text: '팀장이 "다 같이 친해지자"며 늦은 회식을 자주 잡는다. 신입은 개인 일정과 부담 때문에 빠지고 싶지만, 자신을 평가하는 팀장의 눈치가 보여 거절하지 못한다. 팀장은 신입이 소극적이라고만 여긴다.',
+    keyPoints: [
+      '팀장은 친목이라는 좋은 명분을 내세우지만, 평가 권한 때문에 그 제안이 곧 압력이 된다',
+      '신입의 침묵은 동의가 아니라, 거절했을 때의 불이익을 두려워한 것이다',
+      '권력 차이 탓에 "자율적 참여"라는 말과 실제 강제성이 어긋난다',
+    ],
+  },
+  {
+    id: 'n_family', work: '가족 이야기', scene: '명절 준비를 둘러싼 며느리와 시어머니',
+    hint: '당연시된 역할 vs 말 못 한 부담',
+    text: '시어머니는 명절마다 며느리가 음식 준비를 도맡는 것을 당연하게 여긴다. 며느리는 힘들고 서운하지만, 분란을 만들기 싫어 참고 웃는다. 시어머니는 며느리가 괜찮은 줄로만 안다.',
+    keyPoints: [
+      '시어머니는 관습에 기대어 역할 분담을 당연시하며, 상대의 부담을 살피지 않는다',
+      '며느리의 참음은 괜찮아서가 아니라, 관계를 깨기 싫은 배려이자 체념이다',
+      '겉으로 드러난 평온과 속마음이 어긋나, 갈등이 수면 아래 쌓인다',
+    ],
+  },
+  {
+    id: 'n_trade', work: '거래 분쟁', scene: '중고거래 환불을 둘러싼 판매자와 구매자',
+    hint: '기대 어긋남 vs 책임 회피',
+    text: '구매자가 중고로 산 물건에 설명에 없던 흠집이 있다며 환불을 요구한다. 판매자는 "쓰던 물건이라 당연한 것 아니냐, 직거래로 확인하지 않았냐"며 책임을 미룬다. 대화가 험해지며 서로를 비난한다.',
+    keyPoints: [
+      '구매자는 설명과 실제의 차이에서 배신감을 느끼고 신뢰가 깨졌다',
+      '판매자는 사과나 조율보다 "중고니까"라는 명분으로 책임을 회피한다',
+      '누구도 상대의 손해를 먼저 인정하지 않아, 거래가 감정 싸움이 된다',
+    ],
+  },
+  {
+    id: 'n_chat', work: '친구 사이', scene: '단톡방에서 번진 오해',
+    hint: '농담과 상처의 경계, 공개된 자리',
+    text: '한 친구가 단톡방에서 다른 친구를 향해 던진 농담이, 당사자에게는 놀림처럼 느껴졌다. 여러 사람이 보는 자리라 더 민망하고 상처받았지만, 당사자는 분위기를 깰까 봐 웃어넘긴다. 농담한 친구는 아무 문제 없다고 생각한다.',
+    keyPoints: [
+      '농담한 쪽은 악의가 없었지만, 여러 사람이 보는 공개된 자리라 상대의 체면이 깎였다',
+      '당사자의 웃어넘김은 괜찮아서가 아니라, 공개된 자리에서 분위기를 지키려는 것이다',
+      '같은 말이라도 사적인 자리와 공개된 단톡방에서 무게가 다르다',
     ],
   },
 ];
