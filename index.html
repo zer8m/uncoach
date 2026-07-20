@@ -242,54 +242,25 @@ textarea{font-family:inherit;}
         <input value="{{ sitQuery }}" onChange="{{ onSitQuery }}" type="text" placeholder="상황 검색 — 제목·관계·긴장 포인트" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:14px;background:var(--bg);color:var(--ink);outline:none;margin-bottom:22px" style-focus="border-color:var(--accent)">
         <div style="display:flex;flex-direction:column;gap:26px">
           <sc-if value="{{ isContextMode }}">
-          <div style="display:flex;gap:6px;margin-bottom:4px">
-            <button onClick="{{ setNovelTab }}" style="{{ ctxTabNovelStyle }}">고전소설 · {{ novelCount }}</button>
-            <button onClick="{{ setNewsTab }}" style="{{ ctxTabNewsStyle }}">요즘 뉴스</button>
+          <div style="background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--accent);border-radius:16px;padding:20px 22px">
+            <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px">
+              <span style="font-size:13px;font-weight:800;color:var(--accent-ink);background:var(--accent);padding:4px 12px;border-radius:999px">요즘 뉴스</span>
+              <span style="font-size:13.5px;font-weight:800">관심 분야의 최신 뉴스를 읽고, 핵심을 한 줄로</span>
+            </div>
+            <div style="font-size:12.5px;color:var(--sub);line-height:1.55;margin-bottom:14px">관심 카테고리를 고르면 <strong>지금 최신 뉴스</strong>를 하나 가져옵니다. 읽고 나서 <strong style="color:var(--ink)">무슨 일이 왜 중요한지</strong>를 한 줄로 요약해보세요.</div>
+            <div class="m-stack" style="display:flex;flex-wrap:wrap;gap:8px">
+              <sc-for list="{{ newsCategories }}" as="c" hint-placeholder-count="5">
+                <button onClick="{{ c.pick }}" style="background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:13.5px;font-weight:700;color:var(--ink)" style-hover="border-color:var(--accent);color:var(--accent)">{{ c.label }}</button>
+              </sc-for>
+            </div>
+            <sc-if value="{{ newsBusy }}">
+              <div style="display:flex;align-items:center;gap:10px;margin-top:16px;font-size:13px;color:var(--sub)">
+                <span style="width:18px;height:18px;border:2px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;animation:pc-spin 0.8s linear infinite;flex:none"></span>
+                최신 뉴스를 가져오는 중입니다…
+              </div>
+            </sc-if>
+            <sc-if value="{{ newsHasError }}"><div style="margin-top:14px;font-size:12.5px;color:var(--bad);background:var(--bad-soft);border-radius:8px;padding:10px 13px">{{ newsErrorMsg }}</div></sc-if>
           </div>
-          <sc-if value="{{ isNovelTab }}">
-          <sc-if value="{{ hasContextGroup }}">
-            <div style="background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--accent);border-radius:16px;padding:20px 22px">
-              <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px">
-                <span style="font-size:13px;font-weight:800;color:var(--accent-ink);background:var(--accent);padding:4px 12px;border-radius:999px">고전소설</span>
-                <span style="font-size:13.5px;font-weight:800">고전소설 속 한 장면, 대인 맥락을 한 줄로</span>
-              </div>
-              <div style="font-size:12.5px;color:var(--sub);line-height:1.55;margin-bottom:14px">고전소설 속 한 장면을 읽고, 줄거리가 아니라 <strong>누가 뭘 원하고 무슨 긴장이 있는지</strong>를 한 줄로 요약해보세요. 맥락을 읽는 눈이 화용의 첫 축입니다.</div>
-              <div class="m-stack" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-                <sc-for list="{{ contextGroup.items }}" as="it" hint-placeholder-count="4">
-                  <button onClick="{{ it.pick }}" style="text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px 17px;display:flex;flex-direction:column;gap:6px" style-hover="border-color:var(--accent);box-shadow:0 2px 10px rgba(30,60,90,0.08)">
-                    <span style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-                      <span style="font-size:14px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ it.title }}</span>
-                      <span style="{{ it.relStyle }}">{{ it.rel }}</span>
-                    </span>
-                    <span style="font-size:12.5px;color:var(--sub);line-height:1.55">{{ it.tension }}</span>
-                  </button>
-                </sc-for>
-              </div>
-            </div>
-          </sc-if>
-          <sc-if value="{{ contextEmpty }}"><div style="background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:36px;text-align:center;font-size:13.5px;color:var(--sub)">검색과 일치하는 지문이 없어요. 검색어를 지워보세요.</div></sc-if>
-          </sc-if>
-          <sc-if value="{{ isNewsTab }}">
-            <div style="background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--accent);border-radius:16px;padding:20px 22px">
-              <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px">
-                <span style="font-size:13px;font-weight:800;color:var(--accent-ink);background:var(--accent);padding:4px 12px;border-radius:999px">요즘 뉴스</span>
-                <span style="font-size:13.5px;font-weight:800">관심 분야의 최신 뉴스를 읽고, 핵심을 한 줄로</span>
-              </div>
-              <div style="font-size:12.5px;color:var(--sub);line-height:1.55;margin-bottom:14px">카테고리를 고르면 <strong>지금 최신 뉴스</strong>를 하나 가져옵니다. 읽고 나서 <strong style="color:var(--ink)">무슨 일이 왜 중요한지</strong>를 한 줄로 요약해보세요.</div>
-              <div class="m-stack" style="display:flex;flex-wrap:wrap;gap:8px">
-                <sc-for list="{{ newsCategories }}" as="c" hint-placeholder-count="5">
-                  <button onClick="{{ c.pick }}" style="background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:13.5px;font-weight:700;color:var(--ink)" style-hover="border-color:var(--accent);color:var(--accent)">{{ c.label }}</button>
-                </sc-for>
-              </div>
-              <sc-if value="{{ newsBusy }}">
-                <div style="display:flex;align-items:center;gap:10px;margin-top:16px;font-size:13px;color:var(--sub)">
-                  <span style="width:18px;height:18px;border:2px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;animation:pc-spin 0.8s linear infinite;flex:none"></span>
-                  최신 뉴스를 가져오는 중입니다…
-                </div>
-              </sc-if>
-              <sc-if value="{{ newsHasError }}"><div style="margin-top:14px;font-size:12.5px;color:var(--bad);background:var(--bad-soft);border-radius:8px;padding:10px 13px">{{ newsErrorMsg }}</div></sc-if>
-            </div>
-          </sc-if>
           </sc-if>
           <sc-if value="{{ isScenarioMode }}">
           <sc-for list="{{ relGroups }}" as="grp" hint-placeholder-count="3">
@@ -567,12 +538,12 @@ textarea{font-family:inherit;}
   </sc-if>
 
   <sc-if value="{{ isSummary }}" hint-placeholder-val="{{ false }}">
-    <div data-screen-label="맥락 읽기" style="flex:1;min-width:0;padding:36px 48px 48px;box-sizing:border-box">
+    <div data-screen-label="요즘 뉴스" style="flex:1;min-width:0;padding:36px 48px 48px;box-sizing:border-box">
       <div style="max-width:760px;margin:0 auto">
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px">
           <button onClick="{{ goPicker }}" style="background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:8px 14px;font-size:12.5px;font-weight:600;color:var(--sub)" style-hover="color:var(--ink);border-color:var(--accent)">← 지문 다시 고르기</button>
           <h1 style="font-size:20px;font-weight:800;margin:0;flex:1">{{ summaryWork }}</h1>
-          <span style="{{ sitRelChipStyle }}">맥락 읽기</span>
+          <span style="{{ sitRelChipStyle }}">요즘 뉴스</span>
         </div>
 
         <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:16px">
@@ -991,73 +962,73 @@ const THEMES = {
 
 const PASSAGES = [
   {
-    id: 'p_chunhyang', kind: 'novel', work: '춘향전', scene: '변학도의 수청 강요',
-    hint: '권력자의 사적 요구 vs 약자의 신의',
-    text: '남원에 새로 부임한 사또 변학도는 고을 기생을 점고하다가 춘향의 미색을 전해 듣고, 그날로 수청을 들라 명한다. 춘향은 이미 이몽룡과 백년가약을 맺어 지아비가 있는 몸이라며, 정중하되 단호하게 그 명을 따를 수 없다고 아뢴다. 변학도는 한낱 기생이 관장의 명을 거역한다며 진노하여, 춘향을 형틀에 묶고 곤장을 치게 한다. 춘향은 살이 터지도록 매를 맞으면서도 뜻을 굽히지 않고, 끝내 옥에 갇혀 죽음을 각오한 채 이몽룡을 기다린다.',
+    id: 'p_bombom', kind: 'novel', work: '봄봄 (김유정)', scene: '성례를 미루는 장인과 데릴사위',
+    hint: '약속을 미끼로 한 노동 착취',
+    text: "'나'는 점순이와 혼인시켜 준다는 말만 믿고 삼 년 넘게 장인 집에서 새경도 없이 머슴처럼 일한다. 그러나 장인은 점순이의 키가 아직 덜 자랐다는 핑계로 성례를 자꾸 미루며 일만 부려먹는다. 나는 억울하면서도 순박해서 대놓고 대들지 못하는데, 점순이가 '밤낮 일만 하다 말 테냐'고 은근히 부추기자 겨우 용기를 낸다. 결국 나와 장인은 서로 멱살을 잡고 우스꽝스러운 몸싸움까지 벌이지만, 장인이 '올 가을엔 꼭 성례를 시켜 주마' 달래자 나는 또 넘어가 일하러 들어간다.",
     keyPoints: [
-      '변학도는 관장의 공적 권력을 앞세워 사적인 요구를 정당한 명령처럼 밀어붙인다',
-      '춘향의 거절은 단순한 반항이 아니라 이미 맺은 약속(신의·정절)을 지키려는 것이다',
-      '권력자와 약자의 관계라, 거절 자체가 투옥이라는 큰 위험을 무릅쓴 선택이다',
+      "장인은 '사위 삼겠다'는 약속을 미끼로 삼아 대가 없이 노동을 계속 부려먹는다",
+      "'나'의 순종은 부당함을 몰라서가 아니라 어수룩함 때문이며, 점순이의 부추김에야 겨우 항의한다",
+      '약속을 쥔 쪽(장인)과 아쉬운 쪽(사위)의 위계가, 대드는 것조차 어렵게 만든다',
     ],
   },
   {
-    id: 'p_heungbu', kind: 'novel', work: '흥부전', scene: '흥부가 놀부에게 양식을 빌리러 감',
-    hint: '아쉬운 쪽의 부탁 vs 문전박대',
-    text: '모진 가난에 자식들이 줄줄이 굶주리자, 흥부는 마지막이라는 심정으로 형 놀부의 집을 찾아간다. 곳간 가득 곡식을 쌓아 둔 형에게, 흥부는 머리를 조아리며 자식들이 굶고 있으니 양식을 조금만 꾸어 달라고 사정한다. 그러나 놀부는 형제의 정은커녕, 게을러 자초한 일이라며 매몰차게 흥부를 문전에서 내쫓는다. 심지어 밥주걱으로 흥부의 뺨을 후려치기까지 하니, 흥부는 뺨에 붙은 밥알을 떼어 먹으며 빈손으로 돌아설 수밖에 없다.',
+    id: 'p_lucky', kind: 'novel', work: '운수 좋은 날 (현진건)', scene: '아픈 아내를 두고 돈벌이 나간 인력거꾼',
+    hint: '무뚝뚝함 뒤에 숨은 애정',
+    text: "인력거꾼 김첨지는 병으로 앓아누운 아내가 '오늘은 나가지 말라'고 붙잡는데도, 모처럼 손님이 많아 돈을 벌 수 있는 날이라 뿌리치고 일을 나간다. 이날따라 유난히 벌이가 좋아 오랜만에 아내에게 설렁탕을 사 갈 수 있게 되지만, 마음 한구석은 내내 불안하다. 그는 일부러 술을 마시고 늦게 들어가며 퉁명스레 굴지만, 그 무뚝뚝함 뒤에는 아내를 향한 걱정과 애정이 숨어 있다. 그러나 집에 돌아왔을 때 아내는 이미 죽어 있었고, 그는 '설렁탕을 사 왔는데 왜 먹지를 못하느냐'며 울부짖는다.",
     keyPoints: [
-      '흥부는 아쉬운 처지에서 형제라는 관계에 기대어 도움을 청한다',
-      '놀부는 혈육의 의무를 저버리고 상대의 절박함을 외면한다',
-      '가진 자와 못 가진 자의 위계가 부탁을 더 굴욕적인 것으로 만든다',
+      '김첨지의 퉁명스러움과 욕설은 무정함이 아니라, 애정을 곧이곧대로 표현하지 못하는 방식이다',
+      "가난 탓에 '아내 곁을 지키는 것'과 '돈을 버는 것'이 충돌하고, 그는 후자를 택할 수밖에 없었다",
+      '겉으로 드러난 태도(무뚝뚝함)와 속마음(불안·사랑)이 어긋나, 비극이 더 깊게 울린다',
     ],
   },
   {
-    id: 'p_simcheong', kind: 'novel', work: '심청전', scene: '심청이 공양미 삼백 석에 몸을 팔다',
-    hint: '효심이 부른 희생, 알릴 수 없는 진실',
-    text: '앞 못 보는 아버지 심 봉사가 공양미 삼백 석을 시주하면 눈을 뜬다는 말에 덜컥 약속을 해 버리자, 심청은 그 삼백 석을 마련할 길이 없어 애를 태운다. 마침 인당수에 제물로 바칠 처녀를 사려는 뱃사람들이 나타나자, 심청은 제 몸을 팔아 쌀 삼백 석을 받기로 한다. 떠나는 날이 다가와도 심청은 아버지가 슬퍼하며 말릴 것을 알기에 사실을 감추고, 마지막 밥상을 차리며 태연한 척 웃어 보인다. 그러나 배를 타러 가는 새벽, 홀로 남을 아버지를 두고 떠나는 마음에 심청은 목이 메어 차마 발이 떨어지지 않는다.',
+    id: 'p_potato', kind: 'novel', work: '감자 (김동인)', scene: '가난이 복녀를 바꾸어 놓다',
+    hint: '빈곤이 무너뜨린 도덕과 관계',
+    text: '본래 가난하지만 정직한 집안에서 자란 복녀는, 게으른 남편에게 시집와 점점 더 심한 궁핍에 몰린다. 먹고살기 위해 이런저런 일을 전전하던 복녀는, 감자를 훔치다 중국인 지주 왕 서방에게 붙들린 것을 계기로 그와 관계를 맺고 돈을 받기 시작한다. 도덕을 잃어가면서도 그것을 부끄러워하기보다 오히려 당당해진 복녀는, 왕 서방이 새 색시를 들이자 질투에 사로잡힌다. 낫을 들고 왕 서방에게 달려든 복녀는 도리어 자신이 죽고 마는데, 그 죽음마저 돈으로 조용히 덮인다.',
     keyPoints: [
-      '심청의 행동은 아버지에 대한 효심에서 비롯된 자기희생이다',
-      '진실을 밝히면 아버지가 말릴 것을 알기에, 배려에서 일부러 감춘다',
-      '효라는 의무와 아버지를 잃기 싫은 마음 사이의 긴장이 깔려 있다',
+      '복녀의 타락은 타고난 악함이 아니라, 가난이 사람의 도덕과 관계를 무너뜨린 결과다',
+      '복녀와 왕 서방의 관계는 애정이 아니라 돈으로 맺어진 것이라, 새 여자가 오자 곧바로 흔들린다',
+      '한 사람의 죽음조차 돈으로 무마되는, 힘과 돈이 지배하는 비정한 관계가 드러난다',
     ],
   },
   {
-    id: 'p_honggildong', kind: 'novel', work: '홍길동전', scene: '아버지를 아버지라 부르지 못하다',
-    hint: '제도가 막은 관계, 좌절된 인정 욕구',
-    text: '홍 판서의 아들로 태어난 길동은 총명하고 재주가 뛰어나지만, 어머니가 종의 신분인 첩이라는 이유로 서자로 천대받는다. 길동은 한집에 살면서도 아버지를 아버지라, 형을 형이라 부르지 못하는 처지에 깊은 한을 품는다. 달 밝은 밤 홀로 검술을 익히던 길동은 마침내 아버지 앞에 나아가, 자신이 왜 이런 대접을 받아야 하는지를 눈물로 호소하며 집을 떠나겠다는 뜻을 밝힌다. 아버지도 그 사정을 가엾게 여기지만, 신분의 벽은 아버지의 힘으로도 어찌할 수 없는 것이었다.',
+    id: 'p_buckwheat', kind: 'novel', work: '메밀꽃 필 무렵 (이효석)', scene: '달밤 메밀밭을 걷는 허생원과 동이',
+    hint: '확인 못 한 혈육, 말없는 회한',
+    text: '평생 장터를 떠도는 장돌뱅이 허생원은 젊은 장꾼 동이와 함께 달밤에 메밀꽃이 흐드러진 산길을 걷는다. 허생원은 젊은 시절 봉평의 물레방앗간에서 한 처녀와 맺은 하룻밤 인연을 되풀이해 들려준다. 이야기 끝에 동이가 자기 어머니의 사정을 털어놓자, 허생원은 동이가 자신의 혈육일지 모른다는 예감에 가슴이 뛴다. 개울을 건너다 동이의 등에 업힌 허생원은, 확신 대신 말없는 정과 회한만을 품은 채 그와 같은 방향으로 길을 잡는다.',
     keyPoints: [
-      '길동의 괴로움은 개인의 문제가 아니라 적서차별이라는 제도가 만든 것이다',
-      '길동은 아버지에게 인정받고 싶은 욕구와 그것이 좌절된 한을 함께 드러낸다',
-      '아들이 아버지에게 신분의 벽을 호소하는, 위계를 거스르기 어려운 관계다',
+      '허생원이 옛 인연을 자꾸 되뇌는 것은, 평생 떠돌며 놓쳐 버린 정착과 혈육에 대한 회한 때문이다',
+      "허생원과 동이 사이의 긴장은 '아버지일지 모른다'는 확인되지 않은 예감에서 나온다",
+      '직접 묻지 못하고 말없이 정만 오가는, 조심스럽고 애틋한 관계가 깔려 있다',
     ],
   },
   {
-    id: 'p_toki', kind: 'novel', work: '별주부전', scene: '자라가 토끼를 용궁으로 꾀다',
-    hint: '숨은 의도를 감춘 설득',
-    text: '용왕이 병이 들어 토끼의 간을 먹어야 낫는다 하니, 자라(별주부)는 뭍으로 올라가 토끼를 찾아 나선다. 산속에서 토끼를 만난 자라는, 간을 노린다는 속셈은 감춘 채 용궁에 가면 높은 벼슬과 부귀영화를 누릴 수 있다며 달콤한 말로 꾄다. 세상 부러울 것 없는 대접을 해 주겠다는 말에 솔깃한 토끼는, 자라의 등에 업혀 넘실대는 물속 용궁으로 따라 들어간다. 그러나 막상 용궁에 이르러 제 간을 내놓아야 할 처지가 되어서야, 토끼는 자라의 호의 뒤에 숨은 의도를 뒤늦게 깨닫는다.',
+    id: 'p_chisuk', kind: 'novel', work: '치숙 (채만식)', scene: '사회주의 아저씨를 비웃는 속물 조카',
+    hint: '서술자 자신이 풍자의 대상',
+    text: "화자인 '나'는 일본인 상점에서 일하며 실속만 챙기면 된다고 믿는 속물적인 젊은이로, 자신의 아저씨(치숙)를 한심하게 여긴다. 아저씨는 대학까지 나오고도 사회주의 운동을 하다 옥살이를 하고, 병든 몸으로 아내에게 얹혀사는 처지다. 나는 '저렇게 살 바에야 차라리 나처럼 눈치껏 사는 게 낫다'며 아저씨를 끊임없이 비웃고 훈계한다. 그러나 독자에게는, 신념 없이 제 잇속만 좇는 조카야말로 더 딱한 존재로 비치는 아이러니가 드러난다.",
     keyPoints: [
-      '자라는 자신의 진짜 의도를 숨기고 상대가 혹할 이익만 앞세워 설득한다',
-      '토끼는 상대 말의 숨은 의도를 읽지 못하고 눈앞의 이익에 넘어간다',
-      '겉으로 드러난 호의와 실제 목적이 어긋나는, 신뢰가 시험받는 관계다',
+      "'나'는 아저씨를 무능하다 비웃지만, 정작 아무 신념 없이 잇속만 좇는 조카가 더 문제적으로 비친다(서술자의 아이러니)",
+      '조카와 아저씨의 갈등은 개인 감정이 아니라, 실리주의와 이상주의라는 가치관의 충돌이다',
+      '화자의 말을 곧이곧대로 믿으면 안 되는, 서술자 자신이 풍자의 대상인 관계다',
     ],
   },
   {
-    id: 'p_kongjwi', kind: 'novel', work: '콩쥐팥쥐', scene: '계모가 콩쥐에게 내린 불가능한 일',
-    hint: '명분을 앞세운 차별, 반항할 수 없는 약자',
-    text: '일찍 어머니를 여읜 콩쥐는 아버지가 새로 맞은 계모와 그 딸 팥쥐 밑에서 온갖 궂은일을 도맡는다. 잔칫집에 가고 싶어 하는 콩쥐에게 계모는, 밑 빠진 독에 물을 가득 채우고 산더미 같은 곡식을 다 찧어 놓아야 갈 수 있다며 사실상 불가능한 일을 시킨다. 팥쥐에게는 고운 옷을 입혀 데려가면서, 콩쥐에게는 해내지 못할 과제를 주어 놓고 게으름 탓으로 돌리려는 속셈이다. 콩쥐가 눈물짓자 두꺼비와 새들이 몰래 나타나 일을 도와주지만, 계모의 구박과 차별은 조금도 수그러들지 않는다.',
+    id: 'p_samryong', kind: 'novel', work: '벙어리 삼룡이 (나도향)', scene: '학대받으면서도 헌신하는 하인',
+    hint: '짓밟히는 약자끼리의 연민',
+    text: '말 못하는 하인 삼룡이는 주인집에서 궂은일을 도맡으며 충직하게 일하지만, 못난 외모와 신분 탓에 늘 천대받는다. 주인집 아들은 새로 맞은 착한 색시를 까닭 없이 학대하고, 삼룡이는 그 색시의 처지에 깊은 연민과 헌신을 품는다. 그러나 하인이 안주인을 마음에 둔다는 오해가 퍼지면서 삼룡이는 더 모진 매질과 내쫓김을 당한다. 결국 불길에 휩싸인 집에서 삼룡이는 색시를 구해 안고 나오지만, 자신은 그 불 속에서 최후를 맞는다.',
     keyPoints: [
-      '계모는 겉으로는 정당한 집안일을 명분 삼지만, 실제로는 콩쥐만 골라 불가능한 과제를 지운다',
-      '콩쥐의 순종은 반항할 힘이 없는 약자가 관계를 깨지 않으려는 처지에서 비롯된다',
-      '같은 자식이라도 친딸과 의붓딸을 노골적으로 차별하는 위계가 갈등의 뿌리다',
+      '삼룡이의 헌신은 남녀의 사랑이라기보다, 자기처럼 부당하게 짓밟히는 약자(색시)에 대한 연민에서 나온다',
+      "신분과 장애 때문에 삼룡이의 순수한 마음마저 '주제넘은 것'으로 오해받고 처벌된다",
+      '힘 가진 자(주인집)와 짓밟히는 자(하인·색시)의 위계가 비극의 근원이다',
     ],
   },
   {
-    id: 'p_yangban', kind: 'novel', work: '양반전', scene: '양반 신분을 사고파는 거래',
-    hint: '겉치레뿐인 권위 vs 실리의 충돌',
-    text: '정선 고을의 한 양반은 학식은 높으나 살림에 어두워, 해마다 관아의 환곡을 빌려 먹다가 천 석에 이르는 빚을 지고 만다. 빚을 갚지 못해 옥에 갇힐 처지가 되자, 이를 딱하게 여긴 마을의 부자가 대신 빚을 갚아 주고 그 대가로 양반 신분을 사기로 한다. 그런데 고을 군수가 증서를 만들며, 양반이 지켜야 할 온갖 까다로운 체면치레와 형식들을 끝없이 늘어놓는다. 실속은 없이 겉치레만 요구하는 조항들을 듣고 있던 부자는, 이런 것이 양반이라면 차라리 도둑놈과 다를 바 없다며 손사래를 치고 달아난다.',
+    id: 'p_camellia', kind: 'novel', work: '동백꽃 (김유정)', scene: '서툴게 마음을 표현하는 점순이',
+    hint: '호감을 적의로 오해하다',
+    text: "소작인의 아들인 '나'는, 마름집 딸 점순이가 왜 자꾸 자기에게 시비를 거는지 도무지 알지 못한다. 점순이는 구운 감자를 슬쩍 건네며 관심을 표현하지만, 나는 무뚝뚝하게 거절하고, 그러자 점순이는 우리 집 수탉을 자기네 닭과 싸움 붙여 괴롭힌다. 신분 차이 탓에 대놓고 마음을 드러내지 못한 점순이의 짓궂음을, 나는 끝내 오해하며 약이 오른다. 노란 동백꽃 속에서 두 사람이 함께 넘어지고 나서야 어색한 화해가 이루어진다.",
     keyPoints: [
-      '부자는 빚을 대신 갚는 실리를 내주고 신분이라는 상징을 사려 하지만, 그 신분에 실속이 없음을 깨닫는다',
-      '양반의 권위가 실제 덕목이 아니라 겉치레·형식으로만 유지되고 있음을 거래가 드러낸다',
-      '신분을 사고파는 관계 속에서 체면과 실리가 정면으로 충돌한다',
+      '점순이의 짓궂은 괴롭힘은 미움이 아니라, 서툴게 표현된 호감이다',
+      "'나'는 상대 행동의 숨은 의도를 읽지 못해, 관심을 적의로 오해한다",
+      '마름집 딸과 소작인 아들이라는 신분 차이가, 마음을 솔직히 드러내지 못하게 만드는 긴장으로 깔려 있다',
     ],
   },
 ];
@@ -1119,7 +1090,7 @@ const RUBRIC_SYSTEM = `당신은 한국어 '화용 능력' 채점 엔진입니�
 {"scores":{"context":1,"register":1,"strategy":1},"reasons":{"context":"근거 한 문장","register":"근거 한 문장","strategy":"근거 한 문장"},"deductions":[{"axis":"context","quote":"감점의 원인이 된 초안 속 구절(짧게, 원문 그대로)","why":"왜 감점인지 한 문장"}],"coach":"코칭 멘트(존댓말 2~4문장)","fix":"딱 하나의 수정 방향 한 문장","bestSentence":"초안에서 그대로 살릴 만한 좋은 문장(없으면 null)","counterpartReply":"상대방의 다음 답장(1~2문장)"}
 deductions는 점수가 3 미만인 축마다 1~2개씩, 반드시 초안에 실제로 있는 구절을 인용하세요. 모두 3점이면 빈 배열.`;
 
-const NOVEL_SUMMARY_SYSTEM = `당신은 한국어 '맥락 파악' 채점자입니다. 사용자가 고전소설의 한 장면을 읽고 쓴 '한 줄 요약'이, 그 장면의 대인 맥락(누가 무엇을 원하고, 관계·권력은 어떠하며, 무슨 긴장이 있는가)의 핵심을 담았는지 채점합니다.
+const NOVEL_SUMMARY_SYSTEM = `당신은 한국어 '맥락 파악' 채점자입니다. 사용자가 근대 단편소설의 한 장면을 읽고 쓴 '한 줄 요약'이, 그 장면의 대인 맥락(누가 무엇을 원하고, 관계·권력은 어떠하며, 무슨 긴장이 있는가)의 핵심을 담았는지 채점합니다.
 
 [가장 중요] 줄거리(무슨 일이 일어났나)가 아니라 대인 역학(관계·의도·긴장)을 봅니다. 사건만 나열하고 관계·의도·긴장을 못 짚었다면 핵심을 놓친 것입니다.
 
@@ -2186,7 +2157,7 @@ class Component extends DCLogic {
       summaryReadTitle: passageIsNews ? '이 뉴스의 핵심을 한 줄로 요약해보세요' : '이 장면의 핵심 맥락을 한 줄로 요약해보세요',
       summaryPlaceholder: passageIsNews
         ? '예: 정부가 물가 안정을 위해 금리를 동결했고, 가계 이자 부담과 경기 회복 사이에서 고심하고 있다'
-        : '예: 권력을 쥔 쪽이 사적 요구를 명령처럼 밀어붙이고, 약자는 위험을 무릅쓰고 신의를 지킨다',
+        : '예: 겉으로는 무뚝뚝하게 굴지만, 그 뒤에는 상대를 향한 걱정과 애정이 숨어 있다',
       summaryDraft: st.summaryDraft,
       onSummaryDraft: e => this.setState({ summaryDraft: e.target.value, error: null }),
       summaryCharCount: (st.summaryDraft || '').length,
@@ -2275,10 +2246,10 @@ class Component extends DCLogic {
       pickerTabScenarioStyle: pickerTab(isScenarioMode),
       pickerTabContextStyle: pickerTab(isContextMode),
       scenarioTabLabel: `시나리오 훈련 · ${scenarioCount}`,
-      contextTabLabel: `맥락 읽기 · ${contextCount}`,
+      contextTabLabel: `요즘 뉴스`,
       setScenarioMode: () => this.setState({ pickerMode: 'scenario' }),
       setContextMode: () => this.setState({ pickerMode: 'context' }),
-      // 맥락 읽기 하위 탭 — 고전소설 / 요즘 뉴스
+      // 맥락 읽기 하위 탭 — 근대 소설 / 요즘 뉴스
       isNovelTab: (st.contextTab || 'novel') !== 'news',
       isNewsTab: st.contextTab === 'news',
       ctxTabNovelStyle: pickerTab((st.contextTab || 'novel') !== 'news'),
@@ -2294,7 +2265,7 @@ class Component extends DCLogic {
       onSitQuery: (e) => this.setState({ sitQuery: e.target.value }),
       scenarioEmpty: isScenarioMode && scenarioCount === 0,
       contextEmpty: isContextMode && contextCount === 0,
-      scenarioEmptyMsg: sq ? `'${st.sitQuery}'에 맞는 시나리오 상황이 없어요. 검색어를 지우거나 '맥락 읽기' 탭을 확인해보세요.` : `이 역할에 맞는 기본 상황이 아직 없어요. '전체 상황 보기'로 다른 상황을 보거나, '＋ 직접 상황 만들기'로 나만의 상황을 추가해보세요.`,
+      scenarioEmptyMsg: sq ? `'${st.sitQuery}'에 맞는 시나리오 상황이 없어요. 검색어를 지우거나 '요즘 뉴스' 탭을 확인해보세요.` : `이 역할에 맞는 기본 상황이 아직 없어요. '전체 상황 보기'로 다른 상황을 보거나, '＋ 직접 상황 만들기'로 나만의 상황을 추가해보세요.`,
       toggleAllSits: () => this.setState({ showAllSits: !st.showAllSits }),
       goNewSit: () => this.setState({ screen: 'newsit', newSit: { title: '', rel: '', who: '', goal: '', tension: '' }, newSitPhase: 'form', newSitError: null, newSitPreview: null }),
 
