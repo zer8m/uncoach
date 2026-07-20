@@ -242,13 +242,18 @@ textarea{font-family:inherit;}
         <input value="{{ sitQuery }}" onChange="{{ onSitQuery }}" type="text" placeholder="상황 검색 — 제목·관계·긴장 포인트" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:14px;background:var(--bg);color:var(--ink);outline:none;margin-bottom:22px" style-focus="border-color:var(--accent)">
         <div style="display:flex;flex-direction:column;gap:26px">
           <sc-if value="{{ isContextMode }}">
+          <div style="display:flex;gap:6px;margin-bottom:4px">
+            <button onClick="{{ setNovelTab }}" style="{{ ctxTabNovelStyle }}">고전소설 · {{ novelCount }}</button>
+            <button onClick="{{ setNewsTab }}" style="{{ ctxTabNewsStyle }}">요즘 뉴스</button>
+          </div>
+          <sc-if value="{{ isNovelTab }}">
           <sc-if value="{{ hasContextGroup }}">
             <div style="background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--accent);border-radius:16px;padding:20px 22px">
               <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px">
-                <span style="font-size:13px;font-weight:800;color:var(--accent-ink);background:var(--accent);padding:4px 12px;border-radius:999px">맥락 읽기</span>
-                <span style="font-size:13.5px;font-weight:800">고전소설·요즘 이야기 속 상황, 핵심을 한 줄로</span>
+                <span style="font-size:13px;font-weight:800;color:var(--accent-ink);background:var(--accent);padding:4px 12px;border-radius:999px">고전소설</span>
+                <span style="font-size:13.5px;font-weight:800">고전소설 속 한 장면, 대인 맥락을 한 줄로</span>
               </div>
-              <div style="font-size:12.5px;color:var(--sub);line-height:1.55;margin-bottom:14px">고전소설과 요즘 이야기 속 한 장면을 읽고, 줄거리가 아니라 <strong>누가 뭘 원하고 무슨 긴장이 있는지</strong>를 한 줄로 요약해보세요. 맥락을 읽는 눈이 화용의 첫 축입니다.</div>
+              <div style="font-size:12.5px;color:var(--sub);line-height:1.55;margin-bottom:14px">고전소설 속 한 장면을 읽고, 줄거리가 아니라 <strong>누가 뭘 원하고 무슨 긴장이 있는지</strong>를 한 줄로 요약해보세요. 맥락을 읽는 눈이 화용의 첫 축입니다.</div>
               <div class="m-stack" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
                 <sc-for list="{{ contextGroup.items }}" as="it" hint-placeholder-count="4">
                   <button onClick="{{ it.pick }}" style="text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px 17px;display:flex;flex-direction:column;gap:6px" style-hover="border-color:var(--accent);box-shadow:0 2px 10px rgba(30,60,90,0.08)">
@@ -263,6 +268,28 @@ textarea{font-family:inherit;}
             </div>
           </sc-if>
           <sc-if value="{{ contextEmpty }}"><div style="background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:36px;text-align:center;font-size:13.5px;color:var(--sub)">검색과 일치하는 지문이 없어요. 검색어를 지워보세요.</div></sc-if>
+          </sc-if>
+          <sc-if value="{{ isNewsTab }}">
+            <div style="background:linear-gradient(135deg,var(--accent-soft),var(--surface));border:1px solid var(--accent);border-radius:16px;padding:20px 22px">
+              <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px">
+                <span style="font-size:13px;font-weight:800;color:var(--accent-ink);background:var(--accent);padding:4px 12px;border-radius:999px">요즘 뉴스</span>
+                <span style="font-size:13.5px;font-weight:800">관심 분야의 최신 뉴스를 읽고, 핵심을 한 줄로</span>
+              </div>
+              <div style="font-size:12.5px;color:var(--sub);line-height:1.55;margin-bottom:14px">카테고리를 고르면 <strong>지금 최신 뉴스</strong>를 하나 가져옵니다. 읽고 나서 <strong style="color:var(--ink)">무슨 일이 왜 중요한지</strong>를 한 줄로 요약해보세요.</div>
+              <div class="m-stack" style="display:flex;flex-wrap:wrap;gap:8px">
+                <sc-for list="{{ newsCategories }}" as="c" hint-placeholder-count="5">
+                  <button onClick="{{ c.pick }}" style="background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-size:13.5px;font-weight:700;color:var(--ink)" style-hover="border-color:var(--accent);color:var(--accent)">{{ c.label }}</button>
+                </sc-for>
+              </div>
+              <sc-if value="{{ newsBusy }}">
+                <div style="display:flex;align-items:center;gap:10px;margin-top:16px;font-size:13px;color:var(--sub)">
+                  <span style="width:18px;height:18px;border:2px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;animation:pc-spin 0.8s linear infinite;flex:none"></span>
+                  최신 뉴스를 가져오는 중입니다…
+                </div>
+              </sc-if>
+              <sc-if value="{{ newsHasError }}"><div style="margin-top:14px;font-size:12.5px;color:var(--bad);background:var(--bad-soft);border-radius:8px;padding:10px 13px">{{ newsErrorMsg }}</div></sc-if>
+            </div>
+          </sc-if>
           </sc-if>
           <sc-if value="{{ isScenarioMode }}">
           <sc-for list="{{ relGroups }}" as="grp" hint-placeholder-count="3">
@@ -551,13 +578,20 @@ textarea{font-family:inherit;}
         <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:16px">
           <div style="font-size:12px;font-weight:700;letter-spacing:0.05em;color:var(--sub);margin-bottom:10px">📖 {{ summaryScene }}</div>
           <div style="font-size:14.5px;line-height:1.9;color:var(--ink);white-space:pre-wrap">{{ summaryText }}</div>
+          <sc-if value="{{ summaryIsNews }}">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+              <sc-if value="{{ hasSourceHint }}"><span style="font-size:11.5px;color:var(--sub)">🗞 {{ summarySourceHint }}</span></sc-if>
+              <sc-if value="{{ hasSourceUrl }}"><a href="{{ summarySourceUrl }}" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;font-weight:700;color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;gap:4px" style-hover="text-decoration:underline">🔗 {{ summarySourceLabel }} ↗</a></sc-if>
+            </div>
+          </sc-if>
         </div>
 
         <sc-if value="{{ summaryReading }}">
           <div style="background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px">
-            <div style="font-size:13.5px;font-weight:700;margin-bottom:6px">이 장면의 핵심 맥락을 한 줄로 요약해보세요</div>
-            <div style="font-size:12.5px;color:var(--sub);line-height:1.6;margin-bottom:14px">줄거리(무슨 일이 일어났나)가 아니라 <strong style="color:var(--ink)">누가 무엇을 원하고, 관계·권력은 어떠하며, 무슨 긴장이 있는지</strong>를 짚어보세요.</div>
-            <textarea value="{{ summaryDraft }}" onChange="{{ onSummaryDraft }}" placeholder="예: 권력을 쥔 쪽이 사적 요구를 명령처럼 밀어붙이고, 약자는 위험을 무릅쓰고 신의를 지킨다" rows="3" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.6;resize:vertical;background:var(--bg);color:var(--ink);outline:none" style-focus="border-color:var(--accent)"></textarea>
+            <div style="font-size:13.5px;font-weight:700;margin-bottom:6px">{{ summaryReadTitle }}</div>
+            <sc-if value="{{ summaryIsNews }}"><div style="font-size:12.5px;color:var(--sub);line-height:1.6;margin-bottom:14px">세부 정보 나열이 아니라 <strong style="color:var(--ink)">무슨 일이 일어났고, 그게 왜 중요한지</strong>를 짚어보세요.</div></sc-if>
+            <sc-if value="{{ summaryIsNovel }}"><div style="font-size:12.5px;color:var(--sub);line-height:1.6;margin-bottom:14px">줄거리(무슨 일이 일어났나)가 아니라 <strong style="color:var(--ink)">누가 무엇을 원하고, 관계·권력은 어떠하며, 무슨 긴장이 있는지</strong>를 짚어보세요.</div></sc-if>
+            <textarea value="{{ summaryDraft }}" onChange="{{ onSummaryDraft }}" placeholder="{{ summaryPlaceholder }}" rows="3" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.6;resize:vertical;background:var(--bg);color:var(--ink);outline:none" style-focus="border-color:var(--accent)"></textarea>
             <sc-if value="{{ hasError }}"><div style="margin-top:10px;font-size:12.5px;color:var(--bad);background:var(--bad-soft);border-radius:8px;padding:9px 12px">{{ errorMsg }}</div></sc-if>
             <div style="display:flex;gap:8px;margin-top:12px;align-items:center">
               <button onClick="{{ submitSummary }}" style="background:var(--accent);color:var(--accent-ink);border:none;border-radius:10px;padding:12px 22px;font-size:14px;font-weight:700" style-hover="filter:brightness(1.08)">맥락 확인하기</button>
@@ -957,9 +991,9 @@ const THEMES = {
 
 const PASSAGES = [
   {
-    id: 'p_chunhyang', work: '춘향전', scene: '변학도의 수청 강요',
+    id: 'p_chunhyang', kind: 'novel', work: '춘향전', scene: '변학도의 수청 강요',
     hint: '권력자의 사적 요구 vs 약자의 신의',
-    text: '새로 부임한 사또 변학도가 춘향에게 수청을 들라 명한다. 춘향은 이미 이몽룡과 백년가약을 맺은 몸이라며 따르지 않는다. 변학도는 관장의 명을 거역했다는 이유로 춘향을 매질하고 옥에 가둔다.',
+    text: '남원에 새로 부임한 사또 변학도는 고을 기생을 점고하다가 춘향의 미색을 전해 듣고, 그날로 수청을 들라 명한다. 춘향은 이미 이몽룡과 백년가약을 맺어 지아비가 있는 몸이라며, 정중하되 단호하게 그 명을 따를 수 없다고 아뢴다. 변학도는 한낱 기생이 관장의 명을 거역한다며 진노하여, 춘향을 형틀에 묶고 곤장을 치게 한다. 춘향은 살이 터지도록 매를 맞으면서도 뜻을 굽히지 않고, 끝내 옥에 갇혀 죽음을 각오한 채 이몽룡을 기다린다.',
     keyPoints: [
       '변학도는 관장의 공적 권력을 앞세워 사적인 요구를 정당한 명령처럼 밀어붙인다',
       '춘향의 거절은 단순한 반항이 아니라 이미 맺은 약속(신의·정절)을 지키려는 것이다',
@@ -967,9 +1001,9 @@ const PASSAGES = [
     ],
   },
   {
-    id: 'p_heungbu', work: '흥부전', scene: '흥부가 놀부에게 양식을 빌리러 감',
+    id: 'p_heungbu', kind: 'novel', work: '흥부전', scene: '흥부가 놀부에게 양식을 빌리러 감',
     hint: '아쉬운 쪽의 부탁 vs 문전박대',
-    text: '가난에 시달리던 흥부가 형 놀부의 집을 찾아가, 굶는 자식들을 위해 양식을 조금만 꾸어 달라고 사정한다. 놀부는 형제의 정을 모른 척하며 매몰차게 흥부를 내쫓는다.',
+    text: '모진 가난에 자식들이 줄줄이 굶주리자, 흥부는 마지막이라는 심정으로 형 놀부의 집을 찾아간다. 곳간 가득 곡식을 쌓아 둔 형에게, 흥부는 머리를 조아리며 자식들이 굶고 있으니 양식을 조금만 꾸어 달라고 사정한다. 그러나 놀부는 형제의 정은커녕, 게을러 자초한 일이라며 매몰차게 흥부를 문전에서 내쫓는다. 심지어 밥주걱으로 흥부의 뺨을 후려치기까지 하니, 흥부는 뺨에 붙은 밥알을 떼어 먹으며 빈손으로 돌아설 수밖에 없다.',
     keyPoints: [
       '흥부는 아쉬운 처지에서 형제라는 관계에 기대어 도움을 청한다',
       '놀부는 혈육의 의무를 저버리고 상대의 절박함을 외면한다',
@@ -977,9 +1011,9 @@ const PASSAGES = [
     ],
   },
   {
-    id: 'p_simcheong', work: '심청전', scene: '심청이 공양미 삼백 석에 몸을 팔다',
+    id: 'p_simcheong', kind: 'novel', work: '심청전', scene: '심청이 공양미 삼백 석에 몸을 팔다',
     hint: '효심이 부른 희생, 알릴 수 없는 진실',
-    text: '심청은 아버지의 눈을 뜨게 할 공양미 삼백 석을 마련하려고 뱃사람들에게 제물로 몸을 팔기로 한다. 떠나는 날까지 심청은 아버지가 슬퍼할까 봐 사실을 감추고 태연한 척한다.',
+    text: '앞 못 보는 아버지 심 봉사가 공양미 삼백 석을 시주하면 눈을 뜬다는 말에 덜컥 약속을 해 버리자, 심청은 그 삼백 석을 마련할 길이 없어 애를 태운다. 마침 인당수에 제물로 바칠 처녀를 사려는 뱃사람들이 나타나자, 심청은 제 몸을 팔아 쌀 삼백 석을 받기로 한다. 떠나는 날이 다가와도 심청은 아버지가 슬퍼하며 말릴 것을 알기에 사실을 감추고, 마지막 밥상을 차리며 태연한 척 웃어 보인다. 그러나 배를 타러 가는 새벽, 홀로 남을 아버지를 두고 떠나는 마음에 심청은 목이 메어 차마 발이 떨어지지 않는다.',
     keyPoints: [
       '심청의 행동은 아버지에 대한 효심에서 비롯된 자기희생이다',
       '진실을 밝히면 아버지가 말릴 것을 알기에, 배려에서 일부러 감춘다',
@@ -987,9 +1021,9 @@ const PASSAGES = [
     ],
   },
   {
-    id: 'p_honggildong', work: '홍길동전', scene: '아버지를 아버지라 부르지 못하다',
+    id: 'p_honggildong', kind: 'novel', work: '홍길동전', scene: '아버지를 아버지라 부르지 못하다',
     hint: '제도가 막은 관계, 좌절된 인정 욕구',
-    text: '홍길동은 재상의 아들이지만 첩의 자식(서자)이라는 이유로 아버지를 아버지라, 형을 형이라 부르지 못한다. 길동은 이 신분의 벽에 한을 품고, 집을 떠나겠다는 마음을 아버지 앞에서 토로한다.',
+    text: '홍 판서의 아들로 태어난 길동은 총명하고 재주가 뛰어나지만, 어머니가 종의 신분인 첩이라는 이유로 서자로 천대받는다. 길동은 한집에 살면서도 아버지를 아버지라, 형을 형이라 부르지 못하는 처지에 깊은 한을 품는다. 달 밝은 밤 홀로 검술을 익히던 길동은 마침내 아버지 앞에 나아가, 자신이 왜 이런 대접을 받아야 하는지를 눈물로 호소하며 집을 떠나겠다는 뜻을 밝힌다. 아버지도 그 사정을 가엾게 여기지만, 신분의 벽은 아버지의 힘으로도 어찌할 수 없는 것이었다.',
     keyPoints: [
       '길동의 괴로움은 개인의 문제가 아니라 적서차별이라는 제도가 만든 것이다',
       '길동은 아버지에게 인정받고 싶은 욕구와 그것이 좌절된 한을 함께 드러낸다',
@@ -997,9 +1031,9 @@ const PASSAGES = [
     ],
   },
   {
-    id: 'p_toki', work: '별주부전', scene: '자라가 토끼를 용궁으로 꾀다',
+    id: 'p_toki', kind: 'novel', work: '별주부전', scene: '자라가 토끼를 용궁으로 꾀다',
     hint: '숨은 의도를 감춘 설득',
-    text: '용왕의 병에 토끼의 간이 필요하자, 자라는 뭍으로 올라가 토끼에게 접근한다. 자라는 진짜 목적(간을 빼내려는 것)을 감추고, 용궁의 부귀영화를 누리게 해 주겠다며 토끼를 꾀어 데려간다.',
+    text: '용왕이 병이 들어 토끼의 간을 먹어야 낫는다 하니, 자라(별주부)는 뭍으로 올라가 토끼를 찾아 나선다. 산속에서 토끼를 만난 자라는, 간을 노린다는 속셈은 감춘 채 용궁에 가면 높은 벼슬과 부귀영화를 누릴 수 있다며 달콤한 말로 꾄다. 세상 부러울 것 없는 대접을 해 주겠다는 말에 솔깃한 토끼는, 자라의 등에 업혀 넘실대는 물속 용궁으로 따라 들어간다. 그러나 막상 용궁에 이르러 제 간을 내놓아야 할 처지가 되어서야, 토끼는 자라의 호의 뒤에 숨은 의도를 뒤늦게 깨닫는다.',
     keyPoints: [
       '자라는 자신의 진짜 의도를 숨기고 상대가 혹할 이익만 앞세워 설득한다',
       '토끼는 상대 말의 숨은 의도를 읽지 못하고 눈앞의 이익에 넘어간다',
@@ -1007,53 +1041,23 @@ const PASSAGES = [
     ],
   },
   {
-    id: 'n_noise', work: '이웃 갈등', scene: '층간소음 항의 쪽지',
-    hint: '피해 호소 vs 방어, 감정의 골',
-    text: '아랫집이 윗집 현관에 "밤마다 쿵쿵거려 잠을 못 잔다"는 쪽지를 붙였다. 윗집은 "아이가 있어 어쩔 수 없다, 우리도 조심하는데 너무한다"며 억울해한다. 몇 차례 쪽지가 오가며 감정이 상해 이제는 마주쳐도 인사를 하지 않는다.',
+    id: 'p_kongjwi', kind: 'novel', work: '콩쥐팥쥐', scene: '계모가 콩쥐에게 내린 불가능한 일',
+    hint: '명분을 앞세운 차별, 반항할 수 없는 약자',
+    text: '일찍 어머니를 여읜 콩쥐는 아버지가 새로 맞은 계모와 그 딸 팥쥐 밑에서 온갖 궂은일을 도맡는다. 잔칫집에 가고 싶어 하는 콩쥐에게 계모는, 밑 빠진 독에 물을 가득 채우고 산더미 같은 곡식을 다 찧어 놓아야 갈 수 있다며 사실상 불가능한 일을 시킨다. 팥쥐에게는 고운 옷을 입혀 데려가면서, 콩쥐에게는 해내지 못할 과제를 주어 놓고 게으름 탓으로 돌리려는 속셈이다. 콩쥐가 눈물짓자 두꺼비와 새들이 몰래 나타나 일을 도와주지만, 계모의 구박과 차별은 조금도 수그러들지 않는다.',
     keyPoints: [
-      '아랫집은 실제 피해(수면 방해)를 호소하지만, 대면이 아닌 쪽지 방식이라 감정이 쌓인다',
-      '윗집은 잘못을 인정하기보다 사정(아이)을 앞세워 방어하며 억울함을 느낀다',
-      '누구도 상대 입장을 먼저 인정하지 않아, 문제 해결이 아니라 감정 대립으로 번진다',
+      '계모는 겉으로는 정당한 집안일을 명분 삼지만, 실제로는 콩쥐만 골라 불가능한 과제를 지운다',
+      '콩쥐의 순종은 반항할 힘이 없는 약자가 관계를 깨지 않으려는 처지에서 비롯된다',
+      '같은 자식이라도 친딸과 의붓딸을 노골적으로 차별하는 위계가 갈등의 뿌리다',
     ],
   },
   {
-    id: 'n_hoesik', work: '직장 이야기', scene: '회식 참석을 둘러싼 신입과 팀장',
-    hint: '위계가 만든 부담 vs 친목이라는 명분',
-    text: '팀장이 "다 같이 친해지자"며 늦은 회식을 자주 잡는다. 신입은 개인 일정과 부담 때문에 빠지고 싶지만, 자신을 평가하는 팀장의 눈치가 보여 거절하지 못한다. 팀장은 신입이 소극적이라고만 여긴다.',
+    id: 'p_yangban', kind: 'novel', work: '양반전', scene: '양반 신분을 사고파는 거래',
+    hint: '겉치레뿐인 권위 vs 실리의 충돌',
+    text: '정선 고을의 한 양반은 학식은 높으나 살림에 어두워, 해마다 관아의 환곡을 빌려 먹다가 천 석에 이르는 빚을 지고 만다. 빚을 갚지 못해 옥에 갇힐 처지가 되자, 이를 딱하게 여긴 마을의 부자가 대신 빚을 갚아 주고 그 대가로 양반 신분을 사기로 한다. 그런데 고을 군수가 증서를 만들며, 양반이 지켜야 할 온갖 까다로운 체면치레와 형식들을 끝없이 늘어놓는다. 실속은 없이 겉치레만 요구하는 조항들을 듣고 있던 부자는, 이런 것이 양반이라면 차라리 도둑놈과 다를 바 없다며 손사래를 치고 달아난다.',
     keyPoints: [
-      '팀장은 친목이라는 좋은 명분을 내세우지만, 평가 권한 때문에 그 제안이 곧 압력이 된다',
-      '신입의 침묵은 동의가 아니라, 거절했을 때의 불이익을 두려워한 것이다',
-      '권력 차이 탓에 "자율적 참여"라는 말과 실제 강제성이 어긋난다',
-    ],
-  },
-  {
-    id: 'n_family', work: '가족 이야기', scene: '명절 준비를 둘러싼 며느리와 시어머니',
-    hint: '당연시된 역할 vs 말 못 한 부담',
-    text: '시어머니는 명절마다 며느리가 음식 준비를 도맡는 것을 당연하게 여긴다. 며느리는 힘들고 서운하지만, 분란을 만들기 싫어 참고 웃는다. 시어머니는 며느리가 괜찮은 줄로만 안다.',
-    keyPoints: [
-      '시어머니는 관습에 기대어 역할 분담을 당연시하며, 상대의 부담을 살피지 않는다',
-      '며느리의 참음은 괜찮아서가 아니라, 관계를 깨기 싫은 배려이자 체념이다',
-      '겉으로 드러난 평온과 속마음이 어긋나, 갈등이 수면 아래 쌓인다',
-    ],
-  },
-  {
-    id: 'n_trade', work: '거래 분쟁', scene: '중고거래 환불을 둘러싼 판매자와 구매자',
-    hint: '기대 어긋남 vs 책임 회피',
-    text: '구매자가 중고로 산 물건에 설명에 없던 흠집이 있다며 환불을 요구한다. 판매자는 "쓰던 물건이라 당연한 것 아니냐, 직거래로 확인하지 않았냐"며 책임을 미룬다. 대화가 험해지며 서로를 비난한다.',
-    keyPoints: [
-      '구매자는 설명과 실제의 차이에서 배신감을 느끼고 신뢰가 깨졌다',
-      '판매자는 사과나 조율보다 "중고니까"라는 명분으로 책임을 회피한다',
-      '누구도 상대의 손해를 먼저 인정하지 않아, 거래가 감정 싸움이 된다',
-    ],
-  },
-  {
-    id: 'n_chat', work: '친구 사이', scene: '단톡방에서 번진 오해',
-    hint: '농담과 상처의 경계, 공개된 자리',
-    text: '한 친구가 단톡방에서 다른 친구를 향해 던진 농담이, 당사자에게는 놀림처럼 느껴졌다. 여러 사람이 보는 자리라 더 민망하고 상처받았지만, 당사자는 분위기를 깰까 봐 웃어넘긴다. 농담한 친구는 아무 문제 없다고 생각한다.',
-    keyPoints: [
-      '농담한 쪽은 악의가 없었지만, 여러 사람이 보는 공개된 자리라 상대의 체면이 깎였다',
-      '당사자의 웃어넘김은 괜찮아서가 아니라, 공개된 자리에서 분위기를 지키려는 것이다',
-      '같은 말이라도 사적인 자리와 공개된 단톡방에서 무게가 다르다',
+      '부자는 빚을 대신 갚는 실리를 내주고 신분이라는 상징을 사려 하지만, 그 신분에 실속이 없음을 깨닫는다',
+      '양반의 권위가 실제 덕목이 아니라 겉치레·형식으로만 유지되고 있음을 거래가 드러낸다',
+      '신분을 사고파는 관계 속에서 체면과 실리가 정면으로 충돌한다',
     ],
   },
 ];
@@ -1115,7 +1119,7 @@ const RUBRIC_SYSTEM = `당신은 한국어 '화용 능력' 채점 엔진입니�
 {"scores":{"context":1,"register":1,"strategy":1},"reasons":{"context":"근거 한 문장","register":"근거 한 문장","strategy":"근거 한 문장"},"deductions":[{"axis":"context","quote":"감점의 원인이 된 초안 속 구절(짧게, 원문 그대로)","why":"왜 감점인지 한 문장"}],"coach":"코칭 멘트(존댓말 2~4문장)","fix":"딱 하나의 수정 방향 한 문장","bestSentence":"초안에서 그대로 살릴 만한 좋은 문장(없으면 null)","counterpartReply":"상대방의 다음 답장(1~2문장)"}
 deductions는 점수가 3 미만인 축마다 1~2개씩, 반드시 초안에 실제로 있는 구절을 인용하세요. 모두 3점이면 빈 배열.`;
 
-const SUMMARY_SYSTEM = `당신은 한국어 '맥락 파악' 채점자입니다. 사용자가 고전소설의 한 장면을 읽고 쓴 '한 줄 요약'이, 그 장면의 대인 맥락(누가 무엇을 원하고, 관계·권력은 어떠하며, 무슨 긴장이 있는가)의 핵심을 담았는지 채점합니다.
+const NOVEL_SUMMARY_SYSTEM = `당신은 한국어 '맥락 파악' 채점자입니다. 사용자가 고전소설의 한 장면을 읽고 쓴 '한 줄 요약'이, 그 장면의 대인 맥락(누가 무엇을 원하고, 관계·권력은 어떠하며, 무슨 긴장이 있는가)의 핵심을 담았는지 채점합니다.
 
 [가장 중요] 줄거리(무슨 일이 일어났나)가 아니라 대인 역학(관계·의도·긴장)을 봅니다. 사건만 나열하고 관계·의도·긴장을 못 짚었다면 핵심을 놓친 것입니다.
 
@@ -1124,6 +1128,49 @@ const SUMMARY_SYSTEM = `당신은 한국어 '맥락 파악' 채점자입니다. 
 [출력 — 아래 JSON만, 다른 텍스트·마크다운 금지]
 {"captured":["사용자가 제대로 짚은 핵심(짧게)"],"missed":["놓친 핵심(원래 keyPoint를 짧게)"],"verdict":"pass|partial|miss","coach":"코칭 2~3문장 — 잘 짚은 점을 구체적으로 인정하고, 놓친 대인 맥락을 짚되 정답을 통째로 주지 말고 스스로 다시 보게 유도. 존댓말."}
 verdict: 핵심을 대부분 담으면 pass, 일부만 partial, 사건만 있고 대인 맥락을 못 짚었으면 miss.`;
+
+// 뉴스 요약 채점 — 소설(대인 맥락)과 달리 '기사의 핵심 요지'를 담았는지 본다.
+const NEWS_SUMMARY_SYSTEM = `당신은 한국어 '뉴스 핵심 파악' 채점자입니다. 사용자가 최신 뉴스 한 편을 읽고 쓴 '한 줄 요약'이, 그 기사의 핵심 요지(무슨 일이 일어났고, 무엇이 왜 중요하며, 어떤 영향·쟁점이 있는가)를 제대로 담았는지 채점합니다.
+
+[가장 중요] 지엽적인 세부사항 나열이 아니라, 이 뉴스에서 가장 중요한 한 가지(핵심 사실과 그 의미)를 짚었는지를 봅니다. 다만 이건 글쓰기 시험이 아니라 '읽는 눈'을 키우는 연습입니다 — 관대하게 채점하세요.
+
+핵심 포인트(keyPoints) 목록이 주어집니다. 사용자 요약이 각 포인트를 담았는지 넉넉하게 판정하세요 — 표현이 달라도 뜻이 통하면 담긴 것으로 봅니다. keyPoints를 전부 담을 필요는 없습니다.
+
+[채점 기준 — 완화]
+- pass: 이 뉴스의 핵심 방향(무슨 일이고 왜 중요한지)을 잡았으면 pass. 세부 하나둘 놓쳐도, 표현이 투박해도 방향만 맞으면 통과입니다.
+- partial: 방향은 얼추 맞지만 요지가 너무 두루뭉술하거나, 중심이 아닌 곁가지를 핵심처럼 잡았을 때.
+- miss: 핵심을 전혀 못 짚었거나(사실 나열만), 기사와 어긋난 이해일 때만.
+기본적으로 pass 쪽으로 관대하게 기울이되, coach로 더 나아질 지점을 부드럽게 짚어주세요.
+
+[출력 — 아래 JSON만, 다른 텍스트·마크다운 금지]
+{"captured":["사용자가 제대로 짚은 핵심(짧게)"],"missed":["놓친 핵심(원래 keyPoint를 짧게)"],"verdict":"pass|partial|miss","coach":"코칭 2~3문장 — 잘 짚은 점을 구체적으로(사용자가 쓴 표현을 콕 집어) 인정하고, 더 나아질 지점을 부드럽게 제안. 다그치지 말고 격려하는 선배 톤. 존댓말."}`;
+
+// 뉴스 지문 생성 — Google 검색 grounding으로 최신 뉴스를 가져와 소설과 같은 스키마로 반환.
+const NEWS_FETCH_SYSTEM = `당신은 한국어 뉴스 큐레이터입니다. 방금 검색한 결과를 바탕으로, 사용자가 읽고 '한 줄 요약'을 연습할 뉴스 하나를 골라 아래 JSON으로만 반환합니다.
+
+[최신성 — 가장 중요]
+- 반드시 가능한 한 오늘~최근 며칠 이내의 '최신' 기사를 고르세요. 검색 결과에 여러 개가 있으면 가장 날짜가 최근인 것을 우선합니다.
+- 오래된 기사, 일반 상식·백과사전식 설명글, 시점이 불분명한 글은 고르지 마세요.
+
+[내용 원칙]
+- 실제로 검색 결과에 있는 사실만 씁니다. 지어내지 마세요.
+- 특정 정당·정치인에 대한 편향, 확인되지 않은 소문, 자극적 가십은 피합니다. 시장·경제·산업·생활·기술 중심의 담백한 뉴스가 좋습니다.
+- 본문(text)은 배경을 모르는 사람도 흐름을 이해할 수 있게 **5~8문장**으로 상세히 씁니다: (1) 무슨 일이 있었는지 → (2) 배경·경위 → (3) 관련 수치나 구체적 사실 → (4) 앞으로의 전망이나 파장. 기사 문장을 그대로 베끼지 말고 자연스러운 우리말로 다시 씁니다.
+- keyPoints는 이 뉴스의 '핵심 요지' 3가지(핵심 사실 + 그것이 왜 중요한지/무슨 영향인지)를 각각 한 문장으로.
+- sourceHint에는 매체명과 보도 시점을 확실한 경우에만 적고, 불확실하면 시점은 생략하세요(지어내지 말 것). 실제 기사 링크는 시스템이 검색 메타데이터에서 따로 붙입니다.
+
+[출력 — 아래 JSON만, 다른 텍스트·마크다운 금지]
+{"work":"카테고리 라벨(짧게, 예: 경제·시장)","scene":"기사 헤드라인 한 줄","text":"5~8문장 상세 요약","keyPoints":["핵심 요지1","핵심 요지2","핵심 요지3"],"sourceHint":"매체·시점 한 줄(예: 연합뉴스 · 2026년 7월)"}
+검색 결과가 비었거나 마땅한 최신 뉴스가 없으면 scene 을 빈 문자열("")로 두세요.`;
+
+// 요즘 뉴스 카테고리 칩 — key(내부), label(표시), query(검색 키워드)
+const NEWS_CATEGORIES = [
+  { key: 'market', label: '경제·시장', query: '한국 경제 시장 증시 물가 최신 뉴스' },
+  { key: 'tech', label: 'IT·기술', query: '한국 IT 기술 인공지능 반도체 최신 뉴스' },
+  { key: 'sports', label: '스포츠', query: '한국 스포츠 최신 뉴스' },
+  { key: 'culture', label: '문화·연예', query: '한국 문화 연예 영화 음악 최신 뉴스' },
+  { key: 'society', label: '사회·생활', query: '한국 사회 생활 정책 최신 뉴스' },
+];
 
 const CAPTURE_SYSTEM = `당신은 카카오톡 등 메신저 대화 캡쳐 이미지를 읽고, 화용 훈련용 '상황 정보'를 추출하는 도우미입니다.
 
@@ -1280,7 +1327,8 @@ class Component extends DCLogic {
     error: null, profile: null, history: [], assets: [], toast: null,
     customSits: [], showAllSits: false, apiKeyDraft: '', assetQuery: '', ttsMuted: true, pickerMode: 'scenario', sitQuery: '',
     newSit: { title: '', rel: '', who: '', goal: '', tension: '' }, newSitPhase: 'form', newSitError: null, newSitPreview: null,
-    passageId: null, summaryDraft: '', summaryPhase: 'read', summaryResult: null,
+    passageId: null, activePassage: null, summaryDraft: '', summaryPhase: 'read', summaryResult: null,
+    contextTab: 'novel', newsBusy: false, newsError: null,
   };
 
   componentDidMount() {
@@ -1633,7 +1681,12 @@ class Component extends DCLogic {
       contents: [{ role: 'user', parts: [{ text: userMsg }] }],
       generationConfig,
     };
+    return this.callGeminiWithBody(model, body, onRetry);
+  }
 
+  // 임의 body(예: 검색 grounding tools 포함)로 Gemini 호출 — 재시도/에러 처리를 채점 경로와 공유한다.
+  async callGeminiWithBody(model, body, onRetry, opts) {
+    const wantRaw = !!(opts && opts.raw); // true면 텍스트 대신 원본 응답(data)을 돌려준다 — grounding 메타데이터용
     const MAX_ATTEMPTS = 3;
     const MAX_WAIT_SEC = 45; // 이보다 더 기다리라는 응답이면 사용자에게 넘긴다(하루 한도 등)
     for (let attempt = 1; ; attempt++) {
@@ -1649,7 +1702,7 @@ class Component extends DCLogic {
 
       if (res.ok) {
         const text = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
-        if (text) return text;
+        if (text) return wantRaw ? data : text;
         const reason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || '알 수 없음';
         if (reason === 'MAX_TOKENS') throw new Error('응답이 너무 길어 잘렸습니다. 초안을 조금 줄여서 다시 시도해주세요.');
         if (reason === 'SAFETY' || reason === 'PROHIBITED_CONTENT') throw new Error('안전 필터에 걸려 채점하지 못했습니다. 표현을 바꿔 다시 시도해주세요.');
@@ -1795,18 +1848,57 @@ class Component extends DCLogic {
     }
   }
   startPassage(p) {
-    this.setState({ screen: 'summary', passageId: p.id, summaryDraft: '', summaryPhase: 'read', summaryResult: null, error: null });
+    this.setState({ screen: 'summary', passageId: p.id, activePassage: p, summaryDraft: '', summaryPhase: 'read', summaryResult: null, error: null });
   }
-  async submitSummary() {
-    const p = PASSAGES.find(x => x.id === this.state.passageId);
-    if (!p) return;
-    const draft = (this.state.summaryDraft || '').trim();
-    if (draft.length < 5) { this.setState({ error: '요약을 조금 더 써주세요 — 이 장면의 핵심 맥락을 한 문장으로.' }); return; }
-    this.setState({ summaryPhase: 'grading', error: null });
-    const userMsg = `[지문]\n${p.text}\n\n[이 장면의 핵심 포인트 — 요약이 담아야 할 대인 맥락]\n${p.keyPoints.map(k => '- ' + k).join('\n')}\n\n[사용자의 한 줄 요약]\n${draft}\n\n위 요약이 핵심 포인트를 담았는지 채점해 JSON으로만 출력하세요.`;
+  // 요즘 뉴스 — Google 검색 grounding으로 최신 뉴스를 가져와 소설과 같은 스키마의 지문으로 만든다.
+  async fetchNewsPassage(cat) {
+    if (this.state.newsBusy) return; // 로딩 중 연타 방지(레이트리밋 보호)
+    this.setState({ newsBusy: true, newsError: null });
+    const body = {
+      system_instruction: { parts: [{ text: NEWS_FETCH_SYSTEM }] },
+      contents: [{ role: 'user', parts: [{ text: `${cat.query}. 위에서 최신 뉴스 하나를 골라 JSON으로만 반환하세요.` }] }],
+      tools: [{ google_search: {} }],
+      generationConfig: { temperature: 0.4, maxOutputTokens: 2048 },
+    };
     try {
       const model = (this.props.aiModel ?? '빠름 (flash)').includes('pro') ? 'gemini-2.5-pro' : 'gemini-2.5-flash';
-      const text = await this.callGemini(SUMMARY_SYSTEM, userMsg, model, sec => this.showToast(`요청이 몰렸습니다 · ${sec}초 뒤 자동으로 다시 시도합니다`));
+      // raw 응답을 받아 본문 텍스트 + grounding 출처(실제 기사 URL)를 함께 꺼낸다.
+      const data = await this.callGeminiWithBody(model, body, sec => this.showToast(`요청이 몰렸습니다 · ${sec}초 뒤 자동으로 다시 시도합니다`), { raw: true });
+      const text = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+      const out = parseLooseJson(text);
+      const kp = Array.isArray(out.keyPoints) ? out.keyPoints.map(x => String(x)).filter(Boolean) : [];
+      if (!out.scene || !out.text || kp.length === 0) throw new Error('마땅한 최신 뉴스를 찾지 못했어요. 다른 카테고리를 눌러보세요.');
+      // 출처 URL은 모델이 지어낼 수 있으므로, 검색 grounding 메타데이터의 실제 링크를 쓴다.
+      const chunks = (data?.candidates?.[0]?.groundingMetadata?.groundingChunks || [])
+        .map(c => c && c.web).filter(w => w && w.uri);
+      const src = chunks[0] || null;
+      const passage = {
+        id: 'news_' + Date.now(), kind: 'news',
+        work: String(out.work || cat.label), scene: String(out.scene),
+        hint: '핵심 요지를 한 줄로', text: String(out.text),
+        keyPoints: kp.slice(0, 4), sourceHint: String(out.sourceHint || ''),
+        sourceUrl: src ? String(src.uri) : '', sourceTitle: src && src.title ? String(src.title) : '',
+      };
+      this.setState({ newsBusy: false, screen: 'summary', passageId: passage.id, activePassage: passage, summaryDraft: '', summaryPhase: 'read', summaryResult: null, error: null });
+    } catch (e) {
+      console.error('[uncoach] fetchNewsPassage failed:', e);
+      const msg = (e && e.message === 'NO_KEY') ? NO_KEY_MSG : ((e && e.message) || '뉴스를 불러오지 못했어요. 잠시 후 다시 시도해주세요.');
+      this.setState({ newsBusy: false, newsError: msg });
+    }
+  }
+  async submitSummary() {
+    const p = this.state.activePassage || PASSAGES.find(x => x.id === this.state.passageId);
+    if (!p) return;
+    const draft = (this.state.summaryDraft || '').trim();
+    if (draft.length < 5) { this.setState({ error: '요약을 조금 더 써주세요 — 이 지문의 핵심을 한 문장으로.' }); return; }
+    this.setState({ summaryPhase: 'grading', error: null });
+    const isNews = p.kind === 'news';
+    const sys = isNews ? NEWS_SUMMARY_SYSTEM : NOVEL_SUMMARY_SYSTEM;
+    const kpLabel = isNews ? '요약이 담아야 할 핵심 요지' : '요약이 담아야 할 대인 맥락';
+    const userMsg = `[지문]\n${p.text}\n\n[이 지문의 핵심 포인트 — ${kpLabel}]\n${p.keyPoints.map(k => '- ' + k).join('\n')}\n\n[사용자의 한 줄 요약]\n${draft}\n\n위 요약이 핵심 포인트를 담았는지 채점해 JSON으로만 출력하세요.`;
+    try {
+      const model = (this.props.aiModel ?? '빠름 (flash)').includes('pro') ? 'gemini-2.5-pro' : 'gemini-2.5-flash';
+      const text = await this.callGemini(sys, userMsg, model, sec => this.showToast(`요청이 몰렸습니다 · ${sec}초 뒤 자동으로 다시 시도합니다`));
       const out = parseLooseJson(text);
       const arr = v => Array.isArray(v) ? v.map(x => String(x)).filter(Boolean) : [];
       const captured = arr(out.captured), missed = arr(out.missed);
@@ -1914,9 +2006,10 @@ class Component extends DCLogic {
         relStyle: S({ fontSize: '10.5px', fontWeight: 700, color: 'var(--accent)', background: 'var(--accent-soft)', padding: '2px 8px', borderRadius: '999px', flex: 'none', whiteSpace: 'nowrap' }),
       })),
     };
-    const passage = PASSAGES.find(p => p.id === st.passageId) || null;
+    const passage = st.activePassage || PASSAGES.find(p => p.id === st.passageId) || null;
+    const passageIsNews = !!(passage && passage.kind === 'news');
     const sres = st.summaryResult;
-    const verdictMap = { pass: ['핵심을 잘 짚었어요', 'var(--good)'], partial: ['핵심을 일부만 짚었어요', 'var(--warn)'], miss: ['대인 맥락을 놓쳤어요', 'var(--bad)'] };
+    const verdictMap = { pass: ['핵심을 잘 짚었어요', 'var(--good)'], partial: ['핵심을 일부만 짚었어요', 'var(--warn)'], miss: [passageIsNews ? '핵심 요지를 놓쳤어요' : '대인 맥락을 놓쳤어요', 'var(--bad)'] };
     const vmeta = (sres && verdictMap[sres.verdict]) || verdictMap.partial;
     const customList = (st.customSits || []).filter(matchSit);
     const customGroup = {
@@ -2083,6 +2176,17 @@ class Component extends DCLogic {
       summaryWork: passage ? passage.work : '',
       summaryScene: passage ? passage.scene : '',
       summaryText: passage ? passage.text : '',
+      summaryIsNews: passageIsNews,
+      summaryIsNovel: !!(passage && !passageIsNews),
+      hasSourceHint: !!(passage && passage.sourceHint),
+      summarySourceHint: passage && passage.sourceHint ? passage.sourceHint : '',
+      hasSourceUrl: !!(passage && passage.sourceUrl),
+      summarySourceUrl: passage && passage.sourceUrl ? passage.sourceUrl : '',
+      summarySourceLabel: passage && passage.sourceTitle ? passage.sourceTitle : '원문 기사 보기',
+      summaryReadTitle: passageIsNews ? '이 뉴스의 핵심을 한 줄로 요약해보세요' : '이 장면의 핵심 맥락을 한 줄로 요약해보세요',
+      summaryPlaceholder: passageIsNews
+        ? '예: 정부가 물가 안정을 위해 금리를 동결했고, 가계 이자 부담과 경기 회복 사이에서 고심하고 있다'
+        : '예: 권력을 쥔 쪽이 사적 요구를 명령처럼 밀어붙이고, 약자는 위험을 무릅쓰고 신의를 지킨다',
       summaryDraft: st.summaryDraft,
       onSummaryDraft: e => this.setState({ summaryDraft: e.target.value, error: null }),
       summaryCharCount: (st.summaryDraft || '').length,
@@ -2174,6 +2278,18 @@ class Component extends DCLogic {
       contextTabLabel: `맥락 읽기 · ${contextCount}`,
       setScenarioMode: () => this.setState({ pickerMode: 'scenario' }),
       setContextMode: () => this.setState({ pickerMode: 'context' }),
+      // 맥락 읽기 하위 탭 — 고전소설 / 요즘 뉴스
+      isNovelTab: (st.contextTab || 'novel') !== 'news',
+      isNewsTab: st.contextTab === 'news',
+      ctxTabNovelStyle: pickerTab((st.contextTab || 'novel') !== 'news'),
+      ctxTabNewsStyle: pickerTab(st.contextTab === 'news'),
+      setNovelTab: () => this.setState({ contextTab: 'novel' }),
+      setNewsTab: () => this.setState({ contextTab: 'news' }),
+      novelCount: contextCount,
+      newsCategories: NEWS_CATEGORIES.map(c => ({ label: c.label, pick: () => this.fetchNewsPassage(c) })),
+      newsBusy: st.newsBusy,
+      newsHasError: !!st.newsError,
+      newsErrorMsg: st.newsError || '',
       sitQuery: st.sitQuery || '',
       onSitQuery: (e) => this.setState({ sitQuery: e.target.value }),
       scenarioEmpty: isScenarioMode && scenarioCount === 0,
