@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useApp } from "@/lib/client/store";
 import { AXES, LEVELS, personaOf, splitBubbles, totalOf } from "@/lib/domain/situations";
+import { levelInfo, newlyUnlocked, totalXP, type Badge } from "@/lib/domain/gamification";
 import { scoreDraft, type ScoreResult } from "@/lib/client/api";
 import type { Situation, ThreadItem, Scores } from "@/lib/domain/types";
 
@@ -34,6 +35,7 @@ export default function Train({
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [themTyping, setThemTyping] = useState(false);
+  const [celebration, setCelebration] = useState<{ badges: Badge[]; leveledUp: boolean; level: number } | null>(null);
 
   async function submit() {
     const d = draft.trim();
@@ -59,7 +61,18 @@ export default function Train({
       setPhase("result");
       setSaved(false);
       setTries((t) => t + 1);
+      const beforeHistory = app.history;
       app.addSession(sit.id, res.scores);
+      const afterHistory = [...beforeHistory, { d: "", sid: sit.id, scores: res.scores, ts: Date.now() }];
+      const newBadges = newlyUnlocked(
+        { history: beforeHistory, assets: app.assets },
+        { history: afterHistory, assets: app.assets },
+      );
+      const levelBefore = levelInfo(totalXP(beforeHistory)).level;
+      const levelAfter = levelInfo(totalXP(afterHistory)).level;
+      if (newBadges.length > 0 || levelAfter > levelBefore) {
+        setCelebration({ badges: newBadges, leveledUp: levelAfter > levelBefore, level: levelAfter });
+      }
       setDraft("");
       // 상대 답장 — 채팅은 여러 말풍선으로 뜸들이며, 그 외는 한 덩어리로.
       if (res.counterpartReply) {
@@ -87,6 +100,24 @@ export default function Train({
 
   return (
     <div>
+      {celebration && (
+        <div
+          className="fixed left-1/2 top-4 z-50 w-[92%] max-w-sm -translate-x-1/2 rounded-2xl border p-4 text-center shadow-lg"
+          style={{ background: "var(--surface)", borderColor: "var(--accent)", animation: "ob-pop .35s cubic-bezier(.2,.8,.2,1)" }}
+        >
+          {celebration.leveledUp && (
+            <div className="mb-1 text-[13px] font-extrabold" style={{ color: "var(--accent)" }}>🎉 레벨 {celebration.level} 달성!</div>
+          )}
+          {celebration.badges.map((b) => (
+            <div key={b.id} className="text-[13px] font-bold" style={{ color: "var(--ink)" }}>
+              {b.icon} 배지 획득: {b.label}
+            </div>
+          ))}
+          <button onClick={() => setCelebration(null)} className="mt-2 text-[11.5px] font-semibold" style={{ color: "var(--sub)" }}>
+            닫기
+          </button>
+        </div>
+      )}
       <div className="mb-4 flex items-center gap-3">
         <button onClick={onExit} className="rounded-lg border px-3 py-1.5 text-[12.5px] font-semibold" style={{ background: "var(--surface)", borderColor: "var(--line)", color: "var(--sub)" }}>
           ← 상황 다시 고르기

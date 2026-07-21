@@ -69,6 +69,7 @@ export interface SessionRecord {
   d: string;          // 'M.D' 표시 문자열
   sid: string;        // situation id
   scores: Scores;
+  ts?: number;         // epoch ms — 스트릭(연속일) 계산용. 과거 기록엔 없을 수 있음
 }
 
 /** 표현 자산 (잘 쓴 순간) */
