@@ -102,6 +102,10 @@ export async function callGemini(
 - API 스모크: `GEMINI_API_KEY` 없는 상태에서 3개 라우트 503 확인(기존 무DB 스모크 패턴 재사용, `npm run build` 후 `next start`로 수동 또는 스크립트).
 - 수동 검증(사용자 몫): 실제 `GEMINI_API_KEY`로 뉴스 grounding 출처링크 정확성, 캡쳐 좌우 말풍선 판별 정확도 — 이건 기존 프로토타입 때도 "미검증"으로 남아있던 항목.
 
+## 추가 결정 (설계 승인 후 발견)
+
+계획 수립 중 `web/`의 `Picker.tsx`에 2026-07-18에 이미 폐기 결정된 각색카드(`ctx:true`, "실전 사례" 탭) 8개가 남아있는 것을 발견했다. 사용자 결정: **"실전 사례" 탭을 "요즘 뉴스"로 교체**하고 `situations.json`의 ctx 카드 8개·`Situation.ctx` 필드·관련 죽은 분기(Home.tsx/Train.tsx)를 함께 제거한다. 구현 계획의 Task 1로 반영.
+
 ## 스코프 밖 (이번 포팅에서 하지 않음)
 
 - 소설(`PASSAGES`, kind:'novel') 7편 포팅.
