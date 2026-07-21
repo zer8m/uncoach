@@ -61,18 +61,6 @@ export default function Train({
       setPhase("result");
       setSaved(false);
       setTries((t) => t + 1);
-      const beforeHistory = app.history;
-      app.addSession(sit.id, res.scores);
-      const afterHistory = [...beforeHistory, { d: "", sid: sit.id, scores: res.scores, ts: Date.now() }];
-      const newBadges = newlyUnlocked(
-        { history: beforeHistory, assets: app.assets },
-        { history: afterHistory, assets: app.assets },
-      );
-      const levelBefore = levelInfo(totalXP(beforeHistory)).level;
-      const levelAfter = levelInfo(totalXP(afterHistory)).level;
-      if (newBadges.length > 0 || levelAfter > levelBefore) {
-        setCelebration({ badges: newBadges, leveledUp: levelAfter > levelBefore, level: levelAfter });
-      }
       setDraft("");
       // 상대 답장 — 채팅은 여러 말풍선으로 뜸들이며, 그 외는 한 덩어리로.
       if (res.counterpartReply) {
@@ -98,6 +86,24 @@ export default function Train({
     }
   }
 
+  function finishSession() {
+    if (!attempt) return;
+    const beforeHistory = app.history;
+    app.addSession(sit.id, attempt.scores);
+    const afterHistory = [...beforeHistory, { d: "", sid: sit.id, scores: attempt.scores, ts: Date.now() }];
+    const newBadges = newlyUnlocked(
+      { history: beforeHistory, assets: app.assets },
+      { history: afterHistory, assets: app.assets },
+    );
+    const levelBefore = levelInfo(totalXP(beforeHistory)).level;
+    const levelAfter = levelInfo(totalXP(afterHistory)).level;
+    if (newBadges.length > 0 || levelAfter > levelBefore) {
+      setCelebration({ badges: newBadges, leveledUp: levelAfter > levelBefore, level: levelAfter });
+    } else {
+      onFinish();
+    }
+  }
+
   return (
     <div>
       {celebration && (
@@ -113,7 +119,7 @@ export default function Train({
               {b.icon} 배지 획득: {b.label}
             </div>
           ))}
-          <button onClick={() => setCelebration(null)} className="mt-2 text-[11.5px] font-semibold" style={{ color: "var(--sub)" }}>
+          <button onClick={onFinish} className="mt-2 text-[11.5px] font-semibold" style={{ color: "var(--sub)" }}>
             닫기
           </button>
         </div>
@@ -219,7 +225,7 @@ export default function Train({
           )}
         </button>
         {phase === "result" && (
-          <button onClick={onFinish} className="rounded-xl border px-4 py-3 text-[13.5px] font-semibold" style={{ background: "var(--surface)", borderColor: "var(--line)", color: "var(--sub)" }}>
+          <button onClick={finishSession} className="rounded-xl border px-4 py-3 text-[13.5px] font-semibold" style={{ background: "var(--surface)", borderColor: "var(--line)", color: "var(--sub)" }}>
             세션 마치기
           </button>
         )}

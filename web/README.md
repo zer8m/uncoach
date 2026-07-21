@@ -31,12 +31,13 @@ scripts/migrate.mjs        DB 스키마 적용
 
 1. **환경변수**: `.env.local.example` → `.env.local` 복사 후 채우기
    - `DATABASE_URL` — Neon(neon.tech, 무료) pooled 연결 문자열 (`...-pooler...?sslmode=require`)
-   - `ANTHROPIC_API_KEY` — console.anthropic.com
+   - `GEMINI_API_KEY` — aistudio.google.com (채점용)
+   - `ANTHROPIC_API_KEY` — console.anthropic.com (커스텀 상황 AI 생성용, 아직 Claude)
 2. **의존성**: `npm install`
 3. **DB 마이그레이션**: `npm run migrate` (스키마 멱등 적용)
 4. **개발 서버**: `npm run dev` → http://localhost:3000
 
-> 키·DB 없이도 부팅됩니다. DB 없으면 상태는 localStorage 폴백, 키 없으면 채점만 503 안내.
+> 키·DB 없이도 부팅됩니다. DB 없으면 상태는 localStorage 폴백, 키 없으면 채점/상황생성만 503 안내.
 
 ## 명령
 
@@ -52,12 +53,13 @@ scripts/migrate.mjs        DB 스키마 적용
 이 앱은 리포 루트가 아니라 **`web/` 하위**에 있으므로 Vercel에서 Root Directory를 지정해야 한다.
 
 1. **Vercel → New Project → 이 GitHub 리포(`zer8m/uncoach`) import**
-   - 기존 프록시(`uncoach-pi`)와는 별개의 새 프로젝트로 만든다.
+   - 예전 프록시(`uncoach-pi`)는 이미 죽어있음(삭제됨) — 이 프로젝트가 유일한 배포본이 된다.
 2. **Settings → Build & Development → Root Directory = `web`**
    - Framework Preset: Next.js (자동 감지)
 3. **Settings → Environment Variables** 에 추가:
    - `DATABASE_URL` = Neon pooled 연결 문자열
-   - `ANTHROPIC_API_KEY` = Claude 키
+   - `GEMINI_API_KEY` = Gemini 키 (채점용)
+   - `ANTHROPIC_API_KEY` = Claude 키 (커스텀 상황 AI 생성용, 아직 Claude)
 4. **Deploy.** 이후 `web/` 변경 push 시 자동 배포.
 5. 배포 후 최초 1회 DB 스키마 적용: 로컬에서 `DATABASE_URL` 세팅하고 `npm run migrate`
    (또는 Neon 콘솔 SQL 에디터에 `src/lib/db/schema.sql` 붙여넣기).

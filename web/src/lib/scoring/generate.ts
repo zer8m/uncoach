@@ -1,7 +1,9 @@
 // 커스텀 상황 AI 생성 — 사용자의 짧은 설명으로 상황 스펙(관계·목적·긴장·루브릭)을 구성.
 import Anthropic from "@anthropic-ai/sdk";
-import { DEFAULT_MODEL } from "./score";
 import type { Situation } from "../domain/types";
+
+// 채점(score.ts)은 Gemini로 이전됐지만, 상황 AI 생성은 별도 결정 전까지 Claude를 유지한다.
+const GENERATION_MODEL = process.env.GENERATION_MODEL || "claude-opus-4-8";
 
 export interface GenerateInput {
   title: string;
@@ -68,7 +70,7 @@ export async function generateSituation(input: GenerateInput): Promise<Situation
     `위 상황의 카드를 설계해 JSON으로만 출력하세요.`;
 
   const stream = anthropic().messages.stream({
-    model: DEFAULT_MODEL,
+    model: GENERATION_MODEL,
     max_tokens: 2048,
     thinking: { type: "adaptive" },
     system: GEN_SYSTEM,
