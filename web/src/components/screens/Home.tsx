@@ -16,7 +16,7 @@ export default function Home({ onPick, startSit }: { onPick: () => void; startSi
   const weak = last
     ? AXES.reduce((w, ax) => (last.scores[ax.key] < last.scores[w.key] ? ax : w), AXES[0])
     : AXES[0];
-  const mine = SITUATIONS.filter((s) => !s.ctx && (!app.profile?.role || s.roles?.includes(app.profile.role)));
+  const mine = SITUATIONS.filter((s) => !app.profile?.role || s.roles?.includes(app.profile.role));
   const reco = mine.find((s) => s.axis.startsWith(weak.num)) || mine[0] || SITUATIONS[0];
 
   return (

@@ -151,12 +151,6 @@ export default function Train({
           <div className="text-[13.5px]" style={{ color: "var(--ink)", lineHeight: 1.75 }}>{sit.background}</div>
         </div>
       )}
-      {sit.ctx && sit.sample && (
-        <div className="mb-3 rounded-2xl border p-4" style={{ background: "var(--bad-soft)", borderColor: "var(--bad)" }}>
-          <div className="mb-2 text-[12px] font-extrabold" style={{ color: "var(--bad)" }}>🔴 실제로 나갔던 원문 — 무엇이 문제일까요?</div>
-          <div className="rounded-lg border p-3 text-[13.5px]" style={{ background: "var(--surface)", borderColor: "var(--line)", whiteSpace: "pre-wrap", lineHeight: 1.7 }}>{sit.sample}</div>
-        </div>
-      )}
 
       {/* 대화/응답 스레드 */}
       {thread.length > 0 && (

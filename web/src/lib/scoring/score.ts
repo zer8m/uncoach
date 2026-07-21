@@ -1,6 +1,7 @@
 // 채점 — 프로토타입 evaluate()를 서버(Gemini structured outputs)로 이식.
 // per-situation 루브릭 + 프로필 배경 + 대화 맥락을 프롬프트에 반영, 1~3 척도로 판정.
 // 예전 루트 프로토타입의 api/gemini.mjs 프록시와 동일한 모델을 이 서버에서 직접 호출한다(별도 프록시 불필요 — 여기가 이미 서버).
+import { callGemini, extractText } from './gemini';
 import { RUBRIC_SYSTEM } from './rubric-system';
 import { AXES, totalOf } from '../domain/situations';
 import type { Situation, ThreadItem, Attempt, AxisKey, Scores, Profile } from '../domain/types';
@@ -77,23 +78,13 @@ const clamp = (v: unknown) => Math.max(1, Math.min(3, Math.round(Number(v) || 1)
 
 /** Gemini로 채점 (structured outputs). 반환은 프로토타입 Attempt 구조 + total. */
 export async function scoreDraft(input: ScoreInput): Promise<Attempt & { total: number }> {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new Error('NO_KEY');
   const user = buildUserMessage(input);
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${DEFAULT_MODEL}:generateContent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: RUBRIC_SYSTEM }] },
-      contents: [{ role: 'user', parts: [{ text: user }] }],
-      generationConfig: { maxOutputTokens: 4096, responseMimeType: 'application/json', responseSchema: SCORE_SCHEMA },
-    }),
+  const data = await callGemini(DEFAULT_MODEL, {
+    system_instruction: { parts: [{ text: RUBRIC_SYSTEM }] },
+    contents: [{ role: 'user', parts: [{ text: user }] }],
+    generationConfig: { maxOutputTokens: 4096, responseMimeType: 'application/json', responseSchema: SCORE_SCHEMA },
   });
-  if (!res.ok) throw new Error(`Gemini 오류(${res.status}): ${(await res.text()).slice(0, 300)}`);
-  const data = await res.json();
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!text) throw new Error('빈 응답: ' + (data?.candidates?.[0]?.finishReason || '알 수 없음'));
-  const out = JSON.parse(text);
+  const out = JSON.parse(extractText(data));
 
   const scores: Scores = {
     context: clamp(out.scores?.context),
