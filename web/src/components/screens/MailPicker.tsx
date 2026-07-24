@@ -28,8 +28,9 @@ function iconFor(sit: Situation): string {
 export default function MailPicker({ nav, onPick }: { nav: (k: ScreenKey) => void; onPick: (sit: Situation) => void }) {
   const app = useApp();
   const role = app.profile?.role;
+  // situationsForRole이 직업으로 이미 걸러준다 — 목록에 남은 건 전부 내 직업 상황이다.
   const list = situationsForRole(role, "email").slice(0, 6);
-  const roleMatched = !!role && list.length > 0 && (list[0].roles || []).includes(role);
+  const roleMatched = !!role && list.length > 0;
 
   return (
     <div className="bg-background text-on-background min-h-screen flex flex-col font-body-md antialiased">
@@ -53,6 +54,11 @@ export default function MailPicker({ nav, onPick }: { nav: (k: ScreenKey) => voi
         </section>
 
         <section className="flex flex-col gap-4">
+          {list.length === 0 && (
+            <div className="p-8 text-center border border-dashed border-border-light rounded-xl text-sm text-on-surface-variant">
+              {role ? `${role}에 맞는 메일 상황을 준비 중이에요.` : "메일 상황을 불러오지 못했어요."}
+            </div>
+          )}
           {list.map((sit, idx) => {
             const st = STYLES[idx % STYLES.length];
             const fill = st.iconWrap.includes("slate-dark") || st.iconWrap.includes("error-container");

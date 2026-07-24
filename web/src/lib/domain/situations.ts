@@ -50,14 +50,17 @@ export function getSituation(id: string, custom: Situation[] = []): Situation | 
   return SITUATIONS.find((s) => s.id === id) || custom.find((s) => s.id === id);
 }
 
-/** 사용자 직업(role)에 맞는 상황을 우선 정렬해 반환. kind로 대화(chat)/메일(email) 구분.
- *  해당 직업 상황을 앞에, 나머지를 뒤에 붙여 목록이 비지 않게 한다. */
+/**
+ * 사용자 직업(role)에 맞는 상황만 반환. kind로 대화(chat)/메일(email) 구분.
+ *
+ * 예전엔 '내 직업 먼저, 나머지도 뒤에' 정렬만 해서 대학생에게 민원 응대·환자 보호자 설명이
+ * 그대로 노출됐다. 직업별 훈련이라는 전제가 깨지므로 이제 실제로 걸러낸다.
+ * 직업이 없으면(온보딩 전) 전체를 준다.
+ */
 export function situationsForRole(role: string | undefined, kind: 'chat' | 'email'): Situation[] {
   const pool = SITUATIONS.filter((s) => (kind === 'email' ? s.medium === 'email' : s.medium !== 'email'));
   if (!role) return pool;
-  const mine = pool.filter((s) => (s.roles || []).includes(role));
-  const rest = pool.filter((s) => !(s.roles || []).includes(role));
-  return [...mine, ...rest];
+  return pool.filter((s) => (s.roles || []).includes(role));
 }
 
 /** 총점 0~100 (각 축 1~3을 가중 합산) */

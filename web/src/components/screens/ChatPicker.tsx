@@ -29,8 +29,9 @@ function meta(id: string) {
 export default function ChatPicker({ nav, onPick }: { nav: (k: ScreenKey) => void; onPick: (sit: Situation) => void }) {
   const app = useApp();
   const role = app.profile?.role;
+  // situationsForRole이 직업으로 이미 걸러준다 — 목록에 남은 건 전부 내 직업 상황이다.
   const list = situationsForRole(role, "chat").slice(0, 6);
-  const roleMatched = !!role && list.length > 0 && (list[0].roles || []).includes(role);
+  const roleMatched = !!role && list.length > 0;
   const featured = list[0];
   const rest = list.slice(1);
 
@@ -59,6 +60,11 @@ export default function ChatPicker({ nav, onPick }: { nav: (k: ScreenKey) => voi
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-grid">
+          {list.length === 0 && (
+            <div className="md:col-span-2 lg:col-span-3 p-8 text-center border border-dashed border-border-light rounded-xl text-sm text-on-surface-variant">
+              {role ? `${role}에 맞는 대화 상황을 준비 중이에요.` : "대화 상황을 불러오지 못했어요."}
+            </div>
+          )}
           {/* Featured */}
           {featured && (() => {
             const m = meta(featured.id);
