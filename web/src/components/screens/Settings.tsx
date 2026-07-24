@@ -10,12 +10,12 @@ export default function Settings({ nav }: { nav: (k: ScreenKey) => void }) {
   const [theme, toggleTheme] = useTheme();
 
   return (
-    <DashboardLayout active="settings" name={app.profile?.role || "Profile"} nav={nav}>
+    <DashboardLayout active="settings" name={app.profile?.name || app.profile?.role} nav={nav}>
       <div className="max-w-2xl">
-        <h2 className="font-headline-lg text-headline-lg font-bold text-on-surface mb-1">설정</h2>
+        <h2 className="font-headline-lg text-headline-lg text-on-surface mb-1">설정</h2>
         <p className="text-on-surface-variant mb-8">계정·프로필·데이터를 관리합니다.</p>
 
-        <div className="bg-white rounded-2xl p-padding-card border border-border-light shadow-[0_4px_20px_rgba(15,23,42,0.05)] flex items-center justify-between mb-4">
+        <div className="bg-white rounded-xl p-padding-card border border-border-light shadow-card flex items-center justify-between mb-4">
           <div>
             <div className="font-medium text-on-surface">화면 테마</div>
             <div className="text-sm text-on-surface-variant">{theme === "dark" ? "다크 모드" : "라이트 모드"}</div>
@@ -27,7 +27,7 @@ export default function Settings({ nav }: { nav: (k: ScreenKey) => void }) {
           </button>
         </div>
 
-        <div className="bg-white rounded-2xl p-padding-card border border-border-light shadow-[0_4px_20px_rgba(15,23,42,0.05)] mb-4">
+        <div className="bg-white rounded-xl p-padding-card border border-border-light shadow-card mb-4">
           <div className="font-medium text-on-surface mb-3">내 정보</div>
           <div className="text-sm text-on-surface-variant space-y-1">
             <div>목표: {app.profile?.goal || "-"}</div>
@@ -46,7 +46,7 @@ export default function Settings({ nav }: { nav: (k: ScreenKey) => void }) {
           </button>
         </div>
 
-        <div className="bg-white rounded-2xl p-padding-card border border-border-light shadow-[0_4px_20px_rgba(15,23,42,0.05)]">
+        <div className="bg-white rounded-xl p-padding-card border border-border-light shadow-card">
           <div className="font-medium text-on-surface mb-1">데이터</div>
           <p className="text-sm text-on-surface-variant mb-3">프로필·훈련 기록·자산이 모두 지워지고 처음부터 다시 시작합니다.</p>
           <button

@@ -2,10 +2,14 @@
 import { useEffect, useState } from "react";
 import { useApp } from "@/lib/client/store";
 import { fetchMe } from "@/lib/client/api";
+import type { Situation } from "@/lib/domain/types";
 import Login from "./screens/Login";
 import Onboarding from "./screens/Onboarding";
 import Home from "./screens/Home";
 import TrainingModes from "./screens/TrainingModes";
+import ChatPicker from "./screens/ChatPicker";
+import MailPicker from "./screens/MailPicker";
+import NewsPicker from "./screens/NewsPicker";
 import Chat from "./screens/Chat";
 import Mail from "./screens/Mail";
 import News from "./screens/News";
@@ -13,11 +17,23 @@ import History from "./screens/History";
 import Stats from "./screens/Stats";
 import Settings from "./screens/Settings";
 
-export type ScreenKey = "home" | "history" | "stats" | "mail" | "news" | "chat" | "training" | "settings";
+export type ScreenKey =
+  | "home"
+  | "history"
+  | "stats"
+  | "mail"
+  | "news"
+  | "chat"
+  | "training"
+  | "chatPicker"
+  | "mailPicker"
+  | "newsPicker"
+  | "settings";
 
 export default function AppShell() {
   const app = useApp();
   const [screen, setScreen] = useState<ScreenKey>("home");
+  const [sel, setSel] = useState<{ sit?: Situation; cat?: string }>({});
   const [auth, setAuth] = useState({ checked: false, authed: false, available: false, guest: false });
 
   useEffect(() => {
@@ -49,29 +65,40 @@ export default function AppShell() {
   }
 
   if (!app.profile) {
-    return <Onboarding onDone={() => setScreen("training")} />;
+    return <Onboarding onDone={() => setScreen("home")} />;
   }
 
   const nav = (k: ScreenKey) => setScreen(k);
+  // 추천 카드에서 상황을 골라 바로 훈련으로 진입한다(픽커를 거치지 않음).
+  const start = (sit: Situation) => {
+    setSel({ sit });
+    setScreen(sit.medium === "email" ? "mail" : "chat");
+  };
 
   switch (screen) {
     case "home":
-      return <Home nav={nav} />;
+      return <Home nav={nav} start={start} />;
     case "history":
       return <History nav={nav} />;
     case "stats":
       return <Stats nav={nav} />;
     case "training":
       return <TrainingModes nav={nav} />;
+    case "chatPicker":
+      return <ChatPicker nav={nav} onPick={(sit) => { setSel({ sit }); setScreen("chat"); }} />;
+    case "mailPicker":
+      return <MailPicker nav={nav} onPick={(sit) => { setSel({ sit }); setScreen("mail"); }} />;
+    case "newsPicker":
+      return <NewsPicker nav={nav} onPick={(cat) => { setSel({ cat }); setScreen("news"); }} />;
     case "chat":
-      return <Chat onExit={() => setScreen("home")} nav={nav} />;
+      return <Chat situation={sel.sit} onExit={() => setScreen("home")} nav={nav} />;
     case "mail":
-      return <Mail onExit={() => setScreen("home")} nav={nav} />;
+      return <Mail situation={sel.sit} onExit={() => setScreen("home")} nav={nav} />;
     case "news":
-      return <News onExit={() => setScreen("home")} nav={nav} />;
+      return <News category={sel.cat} onExit={() => setScreen("home")} nav={nav} />;
     case "settings":
       return <Settings nav={nav} />;
     default:
-      return <Home nav={nav} />;
+      return <Home nav={nav} start={start} />;
   }
 }

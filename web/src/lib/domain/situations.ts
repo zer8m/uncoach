@@ -50,6 +50,16 @@ export function getSituation(id: string, custom: Situation[] = []): Situation | 
   return SITUATIONS.find((s) => s.id === id) || custom.find((s) => s.id === id);
 }
 
+/** 사용자 직업(role)에 맞는 상황을 우선 정렬해 반환. kind로 대화(chat)/메일(email) 구분.
+ *  해당 직업 상황을 앞에, 나머지를 뒤에 붙여 목록이 비지 않게 한다. */
+export function situationsForRole(role: string | undefined, kind: 'chat' | 'email'): Situation[] {
+  const pool = SITUATIONS.filter((s) => (kind === 'email' ? s.medium === 'email' : s.medium !== 'email'));
+  if (!role) return pool;
+  const mine = pool.filter((s) => (s.roles || []).includes(role));
+  const rest = pool.filter((s) => !(s.roles || []).includes(role));
+  return [...mine, ...rest];
+}
+
 /** 총점 0~100 (각 축 1~3을 가중 합산) */
 export function totalOf(scores: Scores): number {
   return Math.round(AXES.reduce((t, ax) => t + (scores[ax.key] / 3) * ax.weight, 0));

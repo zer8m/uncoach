@@ -84,6 +84,8 @@ export interface Profile {
   age?: string;
   gender?: string;
   goal?: string;
+  name?: string;
+  interests?: string[];
 }
 
 /** 앱 상태 blob (Postgres app_state.data / 클라이언트 저장 단위) */
