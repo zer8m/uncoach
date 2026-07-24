@@ -59,8 +59,10 @@ export default function AppShell() {
     return (
       <Login
         onAuthed={async () => {
-          setAuth((a) => ({ ...a, authed: true }));
+          // 계정 상태를 먼저 받아오고 나서 화면을 바꾼다. 순서가 반대면 아직 남아 있는
+          // 로컬 blob으로 홈이 한 번 그려졌다가 온보딩으로 튄다.
           await app.reload();
+          setAuth((a) => ({ ...a, authed: true }));
         }}
         onGuest={() => setAuth((a) => ({ ...a, guest: true }))}
       />

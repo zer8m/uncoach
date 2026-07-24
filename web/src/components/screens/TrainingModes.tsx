@@ -68,21 +68,6 @@ export default function TrainingModes({ nav }: { nav: (k: ScreenKey) => void }) 
           </div>
         </div>
 
-        {/* News Mode */}
-        <div className="bg-surface-container-lowest rounded-xl shadow-card border border-border-light/50 p-padding-card flex flex-col group hover:shadow-float hover:border-primary/20 transition-all duration-300">
-          <div className="flex justify-between items-start mb-6">
-            <div className="w-14 h-14 rounded-xl bg-tertiary-container/10 text-tertiary flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-              <span className="material-symbols-outlined text-[28px]" style={{ fontVariationSettings: "'FILL' 1" }}>newspaper</span>
-            </div>
-          </div>
-          <h3 className="font-headline-md text-headline-md text-on-surface mb-3">뉴스 요약 훈련</h3>
-          <p className="font-body-md text-body-md text-on-surface-variant mb-8 flex-1">복잡한 기사를 읽고 핵심을 간결하게 요약하는 연습으로 이해력과 정보 추출 능력을 키웁니다.</p>
-          <div className="flex items-center justify-between border-t border-border-light pt-4 mt-auto">
-            {newsStat.n ? <ModeStat n={newsStat.n} avg={newsStat.avg} /> : <p className="text-xs text-slate-muted">최신 기사를 실시간으로 가져와요</p>}
-            <button onClick={() => nav("newsPicker")} className="bg-primary text-white font-label-sm text-label-sm font-bold px-6 py-3 rounded-lg hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-card">훈련하기</button>
-          </div>
-        </div>
-
         {/* Mail Mode */}
         <div className="bg-surface-container-lowest rounded-xl shadow-card border border-border-light/50 p-padding-card flex flex-col group hover:shadow-float hover:border-primary/20 transition-all duration-300">
           <div className="flex justify-between items-start mb-6">
@@ -95,6 +80,21 @@ export default function TrainingModes({ nav }: { nav: (k: ScreenKey) => void }) 
           <div className="flex items-center justify-between border-t border-border-light pt-4 mt-auto">
             <ModeStat n={mailStat.n} avg={mailStat.avg} />
             <button onClick={() => nav("mailPicker")} className="bg-primary text-white font-label-sm text-label-sm font-bold px-6 py-3 rounded-lg hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-card">훈련하기</button>
+          </div>
+        </div>
+
+        {/* News Mode */}
+        <div className="bg-surface-container-lowest rounded-xl shadow-card border border-border-light/50 p-padding-card flex flex-col group hover:shadow-float hover:border-primary/20 transition-all duration-300">
+          <div className="flex justify-between items-start mb-6">
+            <div className="w-14 h-14 rounded-xl bg-tertiary-container/10 text-tertiary flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+              <span className="material-symbols-outlined text-[28px]" style={{ fontVariationSettings: "'FILL' 1" }}>newspaper</span>
+            </div>
+          </div>
+          <h3 className="font-headline-md text-headline-md text-on-surface mb-3">뉴스 요약 훈련</h3>
+          <p className="font-body-md text-body-md text-on-surface-variant mb-8 flex-1">복잡한 기사를 읽고 핵심을 간결하게 요약하는 연습으로 이해력과 정보 추출 능력을 키웁니다.</p>
+          <div className="flex items-center justify-between border-t border-border-light pt-4 mt-auto">
+            {newsStat.n ? <ModeStat n={newsStat.n} avg={newsStat.avg} /> : <p className="text-xs text-slate-muted">최신 기사를 실시간으로 가져와요</p>}
+            <button onClick={() => nav("newsPicker")} className="bg-primary text-white font-label-sm text-label-sm font-bold px-6 py-3 rounded-lg hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-card">훈련하기</button>
           </div>
         </div>
       </div>
