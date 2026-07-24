@@ -61,6 +61,14 @@ export default function History({ nav }: { nav: (k: ScreenKey) => void }) {
   // 세션당 약 15분으로 환산
   const minutes = inPeriod.length * 15;
   const studyTime = minutes >= 60 ? `약 ${Math.round((minutes / 60) * 10) / 10}시간` : `약 ${minutes}분`;
+  // 숙련도 등급색은 피드백 화면(적절/무난/위험)과 같은 기준을 쓴다.
+  const tone = !inPeriod.length
+    ? { text: "text-outline", bar: "bg-outline-variant" }
+    : avg >= 80
+    ? { text: "text-tertiary", bar: "bg-tertiary" }
+    : avg >= 50
+    ? { text: "text-progress-orange", bar: "bg-progress-orange" }
+    : { text: "text-error", bar: "bg-error" };
 
   // 성장 궤적 (최근 6개월 평균 → A/B/C/D 높이)
   const now = new Date();
@@ -71,14 +79,15 @@ export default function History({ nav }: { nav: (k: ScreenKey) => void }) {
     const vals = history.filter((h) => (h.ts ?? 0) >= ts0 && (h.ts ?? 0) < ts1).map((h) => totalOf(h.scores));
     const a = vals.length ? Math.round(vals.reduce((x, y) => x + y, 0) / vals.length) : 0;
     const last = i === 5;
-    return { m: `${d.getMonth() + 1}월`, h: `${Math.max(4, a)}%`, cls: last ? "bg-primary" : a > 0 ? "bg-primary/70" : "bg-secondary-fixed/50", tip: (last || a >= 85) && a > 0 ? grade(a) : undefined, current: last };
+    // 기록 없는 달은 0%가 아니라 얇은 밑선으로 — 빈 달과 낮은 점수를 구분한다.
+    return { m: `${d.getMonth() + 1}월`, h: a > 0 ? `${Math.max(10, a)}%` : "6px", cls: last && a > 0 ? "bg-primary" : a > 0 ? "bg-primary/70" : "bg-secondary-fixed/50", tip: a > 0 ? grade(a) : undefined, current: last };
   });
   // 날짜를 고르면 그 날, 고르지 않으면 이번 달 전체를 보여준다.
   const selSessions = selected ? byDay.get(selected) || [] : [...byDay.values()].flat();
 
   return (
     <DashboardLayout active="history" name={app.profile?.name || app.profile?.role} nav={nav}>
-      <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-gutter-grid">
+      <div className="flex flex-col lg:flex-row gap-gutter-grid">
         {/* Left: Calendar */}
         <section className="flex-[1.2] flex flex-col gap-stack-md">
           <div className="flex justify-between items-center mb-2">
@@ -169,8 +178,8 @@ export default function History({ nav }: { nav: (k: ScreenKey) => void }) {
             </div>
             <div className="rounded-xl p-5 flex flex-col bg-white/70 backdrop-blur-md border border-white/60 shadow-card">
               <div className="flex items-center gap-2 mb-3 text-outline"><span className="material-symbols-outlined text-[20px]">workspace_premium</span><span className="font-label-sm">평균 숙련도</span></div>
-              <div className="flex items-baseline gap-2"><span className="font-display-lg text-display-lg text-slate-dark">{grade(avg)}</span><span className="font-body-md text-on-surface-variant">{inPeriod.length ? `${avg}점` : "기록 없음"}</span></div>
-              <div className="mt-2 w-full bg-surface-container-high rounded-full h-1.5 overflow-hidden"><div className="bg-slate-dark h-full rounded-full" style={{ width: `${Math.min(100, avg)}%` }} /></div>
+              <div className="flex items-baseline gap-2"><span className={"font-display-lg text-display-lg " + tone.text}>{grade(avg)}</span><span className="font-body-md text-on-surface-variant">{inPeriod.length ? `${avg}점` : "기록 없음"}</span></div>
+              <div className="mt-2 w-full bg-surface-container-high rounded-full h-1.5 overflow-hidden"><div className={"h-full rounded-full " + tone.bar} style={{ width: `${Math.min(100, avg)}%` }} /></div>
             </div>
           </div>
           <div className="rounded-xl p-6 flex-1 flex flex-col relative overflow-hidden bg-white/70 backdrop-blur-md border border-white/60 shadow-card">
@@ -180,16 +189,20 @@ export default function History({ nav }: { nav: (k: ScreenKey) => void }) {
                 <p className="font-label-sm text-outline">최근 6개월 간의 모드별 숙련도 변화</p>
               </div>
             </div>
-            <div className="flex-1 relative bg-surface rounded-xl border border-border-light flex items-end p-4 pb-8 pl-12">
-              <div className="absolute left-2 top-4 bottom-8 flex flex-col justify-between text-outline font-label-sm">
-                <span>A</span><span>B</span><span>C</span><span>D</span>
+            {/* 막대 높이는 점수(0~100) 그대로다. 눈금도 점수로 적어야 위치가 맞는다. */}
+            {/* 눈금·막대를 모두 absolute로 깐다 — flex-1 부모는 높이가 auto라 %높이가 0으로 죽는다. */}
+            <div className="flex-1 min-h-[220px] relative bg-surface rounded-xl border border-border-light">
+              <div className="absolute left-2 top-10 bottom-8 flex flex-col justify-between text-outline font-label-sm">
+                <span>100</span><span>75</span><span>50</span><span>25</span>
               </div>
-              <div className="absolute left-10 right-4 top-6 bottom-8 border-b border-l border-border-light" />
-              <div className="w-full h-full relative flex items-end justify-between px-4 z-10">
+              <div className="absolute left-10 right-4 top-10 bottom-8 border-b border-l border-border-light" />
+              <div className="absolute left-12 right-4 top-10 bottom-8 flex items-end z-10">
                 {traj.map((t) => (
-                  <div key={t.m} className={"w-12 rounded-t-sm cursor-pointer relative " + t.cls + (t.current ? " shadow-pop" : "")} style={{ height: t.h }}>
-                    {t.tip && <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-dark text-white py-1 px-2 rounded">{t.tip}</div>}
-                    <div className={"absolute -bottom-6 w-full text-center font-label-sm " + (t.current ? "font-bold text-on-surface" : "text-outline")}>{t.m}</div>
+                  <div key={t.m} className="flex-1 flex justify-center items-end h-full">
+                    <div className={"w-full max-w-[44px] rounded-t-sm relative " + t.cls + (t.current && t.tip ? " shadow-pop" : "")} style={{ height: t.h }}>
+                      {t.tip && <div className="absolute -top-7 left-1/2 -translate-x-1/2 bg-slate-dark text-white font-label-sm py-0.5 px-2 rounded whitespace-nowrap">{t.tip}</div>}
+                      <div className={"absolute -bottom-6 left-1/2 -translate-x-1/2 font-label-sm " + (t.current ? "font-bold text-on-surface" : "text-outline")}>{t.m}</div>
+                    </div>
                   </div>
                 ))}
               </div>

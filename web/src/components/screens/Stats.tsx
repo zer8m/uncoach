@@ -54,10 +54,11 @@ export default function Stats({ nav }: { nav: (k: ScreenKey) => void }) {
               <h3 className="font-body-lg font-semibold text-on-surface">활동 기록</h3>
               <span className="font-label-sm text-outline">최근 5주</span>
             </div>
-            <div className="grid grid-cols-7 gap-1.5">
+            {/* aspect-square를 카드 폭에 그대로 맡기면 칸이 100px짜리 블록이 된다. 폭을 묶어둔다. */}
+            <div className="grid grid-cols-7 gap-1.5 max-w-[280px]">
               {heat.map((n, i) => <div key={i} className={"aspect-square rounded-[4px] " + heatCls(n)} title={`${n}회`} />)}
             </div>
-            <div className="flex items-center justify-end gap-1.5 mt-3 text-outline">
+            <div className="flex items-center gap-1.5 mt-3 text-outline font-label-sm max-w-[280px] justify-end">
               <span>적음</span>
               {["bg-surface-container-high", "bg-primary/30", "bg-primary/60", "bg-primary"].map((c) => <div key={c} className={"w-3 h-3 rounded-[3px] " + c} />)}
               <span>많음</span>

@@ -7,6 +7,12 @@ const ITEMS: { key: ScreenKey; icon: string; label: string; fill?: boolean }[] =
   { key: "stats", icon: "leaderboard", label: "통계" },
 ];
 
+/** 모바일 하단 탭도 같은 목록을 쓴다(설정 포함). */
+export const NAV_ITEMS: { key: ScreenKey; icon: string; label: string }[] = [
+  ...ITEMS,
+  { key: "settings", icon: "settings", label: "설정" },
+];
+
 export default function SideNav({ active, onNav }: { active: ScreenKey; onNav: (k: ScreenKey) => void }) {
   return (
     <aside className="hidden md:flex flex-col bg-slate-dark text-on-primary fixed left-0 top-0 h-full w-64 transition-all duration-300 shadow-pop z-50 py-6">

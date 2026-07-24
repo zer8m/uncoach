@@ -32,11 +32,12 @@ export default function Home({ nav, start }: { nav: (k: ScreenKey) => void; star
   });
   const series = range === "week" ? weekly : monthly;
   const hasData = series.some((s) => s.n > 0);
-  const maxC = Math.max(1, ...series.map((s) => s.n));
+  // 눈금 상한을 최소 4로 둔다 — 1회 훈련이 차트를 꽉 채워버리면 추이를 못 읽는다.
+  const maxC = Math.max(4, ...series.map((s) => s.n));
   const curIdx = range === "week" ? todayIdx : 3;
   const bars = series.map((s, i) => ({
     label: s.label,
-    h: s.n > 0 ? `${Math.max(8, (s.n / maxC) * 100)}%` : "4%",
+    h: s.n > 0 ? `${Math.max(10, (s.n / maxC) * 100)}%` : "6px",
     cls: i === curIdx && s.n > 0 ? "bg-primary" : s.n > 0 ? "bg-primary-fixed-dim" : "bg-surface-variant",
     tip: s.n > 0 ? `${s.n}회` : undefined,
   }));
@@ -119,7 +120,8 @@ export default function Home({ nav, start }: { nav: (k: ScreenKey) => void; star
               <option value="month">최근 4주</option>
             </select>
           </div>
-          <div className="flex-1 min-h-[240px] relative bg-surface rounded-xl flex items-end p-4 gap-2 border border-border-light/50">
+          {/* pt-10: 막대 위 말풍선이 잘리지 않게 확보하는 여백 */}
+          <div className="flex-1 min-h-[240px] relative bg-surface rounded-xl flex items-end p-4 pt-10 gap-2 border border-border-light/50">
             {!hasData && (
               <div className="absolute inset-0 flex items-center justify-center text-sm text-on-surface-variant pointer-events-none">
                 {range === "week" ? "이번 주" : "최근 4주"} 훈련 기록이 아직 없어요.
@@ -127,7 +129,7 @@ export default function Home({ nav, start }: { nav: (k: ScreenKey) => void; star
             )}
             {bars.map((b, i) => (
               <div key={i} className="flex-1 flex justify-center items-end h-full">
-                <div className={"w-8 md:w-12 rounded-t-md relative " + b.cls} style={{ height: b.h }}>
+                <div className={"w-full max-w-[56px] rounded-t-md relative " + b.cls} style={{ height: b.h }}>
                   {b.tip && (
                     <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-dark text-white text-xs py-1 px-2 rounded whitespace-nowrap">{b.tip}</div>
                   )}
