@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useApp } from "@/lib/client/store";
 import { AXES } from "@/lib/domain/situations";
 import { MAIL_SITS } from "@/lib/domain/demo-sits";
@@ -18,6 +18,17 @@ export default function Mail({ situation, onExit, nav }: { situation?: Situation
   const [subject, setSubject] = useState(() => (sit.id === "mail-delay" ? "프로젝트 일정 안내" : sit.title));
   const [body, setBody] = useState(() => (sit.id === "mail-delay" ? DEFAULT_BODY : ""));
   const [attempt, setAttempt] = useState<ScoreResult | null>(null);
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+
+  // 본문 칸을 내용만큼 늘린다. 고정 높이로 두면 칸 안에서 스크롤돼, 긴 메일을 쓸 때
+  // 방금 쓴 문장만 보이고 앞 문단이 가려진다. 메일은 전체를 훑으며 고치는 글이라 치명적이다.
+  // 넘치는 만큼은 바깥 열이 스크롤한다(실제 메일 작성 화면과 같은 방식).
+  useLayoutEffect(() => {
+    const el = bodyRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [body]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -58,9 +69,14 @@ export default function Mail({ situation, onExit, nav }: { situation?: Situation
         </div>
       </header>
 
-      <div className="flex-1 flex flex-col lg:flex-row mt-16 h-[calc(100vh-4rem)] overflow-hidden bg-background">
+      {/* 데스크톱은 두 열을 화면에 고정하고 각 열이 스크롤한다. 모바일은 세로로 쌓이므로
+          화면 높이에 가두면 작성 칸이 손바닥만 해진다 — 페이지가 그냥 스크롤되게 둔다. */}
+      {/* lg:flex-none이 있어야 h-[calc(...)]가 먹는다. 세로 flex 컨테이너 안에서 flex-1은
+          flex-basis 0 + grow라 height를 덮어써서, 높이 고정이 실제로는 걸린 적이 없었다.
+          본문이 길어지면 이 영역이 통째로 늘어나 페이지가 스크롤됐다. */}
+      <div className="flex-1 lg:flex-none lg:h-[calc(100vh-4rem)] flex flex-col lg:flex-row mt-16 lg:overflow-hidden bg-background">
         {/* Left: Editor */}
-        <section className="flex-[1.5] flex flex-col border-r border-border-light bg-surface-container-lowest h-full relative z-10 ">
+        <section className="flex-[1.5] flex flex-col border-r border-border-light bg-surface-container-lowest lg:h-full relative z-10 ">
           <div className="h-14 border-b border-border-light flex items-center px-4 gap-2 bg-surface/50 overflow-x-auto">
             <button onClick={evaluate} disabled={busy} className="flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium text-primary hover:bg-primary/10 transition-colors disabled:opacity-60"><span className="material-symbols-outlined text-[20px]">send</span> <span className="hidden sm:inline">{busy ? "평가 중…" : "평가하기"}</span></button>
             <button onClick={() => { setBody(sit.id === "mail-delay" ? DEFAULT_BODY : ""); setAttempt(null); }} className="flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium text-on-surface-variant hover:bg-surface-container-low transition-colors"><span className="material-symbols-outlined text-[20px]">delete</span> <span className="hidden sm:inline">지우기</span></button>
@@ -77,18 +93,21 @@ export default function Mail({ situation, onExit, nav }: { situation?: Situation
               <input type="text" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="제목을 입력하세요..." className="flex-1 bg-transparent border-none focus:ring-0 p-0 text-on-surface font-body-md font-medium focus:outline-none" />
             </div>
           </div>
+          {/* 넘치는 분량은 이 열이 스크롤한다 — 본문 칸 자체에는 스크롤바가 생기지 않는다. */}
           <div className="flex-1 p-6 overflow-y-auto">
             <textarea
+              ref={bodyRef}
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              className="w-full h-full resize-none border-none focus:ring-0 bg-transparent text-body-md text-on-surface leading-relaxed focus:outline-none"
+              rows={1}
+              className="w-full min-h-[22rem] resize-none overflow-hidden border-none focus:ring-0 bg-transparent text-body-md text-on-surface leading-relaxed focus:outline-none"
               placeholder="여기에 이메일을 작성하세요..."
             />
           </div>
         </section>
 
         {/* Right: AI Coaching */}
-        <section className="flex-1 flex flex-col h-full overflow-y-auto" style={{ background: "#F8FAFC" }}>
+        <section className="flex-1 flex flex-col lg:h-full lg:overflow-y-auto" style={{ background: "#F8FAFC" }}>
           <div className="p-6 pb-2">
             <div className="flex items-center justify-between mb-6">
               <h2 className="font-headline-md text-headline-md text-slate-dark flex items-center gap-2">
