@@ -26,7 +26,7 @@ function meta(id: string) {
   return { diff, time, xp };
 }
 
-export default function ChatPicker({ nav, onPick }: { nav: (k: ScreenKey) => void; onPick: (sit: Situation) => void }) {
+export default function ChatPicker({ nav, onPick, onCreate }: { nav: (k: ScreenKey) => void; onPick: (sit: Situation) => void; onCreate: () => void }) {
   const app = useApp();
   const role = app.profile?.role;
   // situationsForRole이 직업으로 이미 걸러준다 — 목록에 남은 건 전부 내 직업 상황이다.
@@ -122,6 +122,18 @@ export default function ChatPicker({ nav, onPick }: { nav: (k: ScreenKey) => voi
               </div>
             );
           })}
+
+          {/* 목록에 내 상황이 없을 때의 출구. 직업별로 걸러 3~5개만 보이므로 여기서 막히는 일이 흔하다. */}
+          <button
+            onClick={onCreate}
+            className="text-left border border-dashed border-border-light rounded-xl p-padding-card hover:border-primary/40 hover:bg-surface-container-low transition-colors group flex flex-col justify-center items-start gap-3 min-h-[200px] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <div className="w-12 h-12 rounded-lg bg-surface-container-low text-slate-muted flex items-center justify-center group-hover:text-primary transition-colors">
+              <span className="material-symbols-outlined">edit_note</span>
+            </div>
+            <h3 className="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors">내 상황 직접 쓰기</h3>
+            <p className="font-body-md text-body-md text-slate-muted">지금 말 꺼내기 어려운 일이 있다면 한 문장으로 적어주세요.</p>
+          </button>
         </div>
       </main>
     </div>

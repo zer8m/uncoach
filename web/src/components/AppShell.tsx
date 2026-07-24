@@ -10,6 +10,7 @@ import TrainingModes from "./screens/TrainingModes";
 import ChatPicker from "./screens/ChatPicker";
 import MailPicker from "./screens/MailPicker";
 import NewsPicker from "./screens/NewsPicker";
+import NewSituation from "./screens/NewSituation";
 import Chat from "./screens/Chat";
 import Mail from "./screens/Mail";
 import News from "./screens/News";
@@ -28,12 +29,14 @@ export type ScreenKey =
   | "chatPicker"
   | "mailPicker"
   | "newsPicker"
+  | "newSituation"
   | "settings";
 
 export default function AppShell() {
   const app = useApp();
   const [screen, setScreen] = useState<ScreenKey>("home");
   const [sel, setSel] = useState<{ sit?: Situation; cat?: string }>({});
+  const [newSitMedium, setNewSitMedium] = useState<"chat" | "email">("chat");
   const [auth, setAuth] = useState({ checked: false, authed: false, available: false, guest: false });
 
   useEffect(() => {
@@ -85,11 +88,14 @@ export default function AppShell() {
     case "training":
       return <TrainingModes nav={nav} />;
     case "chatPicker":
-      return <ChatPicker nav={nav} onPick={(sit) => { setSel({ sit }); setScreen("chat"); }} />;
+      return <ChatPicker nav={nav} onPick={(sit) => { setSel({ sit }); setScreen("chat"); }} onCreate={() => { setNewSitMedium("chat"); setScreen("newSituation"); }} />;
     case "mailPicker":
-      return <MailPicker nav={nav} onPick={(sit) => { setSel({ sit }); setScreen("mail"); }} />;
+      return <MailPicker nav={nav} onPick={(sit) => { setSel({ sit }); setScreen("mail"); }} onCreate={() => { setNewSitMedium("email"); setScreen("newSituation"); }} />;
     case "newsPicker":
       return <NewsPicker nav={nav} onPick={(cat) => { setSel({ cat }); setScreen("news"); }} />;
+    case "newSituation":
+      // 어느 픽커에서 들어왔는지에 따라 기본 매체와 '뒤로'가 정해진다.
+      return <NewSituation nav={nav} defaultMedium={newSitMedium} onStart={start} />;
     case "chat":
       return <Chat situation={sel.sit} onExit={() => setScreen("home")} nav={nav} />;
     case "mail":
