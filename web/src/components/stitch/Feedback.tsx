@@ -83,6 +83,73 @@ export function ScoreCard({ title = "평가 결과", total, metrics, empty }: { 
   );
 }
 
+export interface RubricRow {
+  num: string;
+  name: string;
+  desc: string;
+  weight: number;
+  /** [1점, 2점, 3점] 기준 문구 */
+  levels: [string, string, string];
+  /** 받은 점수 1~3 */
+  score: number;
+  reason?: string;
+}
+
+/**
+ * 루브릭 채점표 — 축마다 1·2·3점 기준을 모두 펼쳐 보이고 받은 칸을 강조한다.
+ * 점수만 보면 왜 그 점수인지 알 수 없어서, 기준 자체가 화면에 있어야 다음에 뭘 고칠지 알 수 있다.
+ */
+export function RubricTable({ rows, total, labels }: { rows: RubricRow[]; total: number; labels?: readonly string[] }) {
+  return (
+    <div className="bg-white rounded-xl border border-border-light shadow-card overflow-hidden">
+      <div className="flex items-center justify-between p-4 border-b border-border-light">
+        <h3 className="font-headline-md text-sm text-on-surface flex items-center gap-2">
+          <span className="material-symbols-outlined text-primary text-[20px]">rule</span> 채점표
+        </h3>
+        <span className={"font-stats-number text-stats-number " + totalTone(total)}>
+          {total}
+          <span className="text-outline text-xs font-normal"> /100</span>
+        </span>
+      </div>
+      <div className="divide-y divide-border-light">
+        {rows.map((r) => {
+          const m = levelMeter(r.score);
+          return (
+            <div key={r.name} className="p-4">
+              <div className="flex items-baseline justify-between gap-2 mb-1">
+                <h4 className="font-medium text-on-surface text-sm">
+                  <span className="text-outline">{r.num}</span> {r.name}
+                  <span className="text-outline font-normal"> · {r.weight}%</span>
+                </h4>
+                <span className={"font-bold text-sm shrink-0 " + m.cls}>{r.score}/3 {labels?.[r.score] ?? m.label}</span>
+              </div>
+              <p className="font-label-sm text-on-surface-variant mb-3">{r.desc}</p>
+              <ol className="flex flex-col gap-1">
+                {r.levels.map((text, i) => {
+                  const on = i + 1 === r.score;
+                  return (
+                    <li
+                      key={i}
+                      className={
+                        "flex gap-2 rounded-lg px-2 py-1.5 text-xs leading-relaxed " +
+                        (on ? "bg-surface-container-low text-on-surface font-medium" : "text-outline")
+                      }
+                    >
+                      <span className={"shrink-0 tabular-nums " + (on ? m.cls : "")}>{i + 1}점</span>
+                      <span>{text}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+              {r.reason && <p className="mt-2 text-xs text-on-surface-variant leading-relaxed">{r.reason}</p>}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 type Accent = "primary" | "tertiary" | "orange" | "error";
 
 /** 피드백 카드 — 좌측 컬러 액센트 + 아이콘 + 제목 + 본문 (+선택 액션) */

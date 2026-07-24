@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 import { useApp } from "@/lib/client/store";
 import { fetchNewsPassage, gradeSummary } from "@/lib/client/api";
 import { NEWS_CATEGORIES } from "@/lib/domain/news-categories";
-import { newsMetrics, newsScores } from "@/lib/domain/news-score";
+import { NEWS_AXES, NEWS_LEVEL_LABEL, toScores } from "@/lib/domain/news-score";
 import { newsSid, totalOf } from "@/lib/domain/situations";
 import type { NewsPassage, SummaryResult } from "@/lib/domain/types";
 import type { ScreenKey } from "@/components/AppShell";
 import ProfileChip from "@/components/stitch/ProfileChip";
-import { ScoreCard, FeedbackItem, scoreMetrics } from "@/components/stitch/Feedback";
+import { FeedbackItem, RubricTable } from "@/components/stitch/Feedback";
 
 const VERDICT_META = {
   pass: { label: "훌륭해요", cls: "text-tertiary", icon: "check_circle" },
@@ -63,11 +63,13 @@ export default function News({ category, onExit, nav }: { category?: string; onE
     }
   }
 
-  // 대화·메일과 같은 3축 기록으로 남기려면 /10 지표를 한 번 거쳐야 한다(news-score.ts).
+  // 뉴스 루브릭(3축 × 1~3)을 그대로 받아 저장 슬롯으로만 옮긴다 — 총점은 대화·메일과 같은 식.
   const vm = result ? VERDICT_META[result.verdict] : null;
-  const metrics = result && passage ? newsMetrics(result, summary, passage.keyPoints.length) : null;
-  const scores = metrics ? newsScores(metrics) : null;
+  const scores = result ? toScores(result.scores) : null;
   const newsTotal = scores ? totalOf(scores) : null;
+  const rows = result
+    ? NEWS_AXES.map((ax) => ({ ...ax, score: result.scores[ax.key], reason: result.reasons[ax.key] }))
+    : [];
 
   function finish() {
     if (scores && passage) app.addSession(newsSid(cat), scores, passage.sourceTitle || passage.work);
@@ -163,16 +165,25 @@ export default function News({ category, onExit, nav }: { category?: string; onE
                 </div>
               </div>
 
-              <ScoreCard
-                title="평가 지표"
-                total={newsTotal}
-                metrics={metrics ? scoreMetrics([
-                  { label: "정확성", value: metrics.accuracy },
-                  { label: "간결성", value: metrics.conciseness },
-                  { label: "핵심 정보", value: metrics.keyDetails },
-                ]) : []}
-                empty="요약을 제출하면 정확성·간결성·핵심 정보에 대한 즉각적인 피드백을 받습니다."
-              />
+              {result && newsTotal != null ? (
+                <RubricTable rows={rows} total={newsTotal} labels={NEWS_LEVEL_LABEL} />
+              ) : (
+                <div className="bg-white rounded-xl border border-border-light shadow-card p-4">
+                  <h3 className="font-headline-md text-sm text-on-surface flex items-center gap-2 mb-3">
+                    <span className="material-symbols-outlined text-primary text-[20px]">rule</span> 채점표
+                  </h3>
+                  <p className="font-body-md text-sm text-on-surface-variant mb-3">요약을 제출하면 아래 세 축을 각각 1~3점으로 채점합니다.</p>
+                  <ul className="flex flex-col gap-2">
+                    {NEWS_AXES.map((ax) => (
+                      <li key={ax.key} className="text-xs">
+                        <span className="font-medium text-on-surface">{ax.num} {ax.name}</span>
+                        <span className="text-outline"> · {ax.weight}%</span>
+                        <p className="text-on-surface-variant mt-0.5">{ax.desc}</p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               {result && (
                 <div className="flex flex-col gap-3">

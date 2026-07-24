@@ -109,12 +109,14 @@ export interface NewsPassage {
   sourceTitle: string;
 }
 
-/** 한 줄 요약 채점 결과 */
+/** 한 줄 요약 채점 결과 — 뉴스 루브릭 3축(각 1~3) + 축별 근거 */
 export interface SummaryResult {
   captured: string[];
   missed: string[];
   verdict: 'pass' | 'partial' | 'miss';
   coach: string;
+  scores: { grasp: number; accuracy: number; concision: number };
+  reasons: Partial<Record<'grasp' | 'accuracy' | 'concision', string>>;
 }
 
 /** 카톡 캡쳐에서 추출한 상황 정보 */

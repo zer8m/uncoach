@@ -1,66 +1,91 @@
 import { describe, it, expect } from "vitest";
-import { newsMetrics, newsScores, levelOf } from "./news-score";
-import { modeOf, newsSid, totalOf } from "./situations";
-import type { SummaryResult } from "./types";
+import { NEWS_AXES, toScores, fromScores, clampLevel } from "./news-score";
+import { modeOf, newsSid, totalOf, AXES } from "./situations";
+import type { NewsScores } from "./news-score";
 
-const result = (verdict: SummaryResult["verdict"], captured: string[], missed: string[] = []): SummaryResult => ({
-  verdict,
-  captured,
-  missed,
-  coach: "코치 한 마디",
-});
+const n = (grasp: number, accuracy: number, concision: number): NewsScores => ({ grasp, accuracy, concision });
 
-describe("newsMetrics", () => {
-  it("판정이 정확성 점수를 정한다", () => {
-    expect(newsMetrics(result("pass", []), "요약", 3).accuracy).toBe(9);
-    expect(newsMetrics(result("partial", []), "요약", 3).accuracy).toBe(6);
-    expect(newsMetrics(result("miss", []), "요약", 3).accuracy).toBe(3);
+describe("NEWS_AXES", () => {
+  it("3축이고 가중치 합이 100", () => {
+    expect(NEWS_AXES).toHaveLength(3);
+    expect(NEWS_AXES.reduce((s, a) => s + a.weight, 0)).toBe(100);
   });
 
-  it("핵심 포착률이 핵심 정보 점수가 된다", () => {
-    expect(newsMetrics(result("pass", ["a", "b", "c"]), "요약", 3).keyDetails).toBe(10);
-    expect(newsMetrics(result("partial", ["a"]), "요약", 4).keyDetails).toBe(3);
-    expect(newsMetrics(result("miss", []), "요약", 3).keyDetails).toBe(0);
+  it("축마다 1·2·3점 기준 문구가 다 있다", () => {
+    for (const ax of NEWS_AXES) {
+      expect(ax.levels).toHaveLength(3);
+      for (const t of ax.levels) expect(t.length).toBeGreaterThan(5);
+      expect(new Set(ax.levels).size).toBe(3); // 서로 다른 문구
+    }
   });
 
-  it("핵심 포인트가 0개여도 0으로 나누지 않는다", () => {
-    expect(newsMetrics(result("pass", []), "요약", 0).keyDetails).toBe(0);
-  });
-
-  it("짧게 압축할수록 간결성이 높다", () => {
-    const m = (len: number) => newsMetrics(result("pass", []), "가".repeat(len), 3).conciseness;
-    expect(m(0)).toBe(0);
-    expect(m(50)).toBe(10);
-    expect(m(90)).toBe(8);
-    expect(m(140)).toBe(6);
+  it("저장 3축과 가중치가 같아 총점이 호환된다", () => {
+    expect(NEWS_AXES.map((a) => a.weight)).toEqual(AXES.map((a) => a.weight));
   });
 });
 
-describe("newsScores", () => {
-  it("/10 지표를 3축(1~3)으로 옮긴다", () => {
-    expect(levelOf(8)).toBe(3);
-    expect(levelOf(5)).toBe(2);
-    expect(levelOf(4)).toBe(1);
+describe("toScores / fromScores", () => {
+  it("만점은 총점 100", () => {
+    expect(totalOf(toScores(n(3, 3, 3)))).toBe(100);
   });
 
-  it("완벽한 요약은 3축 만점 = 총점 100", () => {
-    const m = newsMetrics(result("pass", ["a", "b"]), "가".repeat(50), 2);
-    const s = newsScores(m);
-    expect(s).toEqual({ context: 3, register: 3, strategy: 3 });
-    expect(totalOf(s)).toBe(100);
+  it("최저점은 총점 33", () => {
+    expect(totalOf(toScores(n(1, 1, 1)))).toBe(33);
   });
 
-  it("핵심을 다 놓치면 맥락 축이 1점", () => {
-    const s = newsScores(newsMetrics(result("miss", []), "가".repeat(50), 3));
-    expect(s.context).toBe(1);
-    expect(s.strategy).toBe(1);
+  it("가중치 40인 핵심 포착이 총점을 가장 크게 움직인다", () => {
+    const base = totalOf(toScores(n(1, 1, 1)));
+    const byGrasp = totalOf(toScores(n(3, 1, 1))) - base;
+    const byAccuracy = totalOf(toScores(n(1, 3, 1))) - base;
+    expect(byGrasp).toBeGreaterThan(byAccuracy);
+  });
+
+  it("왕복해도 값이 보존된다", () => {
+    const s = n(3, 1, 2);
+    expect(fromScores(toScores(s))).toEqual(s);
+  });
+
+  it("축마다 다른 슬롯에 들어간다(덮어쓰기 없음)", () => {
+    const stored = toScores(n(3, 2, 1));
+    expect(new Set(Object.keys(stored)).size).toBe(3);
+    expect(Object.values(stored).sort()).toEqual([1, 2, 3]);
+  });
+});
+
+describe("clampLevel", () => {
+  it("1~3 범위는 그대로", () => {
+    expect(clampLevel(1)).toBe(1);
+    expect(clampLevel(3)).toBe(3);
+  });
+
+  it("범위를 벗어나면 잘라낸다 — 모델이 0이나 5를 뱉어도 채점표가 안 깨지게", () => {
+    expect(clampLevel(0)).toBe(1);
+    expect(clampLevel(-2)).toBe(1);
+    expect(clampLevel(5)).toBe(3);
+    expect(clampLevel(100)).toBe(3);
+  });
+
+  it("소수는 반올림", () => {
+    expect(clampLevel(2.4)).toBe(2);
+    expect(clampLevel(2.6)).toBe(3);
+  });
+
+  it("값이 없거나 숫자가 아니면 중간(2)", () => {
+    expect(clampLevel(undefined)).toBe(2);
+    expect(clampLevel(null)).toBe(2);
+    expect(clampLevel("좋음")).toBe(2);
+    expect(clampLevel(NaN)).toBe(2);
+  });
+
+  it("숫자 문자열은 받아준다", () => {
+    expect(clampLevel("3")).toBe(3);
   });
 });
 
 describe("newsSid", () => {
   it("카테고리 단위 sid라 같은 분야를 반복해도 같은 상황으로 잡힌다", () => {
-    expect(newsSid("economy")).toBe("news:economy");
-    expect(newsSid("economy")).toBe(newsSid("economy"));
+    expect(newsSid("market")).toBe("news:market");
+    expect(newsSid("market")).toBe(newsSid("market"));
   });
 
   it("뉴스 기록은 상황 목록에 없어도 뉴스 모드로 분류된다", () => {
