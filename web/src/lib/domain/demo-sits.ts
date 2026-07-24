@@ -140,17 +140,4 @@ export const MAIL_SITS: Situation[] = [
   },
 ];
 
-// ── 뉴스(pi_4) — NewsPicker 8개 카드([경제,테크,정치,사회,문화,과학,스포츠,세계]) → 실제 카테고리 key 매핑 ──
-// NEWS_CATEGORIES key: market, tech, sports, culture, society
-export const NEWS_CARD_CATS: string[] = [
-  "market", // 경제
-  "tech", // 테크
-  "society", // 정치 → 사회·생활로 매핑
-  "society", // 사회
-  "culture", // 문화
-  "tech", // 과학 → IT·기술로 매핑
-  "sports", // 스포츠
-  "society", // 세계 → 사회·생활로 매핑
-];
-
 export const DEMO_SITS: Situation[] = [...CHAT_SITS, CHAT_COMPLAINT_SIT, ...MAIL_SITS];

@@ -223,7 +223,7 @@ export default function Chat({ situation, onExit, nav }: { situation?: Situation
             </div>
           </div>
           <div className="p-4 border-t border-border-light bg-white shrink-0">
-            <button onClick={finish} className="w-full py-3 bg-white border-2 border-primary text-primary rounded-xl font-label-sm text-label-sm font-bold hover:bg-primary hover:text-white transition-colors">섹션 마치기</button>
+            <button onClick={finish} className="w-full py-3 bg-white border-2 border-primary text-primary rounded-xl font-label-sm text-label-sm font-bold hover:bg-primary hover:text-white transition-colors">세션 마치기</button>
           </div>
         </aside>
       </main>

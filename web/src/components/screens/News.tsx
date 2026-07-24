@@ -3,15 +3,17 @@ import { useEffect, useState } from "react";
 import { useApp } from "@/lib/client/store";
 import { fetchNewsPassage, gradeSummary } from "@/lib/client/api";
 import { NEWS_CATEGORIES } from "@/lib/domain/news-categories";
+import { newsMetrics, newsScores } from "@/lib/domain/news-score";
+import { newsSid, totalOf } from "@/lib/domain/situations";
 import type { NewsPassage, SummaryResult } from "@/lib/domain/types";
 import type { ScreenKey } from "@/components/AppShell";
 import ProfileChip from "@/components/stitch/ProfileChip";
 import { ScoreCard, FeedbackItem, scoreMetrics } from "@/components/stitch/Feedback";
 
 const VERDICT_META = {
-  pass: { label: "훌륭해요", cls: "text-tertiary", icon: "check_circle", acc: 9 },
-  partial: { label: "조금 아쉬워요", cls: "text-progress-orange", icon: "info", acc: 6 },
-  miss: { label: "핵심을 놓쳤어요", cls: "text-error", icon: "error", acc: 3 },
+  pass: { label: "훌륭해요", cls: "text-tertiary", icon: "check_circle" },
+  partial: { label: "조금 아쉬워요", cls: "text-progress-orange", icon: "info" },
+  miss: { label: "핵심을 놓쳤어요", cls: "text-error", icon: "error" },
 } as const;
 
 export default function News({ category, onExit, nav }: { category?: string; onExit: () => void; nav: (k: ScreenKey) => void }) {
@@ -61,11 +63,16 @@ export default function News({ category, onExit, nav }: { category?: string; onE
     }
   }
 
+  // 대화·메일과 같은 3축 기록으로 남기려면 /10 지표를 한 번 거쳐야 한다(news-score.ts).
   const vm = result ? VERDICT_META[result.verdict] : null;
-  const total = passage ? passage.keyPoints.length : 0;
-  const keyDetails = result ? Math.round((result.captured.length / Math.max(1, total)) * 10) : null;
-  const conciseness = result ? (summary.length <= 150 ? (result.verdict === "pass" ? 9 : 7) : 5) : null;
-  const newsTotal = result && vm ? Math.round(((vm.acc + (conciseness ?? 0) + (keyDetails ?? 0)) / 3) * 10) : null;
+  const metrics = result && passage ? newsMetrics(result, summary, passage.keyPoints.length) : null;
+  const scores = metrics ? newsScores(metrics) : null;
+  const newsTotal = scores ? totalOf(scores) : null;
+
+  function finish() {
+    if (scores && passage) app.addSession(newsSid(cat), scores, passage.sourceTitle || passage.work);
+    onExit();
+  }
 
   return (
     <div className="bg-background text-on-background min-h-screen flex flex-col">
@@ -159,10 +166,10 @@ export default function News({ category, onExit, nav }: { category?: string; onE
               <ScoreCard
                 title="평가 지표"
                 total={newsTotal}
-                metrics={result ? scoreMetrics([
-                  { label: "정확성", value: vm ? vm.acc : null },
-                  { label: "간결성", value: conciseness },
-                  { label: "핵심 정보", value: keyDetails },
+                metrics={metrics ? scoreMetrics([
+                  { label: "정확성", value: metrics.accuracy },
+                  { label: "간결성", value: metrics.conciseness },
+                  { label: "핵심 정보", value: metrics.keyDetails },
                 ]) : []}
                 empty="요약을 제출하면 정확성·간결성·핵심 정보에 대한 즉각적인 피드백을 받습니다."
               />
@@ -176,6 +183,7 @@ export default function News({ category, onExit, nav }: { category?: string; onE
                   {result.missed.length > 0 && (
                     <FeedbackItem accent="orange" icon="priority_high" title="놓친 핵심" body={"• " + result.missed.join("\n• ")} />
                   )}
+                  <button onClick={finish} className="w-full mt-1 py-3 bg-white border-2 border-primary text-primary rounded-xl font-label-sm text-label-sm font-bold hover:bg-primary hover:text-white transition-colors">세션 마치기</button>
                 </div>
               )}
             </div>

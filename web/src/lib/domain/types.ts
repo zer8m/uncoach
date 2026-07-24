@@ -69,6 +69,7 @@ export interface SessionRecord {
   sid: string;        // situation id
   scores: Scores;
   ts?: number;         // epoch ms — 스트릭(연속일) 계산용. 과거 기록엔 없을 수 있음
+  title?: string;      // 상황 목록에 없는 기록(뉴스 기사 등)의 표시용 제목
 }
 
 /** 표현 자산 (잘 쓴 순간) */

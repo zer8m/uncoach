@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
 import { useApp } from "@/lib/client/store";
-import { getSituation, situationsForRole, totalOf } from "@/lib/domain/situations";
-import { DEMO_SITS, NEWS_CARD_CATS } from "@/lib/domain/demo-sits";
-import { levelInfo, totalXP } from "@/lib/domain/gamification";
+import { getSituation, situationsForRole, totalOf, modeOf, MODE_LABEL, MODE_ICON, type ModeKey } from "@/lib/domain/situations";
+import { DEMO_SITS } from "@/lib/domain/demo-sits";
+import { NEWS_CATEGORIES } from "@/lib/domain/news-categories";
+import { computeStreak, levelInfo, totalXP } from "@/lib/domain/gamification";
 import DashboardLayout from "@/components/stitch/DashboardLayout";
 import type { Situation } from "@/lib/domain/types";
 import type { ScreenKey } from "@/components/AppShell";
@@ -32,6 +33,12 @@ export default function Home({ nav, start }: { nav: (k: ScreenKey) => void; star
   });
   const series = range === "week" ? weekly : monthly;
   const hasData = series.some((s) => s.n > 0);
+
+  // 차트 아래 요약 — 그래프와 같은 기간의 수치를 숫자로도 보여준다.
+  const from = range === "week" ? monday.getTime() : monday.getTime() - 21 * 86400000;
+  const inRange = history.filter((h) => (h.ts ?? 0) >= from);
+  const rangeAvg = inRange.length ? Math.round(inRange.reduce((a, h) => a + totalOf(h.scores), 0) / inRange.length) : 0;
+  const streak = computeStreak(history);
   // 눈금 상한을 최소 4로 둔다 — 1회 훈련이 차트를 꽉 채워버리면 추이를 못 읽는다.
   const maxC = Math.max(4, ...series.map((s) => s.n));
   const curIdx = range === "week" ? todayIdx : 3;
@@ -52,16 +59,13 @@ export default function Home({ nav, start }: { nav: (k: ScreenKey) => void; star
   const deepChat = freshChat[1] ?? chatSits.find((s) => s.id !== nextChat?.id) ?? nextChat;
 
   // 모드별 실적 (추천 카드용)
-  const modeStat = (email: boolean) => {
-    const rows = history.filter((h) => {
-      const sit = getSituation(h.sid, [...app.customSits, ...DEMO_SITS]);
-      return email ? sit?.medium === "email" : sit?.medium !== "email";
-    });
+  const modeStat = (mode: ModeKey) => {
+    const rows = history.filter((h) => modeOf(h.sid, getSituation(h.sid, [...app.customSits, ...DEMO_SITS])) === mode);
     const n = rows.length;
     return { n, avg: n ? Math.round(rows.reduce((a, h) => a + totalOf(h.scores), 0) / n) : 0 };
   };
-  const mailStat = modeStat(true);
-  const chatStat = modeStat(false);
+  const mailStat = modeStat("email");
+  const chatStat = modeStat("chat");
 
   // 최근 훈련 기록 (실데이터) — 상단 칩으로 걸러 본다.
   const recent = history
@@ -72,11 +76,12 @@ export default function Home({ nav, start }: { nav: (k: ScreenKey) => void; star
       const sit = getSituation(h.sid, [...app.customSits, ...DEMO_SITS]);
       const tot = totalOf(h.scores);
       const done = tot >= 80;
+      const mode = modeOf(h.sid, sit);
       return {
-        icon: sit?.medium === "email" ? "mail" : h.sid.startsWith("news") ? "newspaper" : "forum",
+        icon: MODE_ICON[mode],
         iconColor: done ? "text-tertiary" : "text-primary",
-        title: sit?.title || h.sid,
-        sub: `${sit?.medium === "email" ? "메일 훈련" : h.sid.startsWith("news") ? "뉴스 훈련" : "대화 훈련"} • ${h.d}`,
+        title: sit?.title || h.title || h.sid,
+        sub: `${MODE_LABEL[mode]} • ${h.d}`,
         pct: tot,
         barCls: done ? "bg-tertiary" : "bg-progress-orange",
         pctCls: done ? "text-tertiary" : "text-on-surface-variant",
@@ -121,7 +126,7 @@ export default function Home({ nav, start }: { nav: (k: ScreenKey) => void; star
             </select>
           </div>
           {/* pt-10: 막대 위 말풍선이 잘리지 않게 확보하는 여백 */}
-          <div className="flex-1 min-h-[240px] relative bg-surface rounded-xl flex items-end p-4 pt-10 gap-2 border border-border-light/50">
+          <div className="flex-1 min-h-[240px] max-h-[280px] relative bg-surface rounded-xl flex items-end p-4 pt-10 gap-2 border border-border-light/50">
             {!hasData && (
               <div className="absolute inset-0 flex items-center justify-center text-sm text-on-surface-variant pointer-events-none">
                 {range === "week" ? "이번 주" : "최근 4주"} 훈련 기록이 아직 없어요.
@@ -140,6 +145,12 @@ export default function Home({ nav, start }: { nav: (k: ScreenKey) => void; star
           <div className="flex justify-between text-xs text-on-surface-variant mt-2 px-2">
             {bars.map((b) => <span key={b.label} className="flex-1 text-center">{b.label}</span>)}
           </div>
+          {/* 막대만으론 안 읽히는 값 — 같은 기간의 횟수·평균과 연속일을 숫자로 받쳐준다. */}
+          <div className="mt-auto pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border-light text-sm">
+            <Summary label="훈련" value={`${inRange.length}회`} />
+            <Summary label="평균" value={inRange.length ? `${rangeAvg}점` : "—"} />
+            <Summary label="연속" value={streak.current ? `${streak.current}일` : "—"} />
+          </div>
         </div>
 
         {/* 다음 목표 */}
@@ -155,7 +166,7 @@ export default function Home({ nav, start }: { nav: (k: ScreenKey) => void; star
             {nextChat && (
               <Goal icon="forum" wrap="bg-orange-100 text-progress-orange" title={nextChat.title} sub={`대화 훈련 • ${nextChat.goal}`} onClick={() => start(nextChat)} />
             )}
-            <Goal icon="newspaper" wrap="bg-green-100 text-tertiary" title="오늘의 뉴스 요약" sub={`뉴스 훈련 • ${NEWS_CARD_CATS.length}개 분야 중 선택`} onClick={() => nav("newsPicker")} />
+            <Goal icon="newspaper" wrap="bg-green-100 text-tertiary" title="오늘의 뉴스 요약" sub={`뉴스 훈련 • ${NEWS_CATEGORIES.length}개 분야 중 선택`} onClick={() => nav("newsPicker")} />
           </div>
           <button onClick={() => nav("history")} className="w-full mt-4 py-2 border border-border-light rounded-lg text-on-surface-variant font-medium hover:bg-surface-container-low transition-colors">전체 학습 기록 보기</button>
         </div>
@@ -258,6 +269,15 @@ function RecCard({ onClick, icon, iconCls, blobCls, badge, badgeCls, title, desc
       {stat}
       <div className="mt-4 flex justify-end"><span className="bg-primary text-white text-xs font-bold px-4 py-2 rounded-lg">훈련 시작하기</span></div>
     </button>
+  );
+}
+
+function Summary({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline gap-2">
+      <span className="font-label-sm text-outline">{label}</span>
+      <span className="font-bold text-on-surface">{value}</span>
+    </div>
   );
 }
 

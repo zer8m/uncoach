@@ -65,6 +65,28 @@ export function totalOf(scores: Scores): number {
   return Math.round(AXES.reduce((t, ax) => t + (scores[ax.key] / 3) * ax.weight, 0));
 }
 
+// --- 훈련 모드 판별 ---
+// 기록(SessionRecord)이 어느 훈련에서 나왔는지는 sid로만 알 수 있다. 화면마다 따로 판별하면
+// 뉴스처럼 상황 목록에 없는 모드가 대화로 새기 때문에 여기 한 곳에서만 결정한다.
+
+export type ModeKey = 'chat' | 'email' | 'news';
+
+/** 뉴스 훈련 기록의 sid — 카테고리 단위로 고정(기사마다 바꾸면 '새 상황' XP를 무한 획득) */
+export const newsSid = (category: string) => `news:${category}`;
+
+export const MODE_LABEL: Record<ModeKey, string> = {
+  chat: '대화 훈련',
+  email: '메일 훈련',
+  news: '뉴스 훈련',
+};
+
+export const MODE_ICON: Record<ModeKey, string> = { chat: 'forum', email: 'mail', news: 'newspaper' };
+
+export function modeOf(sid: string, sit?: Situation | null): ModeKey {
+  if (sid.startsWith('news')) return 'news';
+  return sit?.medium === 'email' ? 'email' : 'chat';
+}
+
 /** 상대 페르소나(아바타 이모지·이름·색) — rel/counterpart 키워드로 결정 */
 export function personaOf(sit: { rel?: string; counterpart?: string }): Persona {
   const rel = sit?.rel || '';

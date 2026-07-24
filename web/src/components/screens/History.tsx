@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useApp } from "@/lib/client/store";
-import { getSituation, totalOf } from "@/lib/domain/situations";
+import { getSituation, totalOf, modeOf, MODE_LABEL } from "@/lib/domain/situations";
 import { DEMO_SITS } from "@/lib/domain/demo-sits";
 import DashboardLayout from "@/components/stitch/DashboardLayout";
 import type { ScreenKey } from "@/components/AppShell";
@@ -136,8 +136,8 @@ export default function History({ nav }: { nav: (k: ScreenKey) => void }) {
                           <span className={"font-label-sm px-2 py-0.5 rounded " + (done ? "text-tertiary bg-tertiary/10" : "text-progress-orange bg-progress-orange/10")}>{done ? "완료" : "연습 필요"}</span>
                           <span className="font-label-sm text-outline">{tot}점</span>
                         </div>
-                        <h5 className="font-body-md font-semibold text-on-surface mb-1">{sit?.title || h.sid}</h5>
-                        <p className="font-label-sm text-on-surface-variant">{sit?.medium === "email" ? "메일 훈련" : "대화 훈련"} 세션</p>
+                        <h5 className="font-body-md font-semibold text-on-surface mb-1">{sit?.title || h.title || h.sid}</h5>
+                        <p className="font-label-sm text-on-surface-variant">{MODE_LABEL[modeOf(h.sid, sit)]} 세션</p>
                       </div>
                     </div>
                   );

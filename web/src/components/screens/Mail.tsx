@@ -28,7 +28,6 @@ export default function Mail({ situation, onExit, nav }: { situation?: Situation
     try {
       const res = await scoreDraft({ customSit: sit, draft: body, emailSubject: subject, thread: [] });
       setAttempt(res);
-      app.addSession(sit.id, res.scores);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -37,6 +36,12 @@ export default function Mail({ situation, onExit, nav }: { situation?: Situation
   }
 
   const total = attempt?.total ?? null;
+
+  // 채점 때마다 기록하면 다시 쓸수록 XP가 불어난다. 대화 훈련과 같이 마칠 때 최종 1건만 남긴다.
+  function finish() {
+    if (attempt) app.addSession(sit.id, attempt.scores);
+    onExit();
+  }
 
   return (
     <div className="bg-background text-on-background min-h-screen flex flex-col">
@@ -139,6 +144,10 @@ export default function Mail({ situation, onExit, nav }: { situation?: Situation
                     <button onClick={() => setBody((b) => b + "\n\n" + attempt.fix)} className="px-3 py-1.5 bg-primary/10 text-primary rounded-md text-xs font-medium hover:bg-primary/20 transition-colors">제안 적용</button>
                   }
                 />
+              )}
+
+              {attempt && (
+                <button onClick={finish} className="w-full mt-1 py-3 bg-white border-2 border-primary text-primary rounded-xl font-label-sm text-label-sm font-bold hover:bg-primary hover:text-white transition-colors">세션 마치기</button>
               )}
             </div>
           </div>

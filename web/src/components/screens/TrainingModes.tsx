@@ -1,6 +1,6 @@
 "use client";
 import { useApp } from "@/lib/client/store";
-import { getSituation, totalOf } from "@/lib/domain/situations";
+import { getSituation, totalOf, modeOf, MODE_LABEL, MODE_ICON, type ModeKey } from "@/lib/domain/situations";
 import { DEMO_SITS } from "@/lib/domain/demo-sits";
 import DashboardLayout from "@/components/stitch/DashboardLayout";
 import type { ScreenKey } from "@/components/AppShell";
@@ -13,17 +13,15 @@ function ModeStat({ n, avg }: { n: number; avg: number }) {
 export default function TrainingModes({ nav }: { nav: (k: ScreenKey) => void }) {
   const app = useApp();
 
-  // 모드별 실적 (대화/메일). 뉴스 훈련은 아직 기록으로 저장되지 않는다.
-  const modeStat = (email: boolean) => {
-    const rows = app.history.filter((h) => {
-      const sit = getSituation(h.sid, [...app.customSits, ...DEMO_SITS]);
-      return email ? sit?.medium === "email" : sit?.medium !== "email";
-    });
+  // 모드별 실적 (대화/뉴스/메일)
+  const modeStat = (mode: ModeKey) => {
+    const rows = app.history.filter((h) => modeOf(h.sid, getSituation(h.sid, [...app.customSits, ...DEMO_SITS])) === mode);
     const n = rows.length;
     return { n, avg: n ? Math.round(rows.reduce((a, h) => a + totalOf(h.scores), 0) / n) : 0 };
   };
-  const chatStat = modeStat(false);
-  const mailStat = modeStat(true);
+  const chatStat = modeStat("chat");
+  const mailStat = modeStat("email");
+  const newsStat = modeStat("news");
 
   // 최근 훈련 (실데이터) — 기록이 없으면 아래 안내 문구로 대체된다.
   const recent = app.history
@@ -32,13 +30,13 @@ export default function TrainingModes({ nav }: { nav: (k: ScreenKey) => void }) 
     .map((h) => {
       const sit = getSituation(h.sid, [...app.customSits, ...DEMO_SITS]);
       const tot = totalOf(h.scores);
-      const email = sit?.medium === "email";
+      const mode = modeOf(h.sid, sit);
       return {
         key: h.ts ?? h.sid,
-        icon: email ? "mail" : h.sid.startsWith("news") ? "newspaper" : "forum",
-        wrap: email ? "bg-secondary-container/30 text-primary" : "bg-chat-bg-user text-primary",
-        title: sit?.title || h.sid,
-        mode: email ? "메일 훈련" : h.sid.startsWith("news") ? "뉴스 훈련" : "대화 훈련",
+        icon: MODE_ICON[mode],
+        wrap: mode === "email" ? "bg-secondary-container/30 text-primary" : mode === "news" ? "bg-tertiary-container/10 text-tertiary" : "bg-chat-bg-user text-primary",
+        title: sit?.title || h.title || h.sid,
+        mode: MODE_LABEL[mode],
         done: tot >= 80,
         total: tot,
       };
@@ -80,7 +78,7 @@ export default function TrainingModes({ nav }: { nav: (k: ScreenKey) => void }) 
           <h3 className="font-headline-md text-headline-md text-on-surface mb-3">뉴스 요약 훈련</h3>
           <p className="font-body-md text-body-md text-on-surface-variant mb-8 flex-1">복잡한 기사를 읽고 핵심을 간결하게 요약하는 연습으로 이해력과 정보 추출 능력을 키웁니다.</p>
           <div className="flex items-center justify-between border-t border-border-light pt-4 mt-auto">
-            <p className="text-xs text-slate-muted">최신 기사를 실시간으로 가져와요</p>
+            {newsStat.n ? <ModeStat n={newsStat.n} avg={newsStat.avg} /> : <p className="text-xs text-slate-muted">최신 기사를 실시간으로 가져와요</p>}
             <button onClick={() => nav("newsPicker")} className="bg-primary text-white font-label-sm text-label-sm font-bold px-6 py-3 rounded-lg hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-card">훈련하기</button>
           </div>
         </div>
