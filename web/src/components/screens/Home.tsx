@@ -305,7 +305,7 @@ function DailyGoalRing({ earned, goal, progress, met }: DailyGoalInfo) {
         <svg viewBox="0 0 44 44" className="w-10 h-10 -rotate-90">
           <circle cx="22" cy="22" r={R} fill="none" strokeWidth="4" stroke="currentColor" className="text-surface-container-high" />
           <circle
-            cx="22" cy="22" r={R} fill="none" strokeWidth="4" strokeLinecap="round" stroke="currentColor"
+            cx="22" cy="22" r={R} fill="none" strokeWidth="4" strokeLinecap={shown > 0 ? "round" : "butt"} stroke="currentColor"
             className={met ? "text-tertiary" : "text-primary"}
             strokeDasharray={C}
             style={{ strokeDashoffset: C * (1 - shown), transition: "stroke-dashoffset 800ms cubic-bezier(0.22, 1, 0.36, 1)" }}
