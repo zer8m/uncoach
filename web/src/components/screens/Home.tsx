@@ -312,8 +312,10 @@ function DailyGoalRing({ earned, goal, progress, met }: DailyGoalInfo) {
           />
         </svg>
         <span
-          className={"material-symbols-outlined absolute inset-0 flex items-center justify-center text-[18px] transition-colors " + (met ? "text-tertiary" : "text-progress-orange")}
-          style={met ? { fontVariationSettings: "'FILL' 1" } : undefined}
+          className={"material-symbols-outlined absolute inset-0 transition-colors " + (met ? "text-tertiary" : "text-progress-orange")}
+          // material-symbols 폰트 CSS가 display·font-size를 덮어써 flex/text-[18px] 유틸이 무력화된다.
+          // 인라인(최고 우선순위)으로 강제해야 아이콘이 링 안에 세로 중앙으로 앉는다.
+          style={{ display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, lineHeight: 1, ...(met ? { fontVariationSettings: "'FILL' 1" } : null) }}
         >
           {met ? "check_circle" : "local_fire_department"}
         </span>
