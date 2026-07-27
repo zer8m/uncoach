@@ -73,9 +73,6 @@ export const NEWS_AXES: NewsAxis[] = [
 
 export type NewsScores = Record<NewsAxisKey, number>;
 
-/** 요약 가이드 기준: 3문장 이내 · 150자 이내 */
-export const SUMMARY_MAX_LEN = 150;
-
 /** 1~3 → 라벨. 대화·메일 피드백(위험/무난/적절)과 같은 3단계를 쓴다. */
 export const NEWS_LEVEL_LABEL = ['-', '아쉬움', '무난', '적절'] as const;
 
