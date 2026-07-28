@@ -45,7 +45,7 @@ function unavail(e: Error): Error {
   return e;
 }
 
-function friendlyError(status: number, data: GeminiResponse | null): Error {
+export function friendlyError(status: number, data: GeminiResponse | null): Error {
   const raw = data?.error?.message || `HTTP ${status}`;
   // 429(사용량 소진)·5xx(서버 불안정)는 잠시 후 회복되는 일시적 불가 → 폴백 허용. 키/권한 오류는 제외.
   if (status === 429 || status >= 500) return unavail(new Error(rawFriendly(status, data)));
