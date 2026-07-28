@@ -1,6 +1,5 @@
 // 계정·세션 데이터 접근 계층
 import { db } from "./client";
-import type { AppStateBlob } from "../domain/types";
 
 export interface UserRow {
   id: string;
@@ -38,19 +37,30 @@ export async function deleteSession(token: string): Promise<void> {
   await sql`delete from auth_sessions where token = ${token}`;
 }
 
-/** 계정에 상태가 없으면 익명(기기) 상태를 이관해 진척을 이어준다. */
-export async function adoptBlobIfEmpty(ownerId: string, fromDeviceId: string): Promise<void> {
+// ── 비밀번호 재설정 ──────────────────────────────────────────────────────
+
+export async function createPasswordReset(token: string, userId: string, expiresAt: Date): Promise<void> {
   const sql = db();
-  const existing = await sql`select 1 from app_state where device_id = ${ownerId}`;
-  if (existing.length) return;
-  const dev = await sql`select data from app_state where device_id = ${fromDeviceId}`;
-  if (!dev.length) return;
-  // 훈련 기록·표현·커스텀 상황은 가져오되 프로필은 두고 온다.
-  // 게스트로 둘러본 사람이 가입한 본인이라는 보장이 없다 — 공용 기기면 남의 이름·나이·목표를
-  // 그대로 물려받는다. 프로필을 비우면 가입 직후 온보딩이 떠서 본인 정보를 직접 넣게 된다.
-  const data = { ...(dev[0].data as AppStateBlob), profile: null };
-  await sql`
-    insert into app_state (device_id, data, updated_at)
-    values (${ownerId}, ${sql.json(data as unknown as Parameters<typeof sql.json>[0])}, now())
-    on conflict (device_id) do nothing`;
+  await sql`insert into password_resets (token, user_id, expires_at) values (${token}, ${userId}, ${expiresAt})`;
+}
+
+/** 유효한(미사용·미만료) 재설정 토큰이면 user_id 반환, 아니면 null. */
+export async function findValidReset(token: string): Promise<string | null> {
+  const sql = db();
+  const rows = await sql`
+    select user_id from password_resets
+    where token = ${token} and used_at is null and expires_at > now()`;
+  return rows.length ? (rows[0].user_id as string) : null;
+}
+
+export async function markResetUsed(token: string): Promise<void> {
+  const sql = db();
+  await sql`update password_resets set used_at = now() where token = ${token}`;
+}
+
+/** 비밀번호 변경 + 이 계정의 모든 세션 무효화(다른 기기 강제 로그아웃). */
+export async function updateUserPassword(userId: string, passHash: string): Promise<void> {
+  const sql = db();
+  await sql`update users set pass_hash = ${passHash} where id = ${userId}`;
+  await sql`delete from auth_sessions where user_id = ${userId}`;
 }

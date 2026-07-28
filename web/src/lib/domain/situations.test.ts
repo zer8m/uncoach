@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { totalOf, personaOf, getSituation, splitBubbles, SITUATIONS, situationsForRole, ROLES } from "./situations";
+import { totalOf, personaOf, getSituation, splitBubbles, SITUATIONS, situationsForRole, effectiveRole, ROLES } from "./situations";
 import type { Situation } from "./types";
 
 describe("totalOf", () => {
@@ -127,5 +127,27 @@ describe("situationsForRole", () => {
       expect(situationsForRole(role, "chat").length, `${role} 대화`).toBeGreaterThanOrEqual(3);
       expect(situationsForRole(role, "email").length, `${role} 메일`).toBeGreaterThanOrEqual(2);
     }
+  });
+});
+
+describe("effectiveRole — '기타(자유입력)' 직업의 필터 해석", () => {
+  it("사전 직업이면 그대로 쓴다", () => {
+    expect(effectiveRole({ role: "대학생" })).toBe("대학생");
+  });
+
+  it("기타(자유입력): roleKey가 매핑돼 있으면 그걸 쓴다", () => {
+    // role은 사용자가 적은 임의 직업, roleKey는 AI가 매핑한 사전 직업군.
+    expect(effectiveRole({ role: "바리스타", roleKey: "영업·세일즈" })).toBe("영업·세일즈");
+  });
+
+  it("매핑 실패(roleKey 없음)나 알 수 없는 값이면 undefined — 전체 상황(빈 화면 방지)", () => {
+    expect(effectiveRole({ role: "바리스타" })).toBeUndefined();
+    expect(effectiveRole({ role: "바리스타", roleKey: "점성술사" })).toBeUndefined();
+    expect(effectiveRole(null)).toBeUndefined();
+  });
+
+  it("effectiveRole 결과는 situationsForRole가 실제로 거를 수 있는 값이다", () => {
+    const r = effectiveRole({ role: "바리스타", roleKey: "영업·세일즈" });
+    expect(situationsForRole(r, "chat").length).toBeGreaterThan(0);
   });
 });

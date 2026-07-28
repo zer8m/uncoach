@@ -1,17 +1,38 @@
 "use client";
 import { useState } from "react";
-import { login, signup } from "@/lib/client/api";
+import { login, signup, forgotPassword } from "@/lib/client/api";
 
 export default function Login({ onAuthed, onGuest }: { onAuthed: () => void; onGuest: () => void }) {
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+
+  function switchMode(m: "login" | "signup" | "forgot") {
+    setMode(m);
+    setError(null);
+    setSent(false);
+  }
 
   async function submit() {
+    if (mode === "forgot") {
+      if (!email.trim()) return setError("이메일을 입력해주세요.");
+      setBusy(true);
+      setError(null);
+      try {
+        await forgotPassword(email.trim());
+        setSent(true);
+      } catch (e) {
+        setError((e as Error).message);
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     if (!email.trim() || !pw) return setError("이메일과 비밀번호를 입력해주세요.");
     if (!agree) return setError("서비스 약관에 동의해주세요.");
     setBusy(true);
@@ -50,74 +71,101 @@ export default function Login({ onAuthed, onGuest }: { onAuthed: () => void; onG
 
           <div className="flex-1 w-full max-w-[480px]">
             <div className="rounded-[2rem] p-8 md:p-12 w-full bg-white/70 backdrop-blur-xl border border-white/60 shadow-pop">
-              <h2 className="font-headline-lg text-headline-lg text-slate-dark mb-8">{mode === "login" ? "로그인" : "회원가입"}</h2>
-              <div className="flex flex-col gap-5">
-                <div className="relative">
-                  <input
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-surface-bright/50 border border-border-light rounded-xl px-4 py-4 text-slate-dark placeholder-slate-muted focus:ring-2 focus:ring-primary/50 focus:outline-none transition-all"
-                    placeholder="아이디"
-                    type="text"
-                  />
+              <h2 className="font-headline-lg text-headline-lg text-slate-dark mb-8">{mode === "login" ? "로그인" : mode === "signup" ? "회원가입" : "비밀번호 재설정"}</h2>
+
+              {mode === "forgot" && sent ? (
+                <div className="flex flex-col gap-5">
+                  <div className="rounded-xl bg-tertiary-container/60 text-on-tertiary-container px-4 py-4 text-sm leading-relaxed">
+                    입력하신 이메일로 계정이 있다면 <b>재설정 링크</b>를 보냈어요. 메일함(스팸함 포함)을 확인해주세요. 링크는 30분간 유효합니다.
+                  </div>
+                  <button type="button" onClick={() => switchMode("login")} className="text-center text-sm text-primary hover:underline">
+                    로그인으로 돌아가기
+                  </button>
                 </div>
-                <div className="relative">
-                  <input
-                    value={pw}
-                    onChange={(e) => setPw(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && submit()}
-                    className="w-full bg-surface-bright/50 border border-border-light rounded-xl px-4 py-4 pr-12 text-slate-dark placeholder-slate-muted focus:ring-2 focus:ring-primary/50 focus:outline-none transition-all"
-                    placeholder="비밀번호"
-                    type={showPw ? "text" : "password"}
-                  />
+              ) : (
+                <div className="flex flex-col gap-5">
+                  <div className="relative">
+                    <input
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && mode === "forgot" && submit()}
+                      className="w-full bg-surface-bright/50 border border-border-light rounded-xl px-4 py-4 text-slate-dark placeholder-slate-muted focus:ring-2 focus:ring-primary/50 focus:outline-none transition-all"
+                      placeholder="아이디(이메일)"
+                      type="text"
+                    />
+                  </div>
+
+                  {mode === "forgot" ? (
+                    <p className="text-sm text-slate-muted -mt-1">가입한 이메일 주소로 새 비밀번호를 설정할 수 있는 링크를 보내드려요.</p>
+                  ) : (
+                    <>
+                      <div className="relative">
+                        <input
+                          value={pw}
+                          onChange={(e) => setPw(e.target.value)}
+                          onKeyDown={(e) => e.key === "Enter" && submit()}
+                          className="w-full bg-surface-bright/50 border border-border-light rounded-xl px-4 py-4 pr-12 text-slate-dark placeholder-slate-muted focus:ring-2 focus:ring-primary/50 focus:outline-none transition-all"
+                          placeholder="비밀번호"
+                          type={showPw ? "text" : "password"}
+                        />
+                        <button
+                          onClick={() => setShowPw((v) => !v)}
+                          className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-muted hover:text-slate-dark transition-colors"
+                          type="button"
+                        >
+                          <span className="material-symbols-outlined text-[20px]">{showPw ? "visibility" : "visibility_off"}</span>
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-2 mt-2">
+                        <input
+                          id="terms"
+                          type="checkbox"
+                          checked={agree}
+                          onChange={(e) => setAgree(e.target.checked)}
+                          className="w-4 h-4 rounded accent-[var(--color-primary)] border-slate-300"
+                        />
+                        <label className="text-sm text-slate-muted" htmlFor="terms">
+                          <span className="text-primary">이용약관</span>을 확인했으며 동의합니다
+                        </label>
+                      </div>
+                    </>
+                  )}
+
+                  {error && <div className="rounded-xl bg-error-container text-on-error-container px-4 py-2.5 text-sm">{error}</div>}
                   <button
-                    onClick={() => setShowPw((v) => !v)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-muted hover:text-slate-dark transition-colors"
+                    onClick={submit}
+                    disabled={busy}
+                    className="w-full bg-primary hover:bg-primary-container text-white rounded-xl py-4 font-bold text-lg mt-2 transition-all shadow-pop active:scale-[0.98] disabled:opacity-60"
                     type="button"
                   >
-                    <span className="material-symbols-outlined text-[20px]">{showPw ? "visibility" : "visibility_off"}</span>
+                    {busy ? "처리 중…" : mode === "login" ? "로그인" : mode === "signup" ? "회원가입" : "재설정 메일 보내기"}
                   </button>
+
+                  {mode === "forgot" ? (
+                    <button type="button" onClick={() => switchMode("login")} className="mt-2 text-center text-sm text-slate-muted hover:text-primary transition-colors">
+                      로그인으로 돌아가기
+                    </button>
+                  ) : (
+                    <>
+                      <div className="flex justify-between items-center mt-6 text-sm">
+                        <button type="button" onClick={() => switchMode("forgot")} className="text-slate-muted hover:text-primary transition-colors">
+                          비밀번호를 잊으셨나요?
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => switchMode(mode === "login" ? "signup" : "login")}
+                          className="text-slate-muted hover:text-primary transition-colors"
+                        >
+                          {mode === "login" ? "회원가입" : "이미 계정이 있어요 — 로그인"}
+                        </button>
+                      </div>
+                      <button type="button" onClick={onGuest} className="mt-2 text-center text-sm text-slate-muted hover:text-primary transition-colors">
+                        게스트로 둘러보기
+                      </button>
+                    </>
+                  )}
                 </div>
-                <div className="flex items-center gap-2 mt-2">
-                  <input
-                    id="terms"
-                    type="checkbox"
-                    checked={agree}
-                    onChange={(e) => setAgree(e.target.checked)}
-                    className="w-4 h-4 rounded accent-[var(--color-primary)] border-slate-300"
-                  />
-                  <label className="text-sm text-slate-muted" htmlFor="terms">
-                    <span className="text-primary">이용약관</span>을 확인했으며 동의합니다
-                  </label>
-                </div>
-                {error && <div className="rounded-xl bg-error-container text-on-error-container px-4 py-2.5 text-sm">{error}</div>}
-                <button
-                  onClick={submit}
-                  disabled={busy}
-                  className="w-full bg-primary hover:bg-primary-container text-white rounded-xl py-4 font-bold text-lg mt-2 transition-all shadow-pop active:scale-[0.98] disabled:opacity-60"
-                  type="button"
-                >
-                  {busy ? "처리 중…" : mode === "login" ? "로그인" : "회원가입"}
-                </button>
-                <div className="flex justify-between items-center mt-6 text-sm">
-                  <button type="button" className="text-slate-muted hover:text-primary transition-colors">
-                    비밀번호를 잊으셨나요?
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode(mode === "login" ? "signup" : "login");
-                      setError(null);
-                    }}
-                    className="text-slate-muted hover:text-primary transition-colors"
-                  >
-                    {mode === "login" ? "회원가입" : "이미 계정이 있어요 — 로그인"}
-                  </button>
-                </div>
-                <button type="button" onClick={onGuest} className="mt-2 text-center text-sm text-slate-muted hover:text-primary transition-colors">
-                  게스트로 둘러보기
-                </button>
-              </div>
+              )}
             </div>
           </div>
         </div>

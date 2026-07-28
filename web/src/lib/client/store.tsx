@@ -11,7 +11,7 @@ import type {
 } from "@/lib/domain/types";
 import { fetchState, putState } from "./api";
 
-const LS_KEY = "uncoach-web-v1";
+export const LS_KEY = "uncoach-web-v1";
 const EMPTY: AppStateBlob = { profile: null, history: [], assets: [], customSits: [] };
 
 interface Store {

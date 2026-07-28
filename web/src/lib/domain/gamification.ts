@@ -226,27 +226,29 @@ export interface Badge {
   check: (s: GamificationState) => boolean;
 }
 
+// 아이콘은 배지마다 고유해야 한눈에 구분된다(예전엔 스트릭 3개가 전부 🔥라 헷갈렸다).
+// id·check는 저장/테스트가 참조하므로 고정 — 표시용 icon/label/desc만 다듬는다.
 export const BADGES: Badge[] = [
-  { id: 'first-session', icon: '🌱', label: '첫 걸음', desc: '첫 훈련 세션 완료', check: (s) => s.history.length >= 1 },
-  { id: 'score-90', icon: '💎', label: '거의 완벽', desc: '한 세션에서 90점 이상 획득', check: (s) => s.history.some((h) => totalOf(h.scores) >= 90) },
-  { id: 'sessions-10', icon: '📚', label: '꾸준한 훈련', desc: '세션 10회 완료', check: (s) => s.history.length >= 10 },
-  { id: 'sessions-50', icon: '🏆', label: '숙련자', desc: '세션 50회 완료', check: (s) => s.history.length >= 50 },
-  { id: 'streak-3', icon: '🔥', label: '3일 연속', desc: '3일 연속 훈련', check: (s) => computeStreak(s.history).best >= 3 },
-  { id: 'streak-7', icon: '🔥', label: '일주일 연속', desc: '7일 연속 훈련', check: (s) => computeStreak(s.history).best >= 7 },
-  { id: 'streak-30', icon: '🔥', label: '한 달 연속', desc: '30일 연속 훈련', check: (s) => computeStreak(s.history).best >= 30 },
-  { id: 'assets-5', icon: '✨', label: '표현 수집가', desc: '잘 쓴 표현 5개 수집', check: (s) => s.assets.length >= 5 },
+  { id: 'first-session', icon: '🌱', label: '첫 걸음', desc: '첫 훈련을 마쳤어요', check: (s) => s.history.length >= 1 },
+  { id: 'score-90', icon: '💎', label: '고수의 한 수', desc: '한 세션에서 90점 이상', check: (s) => s.history.some((h) => totalOf(h.scores) >= 90) },
+  { id: 'sessions-10', icon: '📚', label: '꾸준한 손', desc: '훈련 10회 달성', check: (s) => s.history.length >= 10 },
+  { id: 'sessions-50', icon: '🥇', label: '베테랑', desc: '훈련 50회 달성', check: (s) => s.history.length >= 50 },
+  { id: 'streak-3', icon: '🔥', label: '불붙은 3일', desc: '3일 연속 훈련', check: (s) => computeStreak(s.history).best >= 3 },
+  { id: 'streak-7', icon: '⚡', label: '일주일 개근', desc: '7일 연속 훈련', check: (s) => computeStreak(s.history).best >= 7 },
+  { id: 'streak-30', icon: '👑', label: '한 달 마스터', desc: '30일 연속 훈련', check: (s) => computeStreak(s.history).best >= 30 },
+  { id: 'assets-5', icon: '✨', label: '표현 수집가', desc: '잘 쓴 표현 5개 저장', check: (s) => s.assets.length >= 5 },
   {
     id: 'perfect-3',
     icon: '💯',
     label: '완벽주의자',
-    desc: '만점(100점) 세션 3회 달성',
+    desc: '만점(100점) 세션 3회',
     check: (s) => s.history.filter((h) => totalOf(h.scores) === 100).length >= 3,
   },
   {
     id: 'balanced',
     icon: '⚖️',
-    label: '균형잡힌 화용',
-    desc: '세 축 평균 2.5 이상',
+    label: '균형의 달인',
+    desc: '세 축 평균 2.5점 이상',
     check: (s) =>
       s.history.length > 0 &&
       AXES.every((ax) => s.history.reduce((sum, h) => sum + h.scores[ax.key], 0) / s.history.length >= 2.5),

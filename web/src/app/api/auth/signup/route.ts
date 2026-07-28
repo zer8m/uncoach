@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbConfigured } from "@/lib/db/client";
-import { findUserByEmail, createUser, adoptBlobIfEmpty } from "@/lib/db/auth-repo";
+import { findUserByEmail, createUser } from "@/lib/db/auth-repo";
 import { hashPassword, newUserId, startSession } from "@/lib/server/auth";
-import { getDeviceId } from "@/lib/server/device";
 import { sameOrigin, rateLimit, clientIp } from "@/lib/server/guard";
 
 export const runtime = "nodejs";
@@ -33,9 +32,9 @@ export async function POST(req: NextRequest) {
     const id = newUserId();
     await createUser(id, email, await hashPassword(password));
     await startSession(id);
-    // 익명(기기)으로 쌓은 진척을 계정으로 이관
-    const device = await getDeviceId();
-    await adoptBlobIfEmpty(`u:${id}`, device);
+    // 계정은 항상 빈 상태로 시작한다. 예전엔 기기(게스트) 기록을 이관했으나,
+    // 공용 브라우저에서 남의 훈련 기록이 새 계정에 딸려오는 누수가 있어 제거했다.
+    // 계정별 데이터는 오직 'u:{id}' 키로만 격리된다.
     return NextResponse.json({ user: { email } });
   } catch (e) {
     console.error("[api/auth/signup]", e);

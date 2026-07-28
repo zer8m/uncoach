@@ -1,6 +1,6 @@
 "use client";
 import { useApp } from "@/lib/client/store";
-import { situationsForRole } from "@/lib/domain/situations";
+import { situationsForRole, effectiveRole } from "@/lib/domain/situations";
 import type { Situation } from "@/lib/domain/types";
 import type { ScreenKey } from "@/components/AppShell";
 import ProfileChip from "@/components/stitch/ProfileChip";
@@ -28,7 +28,7 @@ function meta(id: string) {
 
 export default function ChatPicker({ nav, onPick, onCreate }: { nav: (k: ScreenKey) => void; onPick: (sit: Situation) => void; onCreate: () => void }) {
   const app = useApp();
-  const role = app.profile?.role;
+  const role = effectiveRole(app.profile);
   // situationsForRole이 직업으로 이미 걸러준다 — 목록에 남은 건 전부 내 직업 상황이다.
   const list = situationsForRole(role, "chat").slice(0, 6);
   const roleMatched = !!role && list.length > 0;

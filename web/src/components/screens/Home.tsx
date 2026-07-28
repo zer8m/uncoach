@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useApp } from "@/lib/client/store";
-import { getSituation, situationsForRole, totalOf, modeOf, MODE_LABEL, MODE_ICON, type ModeKey } from "@/lib/domain/situations";
+import { getSituation, situationsForRole, effectiveRole, totalOf, modeOf, MODE_LABEL, MODE_ICON, type ModeKey } from "@/lib/domain/situations";
 import { DEMO_SITS } from "@/lib/domain/demo-sits";
 import { NEWS_CATEGORIES } from "@/lib/domain/news-categories";
 import { computeStreak, levelInfo, totalXP, dailyGoal, type DailyGoalInfo } from "@/lib/domain/gamification";
@@ -14,7 +14,7 @@ const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
 export default function Home({ nav, start }: { nav: (k: ScreenKey) => void; start: (sit: Situation) => void }) {
   const app = useApp();
   const history = app.history;
-  const role = app.profile?.role;
+  const role = effectiveRole(app.profile);
   const name = app.profile?.name || app.profile?.role || "진수";
   const [range, setRange] = useState<"week" | "month">("week");
   const [filter, setFilter] = useState<"all" | "done" | "ongoing">("all");

@@ -77,3 +77,13 @@ create table if not exists auth_sessions (
   expires_at timestamptz not null
 );
 create index if not exists auth_sessions_user_idx on auth_sessions (user_id);
+
+-- 비밀번호 재설정 토큰(이메일 발송). 1회용·만료·단시간.
+create table if not exists password_resets (
+  token      text primary key,      -- 랜덤 opaque 토큰(이메일 링크)
+  user_id    text not null references users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null,
+  used_at    timestamptz            -- 사용되면 기록(재사용 차단)
+);
+create index if not exists password_resets_user_idx on password_resets (user_id);

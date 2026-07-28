@@ -1,5 +1,5 @@
 "use client";
-import { useApp } from "@/lib/client/store";
+import { useApp, LS_KEY } from "@/lib/client/store";
 import { useTheme } from "@/lib/client/theme";
 import { logout } from "@/lib/client/api";
 import DashboardLayout from "@/components/stitch/DashboardLayout";
@@ -38,6 +38,11 @@ export default function Settings({ nav }: { nav: (k: ScreenKey) => void }) {
             onClick={async () => {
               try {
                 await logout();
+              } catch {}
+              // 로그아웃 시 로컬 캐시를 비운다. 안 그러면 이 브라우저에서 다른 아이디로
+              // 로그인했을 때 이전 계정의 훈련 기록이 남아 보인다(계정별 격리).
+              try {
+                localStorage.removeItem(LS_KEY);
               } catch {}
               window.location.reload();
             }}

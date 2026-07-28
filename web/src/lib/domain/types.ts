@@ -84,6 +84,9 @@ export interface AssetRecord {
 
 export interface Profile {
   role: string;
+  /** 상황 필터에 쓰는 사전 정의 직업군. '기타(자유입력)'일 때 role은 사용자가 적은 직업,
+   *  roleKey는 그와 가장 가까운 사전 직업군(AI 분류). 사전 직업이면 role과 동일. */
+  roleKey?: string;
   age?: string;
   gender?: string;
   goal?: string;

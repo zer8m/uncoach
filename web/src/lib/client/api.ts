@@ -76,6 +76,36 @@ export const login = (email: string, password: string) => authPost("/api/auth/lo
 export const signup = (email: string, password: string) => authPost("/api/auth/signup", { email, password });
 export const logout = () => authPost("/api/auth/logout");
 
+async function okPost(path: string, body: unknown): Promise<void> {
+  const r = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "요청에 실패했습니다.");
+}
+
+/** 비밀번호 재설정 메일 발송 요청. 계정 존재 여부와 무관하게 성공 처리(열거 방지). */
+export const forgotPassword = (email: string) => okPost("/api/auth/forgot", { email });
+/** 재설정 링크의 토큰으로 새 비밀번호 설정. */
+export const resetPassword = (token: string, password: string) => okPost("/api/auth/reset", { token, password });
+
+/** 자유입력 직업('기타')을 가장 가까운 사전 직업군으로 매핑. 실패 시 "" (전체 상황). */
+export async function classifyRole(job: string): Promise<string> {
+  try {
+    const r = await fetch("/api/classify-role", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ job }),
+    });
+    const j = await r.json();
+    return typeof j.role === "string" ? j.role : "";
+  } catch {
+    return "";
+  }
+}
+
 export async function generateSituation(input: {
   title: string;
   who?: string;

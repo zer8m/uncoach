@@ -57,6 +57,21 @@ export function situationsForRole(role: string | undefined, kind: 'chat' | 'emai
   return pool.filter((s) => (s.roles || []).includes(role));
 }
 
+/** 사전 정의된 직업군 라벨 집합 — 상황이 이 값으로만 태그돼 있다. */
+export const ROLE_KEYS: ReadonlySet<string> = new Set(ROLES.map(([label]) => label));
+
+/**
+ * 상황 필터에 쓸 '유효 직업군'을 고른다.
+ * '기타(자유입력)' 직업이면 role은 임의 문자열이라 필터가 비므로, AI가 매핑한 roleKey를 쓴다.
+ * 매핑이 없거나 알 수 없는 값이면 undefined → 전체 상황을 보여준다(빈 화면 방지).
+ */
+export function effectiveRole(profile: { role?: string; roleKey?: string } | null | undefined): string | undefined {
+  if (!profile) return undefined;
+  if (profile.roleKey && ROLE_KEYS.has(profile.roleKey)) return profile.roleKey;
+  if (profile.role && ROLE_KEYS.has(profile.role)) return profile.role;
+  return undefined;
+}
+
 /** 총점 0~100 (각 축 1~3을 가중 합산) */
 export function totalOf(scores: Scores): number {
   return Math.round(AXES.reduce((t, ax) => t + (scores[ax.key] / 3) * ax.weight, 0));

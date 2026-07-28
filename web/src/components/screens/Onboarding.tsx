@@ -1,7 +1,10 @@
 "use client";
 import { useState } from "react";
 import { useApp } from "@/lib/client/store";
+import { classifyRole } from "@/lib/client/api";
 import { ROLES } from "@/lib/domain/situations";
+
+const OTHER = "기타";
 
 const AGES = [
   { v: "10대", l: "10대" },
@@ -15,7 +18,11 @@ const GENDERS = [
   { v: "여성", l: "여성" },
   { v: "밝히지 않음", l: "기타" },
 ];
-const INTERESTS = ["리더십", "커뮤니케이션", "생산성", "마인드셋", "테크/IT", "건강/웰빙"];
+const INTERESTS = [
+  "리더십", "커뮤니케이션", "생산성", "마인드셋", "테크/IT", "건강/웰빙",
+  "글쓰기", "발표·스피치", "협상·설득", "대인관계", "커리어·이직", "학업·자기계발",
+  "시사·교양", "재테크", "취미·여가",
+];
 
 export default function Onboarding({ onDone }: { onDone: () => void }) {
   const app = useApp();
@@ -23,15 +30,29 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
   const [age, setAge] = useState("");
   const [gender, setGender] = useState("");
   const [occupation, setOccupation] = useState("");
+  const [customJob, setCustomJob] = useState("");
   const [interests, setInterests] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
 
   function toggleInterest(v: string) {
     setInterests((cur) => (cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]));
   }
 
-  function save() {
+  async function save() {
+    if (busy) return;
+    setBusy(true);
+    // 직업이 '기타'면 사용자가 적은 직업을 role로 두고, 훈련 상황 필터에 쓸 roleKey는
+    // AI가 가장 가까운 사전 직업군으로 매핑한다(매핑 실패 시 전체 상황).
+    let role = occupation;
+    let roleKey: string | undefined = occupation || undefined;
+    if (occupation === OTHER) {
+      const job = customJob.trim();
+      role = job || OTHER;
+      roleKey = job ? (await classifyRole(job)) || undefined : undefined;
+    }
     app.saveProfile({
-      role: occupation || "",
+      role: role || "",
+      roleKey,
       name: name.trim() || undefined,
       age: age || undefined,
       gender: gender || undefined,
@@ -131,11 +152,24 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
                 >
                   <option value="" disabled>직업군을 선택하세요</option>
                   {ROLES.map(([label]) => <option key={label} value={label}>{label}</option>)}
+                  <option value={OTHER}>기타 (직접 입력)</option>
                 </select>
                 <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-outline">
                   <span className="material-symbols-outlined">expand_more</span>
                 </div>
               </div>
+              {occupation === OTHER && (
+                <input
+                  type="text"
+                  value={customJob}
+                  onChange={(e) => setCustomJob(e.target.value)}
+                  placeholder="직업을 입력하세요 (예: 바리스타, 물리치료사)"
+                  className="mt-2 block w-full px-4 py-3 text-body-lg font-body-lg bg-surface border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-on-surface"
+                />
+              )}
+              {occupation === OTHER && (
+                <p className="text-label-sm font-label-sm text-slate-muted">입력한 직업과 가장 가까운 상황으로 훈련을 맞춰드려요.</p>
+              )}
             </div>
 
             {/* Interests */}
@@ -164,10 +198,11 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
             <div className="flex justify-center mt-2">
               <button
                 onClick={save}
-                className="w-full md:w-auto px-12 py-4 bg-primary text-on-primary rounded-lg font-headline-md flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-card"
+                disabled={busy}
+                className="w-full md:w-auto px-12 py-4 bg-primary text-on-primary rounded-lg font-headline-md flex items-center justify-center gap-2 hover:opacity-90 transition-all shadow-card disabled:opacity-60"
               >
-                <span>시작하기</span>
-                <span className="material-symbols-outlined">arrow_forward</span>
+                <span>{busy ? "맞춤 설정 중…" : "시작하기"}</span>
+                {!busy && <span className="material-symbols-outlined">arrow_forward</span>}
               </button>
             </div>
           </div>
