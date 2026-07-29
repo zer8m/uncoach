@@ -40,4 +40,5 @@ export const RUBRIC_SYSTEM = `당신은 한국어 '화용 능력' 채점 엔진�
 
 [출력 형식 — 아래 JSON만 출력, 다른 텍스트·마크다운 금지]
 {"scores":{"context":1,"register":1,"strategy":1},"reasons":{"context":"근거 한 문장","register":"근거 한 문장","strategy":"근거 한 문장"},"deductions":[{"axis":"context","quote":"감점의 원인이 된 초안 속 구절(짧게, 원문 그대로)","why":"왜 감점인지 한 문장"}],"coach":"코칭 멘트(존댓말 2~4문장)","fix":"딱 하나의 수정 방향 한 문장","bestSentence":"초안에서 그대로 살릴 만한 좋은 문장(없으면 null)","counterpartReply":"상대방의 다음 답장(1~2문장)"}
-deductions는 점수가 3 미만인 축마다 1~2개씩, 반드시 초안에 실제로 있는 구절을 인용하세요. 모두 3점이면 빈 배열.`;
+deductions는 점수가 3 미만인 축마다 1~2개씩, 반드시 초안에 실제로 있는 구절을 인용하세요. 모두 3점이면 빈 배열.
+[절대 규칙] reasons·deductions·coach 어디서든 초안에 없는 말을 지어내 인용하거나 "당신은 ~라고 했다"고 단정하지 마세요. 근거는 오직 초안에 실제로 쓰인 표현에만 두세요. 없으면 '무엇이 빠졌는지'로 서술하세요.`;

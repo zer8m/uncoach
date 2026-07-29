@@ -82,7 +82,9 @@ export async function scoreDraft(input: ScoreInput): Promise<Attempt & { total: 
   const data = await callGemini(DEFAULT_MODEL, {
     system_instruction: { parts: [{ text: RUBRIC_SYSTEM }] },
     contents: [{ role: 'user', parts: [{ text: user }] }],
-    generationConfig: { maxOutputTokens: 4096, responseMimeType: 'application/json', responseSchema: SCORE_SCHEMA },
+    // thinkingBudget: 2.5-flash는 기본이 dynamic이라 채점 한 건에 추론만 10초+ 쓴다.
+    // 상한 512로 제한 — 화용 판단에 필요한 최소 추론은 남기되 지연을 대폭 줄인다. ponytail: 품질 떨어지면 상향.
+    generationConfig: { maxOutputTokens: 4096, responseMimeType: 'application/json', responseSchema: SCORE_SCHEMA, thinkingConfig: { thinkingBudget: 512 } },
   });
   const out = JSON.parse(extractText(data));
 
@@ -92,8 +94,11 @@ export async function scoreDraft(input: ScoreInput): Promise<Attempt & { total: 
     strategy: clamp(out.scores?.strategy),
   };
   const validAxis = (a: string): a is AxisKey => a === 'context' || a === 'register' || a === 'strategy';
+  // 초안에 실제로 없는 인용(모델 환각)은 버린다 — "안 쓴 말로 감점"을 막는다. 공백 무시로 관대하게 대조.
+  const draftNorm = input.draft.replace(/\s/g, '');
+  const quoted = (q: string) => draftNorm.includes(String(q).replace(/\s/g, ''));
   const deductions = (Array.isArray(out.deductions) ? out.deductions : [])
-    .filter((d: { axis?: string; quote?: string }) => d && d.axis && validAxis(d.axis) && d.quote)
+    .filter((d: { axis?: string; quote?: string }) => d && d.axis && validAxis(d.axis) && d.quote && quoted(d.quote))
     .map((d: { axis: AxisKey; quote: string; why?: string }) => ({
       axis: d.axis,
       quote: String(d.quote).slice(0, 90),

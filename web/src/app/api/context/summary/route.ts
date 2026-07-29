@@ -39,7 +39,8 @@ export async function POST(req: NextRequest) {
     const data = await callGemini(GEMINI_MODEL, {
       system_instruction: { parts: [{ text: NEWS_SUMMARY_SYSTEM }] },
       contents: [{ role: "user", parts: [{ text: userMsg }] }],
-      generationConfig: { maxOutputTokens: 4096, responseMimeType: "application/json" },
+      // 요약 채점은 단순 판단 — thinking 끄면 지연↓ + JSON 잘림 위험도 사라진다.
+      generationConfig: { maxOutputTokens: 4096, responseMimeType: "application/json", thinkingConfig: { thinkingBudget: 0 } },
     });
     const out = parseLooseJson(extractText(data));
     const arr = (v: unknown): string[] => (Array.isArray(v) ? v.map((x) => String(x)).filter(Boolean) : []);
