@@ -79,7 +79,12 @@ export function parseLooseJson(raw: string) {
       .replace(/,(\s*[}\]])/g, "$1")
       .replace(/[“”]/g, '"')
       .replace(/[‘’]/g, "'");
-    return JSON.parse(cleaned);
+    try {
+      return JSON.parse(cleaned);
+    } catch {
+      // 잘리거나 깨진 응답 — 파서 내부 오류("Expected ',' …")를 유저에게 노출하지 않는다.
+      throw new Error("채점 응답을 읽지 못했어요. 잠시 후 다시 시도해주세요.");
+    }
   }
 }
 

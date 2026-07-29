@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     const data = await callGemini(GEMINI_MODEL, {
       system_instruction: { parts: [{ text: NEWS_SUMMARY_SYSTEM }] },
       contents: [{ role: "user", parts: [{ text: userMsg }] }],
-      generationConfig: { maxOutputTokens: 2048, responseMimeType: "application/json" },
+      generationConfig: { maxOutputTokens: 4096, responseMimeType: "application/json" },
     });
     const out = parseLooseJson(extractText(data));
     const arr = (v: unknown): string[] => (Array.isArray(v) ? v.map((x) => String(x)).filter(Boolean) : []);

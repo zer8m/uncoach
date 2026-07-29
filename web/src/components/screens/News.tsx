@@ -195,9 +195,11 @@ export default function News({ category, onExit, nav }: { category?: string; onE
                   {result.missed.length > 0 && (
                     <FeedbackItem accent="orange" icon="priority_high" title="놓친 핵심" body={"• " + result.missed.join("\n• ")} />
                   )}
-                  <button onClick={finish} className="w-full mt-1 py-3 bg-white border-2 border-primary text-primary rounded-xl font-label-sm text-label-sm font-bold hover:bg-primary hover:text-white transition-colors">세션 마치기</button>
                 </div>
               )}
+
+              {/* 세션 마치기는 항상 노출 — 채점 전에도 훈련을 끝낼 수 있게(Chat과 동일). finish()가 점수 유무를 알아서 처리 */}
+              <button onClick={finish} className="w-full mt-1 py-3 bg-white border-2 border-primary text-primary rounded-xl font-label-sm text-label-sm font-bold hover:bg-primary hover:text-white transition-colors">세션 마치기</button>
             </div>
           </div>
         </div>
