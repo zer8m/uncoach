@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "요청이 너무 많습니다. 잠시 후 다시 시도해주세요." }, { status: 429 });
   }
 
-  let body: { category?: string };
+  let body: { category?: string; exclude?: string };
   try {
     body = await req.json();
   } catch {
@@ -23,13 +23,15 @@ export async function POST(req: NextRequest) {
   }
   const cat = NEWS_CATEGORIES.find((c) => c.key === body.category);
   if (!cat) return NextResponse.json({ error: "알 수 없는 카테고리입니다." }, { status: 400 });
+  // '새 기사'를 누르면 직전 기사(exclude)와 다른 걸 고르게 유도한다.
+  const exclude = (body.exclude || "").trim().slice(0, 120);
 
   try {
     const data = await callGemini(GEMINI_MODEL, {
       system_instruction: { parts: [{ text: NEWS_FETCH_SYSTEM }] },
-      contents: [{ role: "user", parts: [{ text: `${cat.query}. 위에서 최신 뉴스 하나를 골라 JSON으로만 반환하세요.` }] }],
+      contents: [{ role: "user", parts: [{ text: `${cat.query}. 위에서 최신 뉴스 하나를 골라 JSON으로만 반환하세요.${exclude ? ` 단, "${exclude}"와 다른 새로운 기사를 고르세요.` : ""}` }] }],
       tools: [{ google_search: {} }],
-      generationConfig: { temperature: 0.4, maxOutputTokens: 2048 },
+      generationConfig: { temperature: 0.7, maxOutputTokens: 2048 },
     });
     const out = parseLooseJson(extractText(data));
     const keyPoints = Array.isArray(out.keyPoints) ? out.keyPoints.map((x: unknown) => String(x)).filter(Boolean) : [];
@@ -54,7 +56,7 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     // 뉴스 지문은 '판단'이 아니라 '재료' — 일시적 불가면 카테고리별 큐레이션 지문으로 조용히 대체한다.
     if (isUnavailable(e)) {
-      return NextResponse.json({ passage: curatedNews(cat.key) });
+      return NextResponse.json({ passage: curatedNews(cat.key, exclude) });
     }
     console.error("[api/context/news]", e);
     return NextResponse.json({ error: (e as Error).message || "뉴스를 불러오지 못했어요." }, { status: 500 });

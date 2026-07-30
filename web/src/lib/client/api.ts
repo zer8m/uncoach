@@ -123,11 +123,11 @@ export async function generateSituation(input: {
   return j.situation as Situation;
 }
 
-export async function fetchNewsPassage(category: string): Promise<NewsPassage> {
+export async function fetchNewsPassage(category: string, exclude?: string): Promise<NewsPassage> {
   const r = await fetch("/api/context/news", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ category }),
+    body: JSON.stringify({ category, exclude }),
   });
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || "뉴스를 불러오지 못했어요.");

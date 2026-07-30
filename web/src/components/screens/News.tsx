@@ -29,13 +29,13 @@ export default function News({ category, onExit, nav }: { category?: string; onE
   const [grading, setGrading] = useState(false);
   const [gradeError, setGradeError] = useState<string | null>(null);
 
-  async function load(category: string) {
+  async function load(category: string, exclude?: string) {
     setLoadingPassage(true);
     setLoadError(null);
     setResult(null);
     setSummary("");
     try {
-      const p = await fetchNewsPassage(category);
+      const p = await fetchNewsPassage(category, exclude);
       setPassage(p);
     } catch (e) {
       setLoadError((e as Error).message);
@@ -99,7 +99,7 @@ export default function News({ category, onExit, nav }: { category?: string; onE
               <p className="font-body-md text-body-md text-on-surface-variant">기사를 읽고 핵심을 간결하게 요약해보세요. AI가 이해도를 평가합니다.</p>
             </div>
             <div className="hidden md:flex gap-3">
-              <button onClick={() => load(cat)} className="px-3 py-1 bg-surface-container-high text-on-surface rounded-full font-label-sm text-label-sm flex items-center gap-1 hover:bg-surface-container-highest transition-colors"><span className="material-symbols-outlined text-[16px]">refresh</span> 새 기사</button>
+              <button onClick={() => load(cat, passage?.scene)} className="px-3 py-1 bg-surface-container-high text-on-surface rounded-full font-label-sm text-label-sm flex items-center gap-1 hover:bg-surface-container-highest transition-colors"><span className="material-symbols-outlined text-[16px]">refresh</span> 새 기사</button>
             </div>
           </div>
 
