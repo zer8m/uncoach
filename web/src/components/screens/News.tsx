@@ -50,7 +50,7 @@ export default function News({ category, onExit, nav }: { category?: string; onE
   }, [cat]);
 
   async function submit() {
-    if (!passage || grading || summary.trim().length < 2) return;
+    if (!passage || grading || summary.trim().length < 5) return;
     setGrading(true);
     setGradeError(null);
     try {
@@ -72,7 +72,7 @@ export default function News({ category, onExit, nav }: { category?: string; onE
     : [];
 
   function finish() {
-    if (scores && passage) app.addSession(newsSid(cat), scores, passage.sourceTitle || passage.work);
+    if (scores && passage) app.addSession(newsSid(cat), scores, passage.sourceTitle || passage.work, "news");
     onExit();
   }
 
@@ -151,7 +151,7 @@ export default function News({ category, onExit, nav }: { category?: string; onE
                 />
                 <div className="flex justify-between items-center">
                   <span className="font-label-sm text-label-sm text-on-surface-variant">{summary.length} / 150자</span>
-                  <button onClick={submit} disabled={grading || !passage || summary.trim().length < 2} className="bg-primary text-white px-6 py-2 rounded-lg font-label-sm text-label-sm font-bold shadow-card hover:bg-surface-tint transition-colors flex items-center gap-2 h-[44px] disabled:opacity-60">{grading ? "평가 중…" : "제출하기"}<span className="material-symbols-outlined text-[16px]">send</span></button>
+                  <button onClick={submit} disabled={grading || !passage || summary.trim().length < 5} className="bg-primary text-white px-6 py-2 rounded-lg font-label-sm text-label-sm font-bold shadow-card hover:bg-surface-tint transition-colors flex items-center gap-2 h-[44px] disabled:opacity-60">{grading ? "평가 중…" : "제출하기"}<span className="material-symbols-outlined text-[16px]">send</span></button>
                 </div>
                 {gradeError && <p className="mt-3 text-sm text-error">{gradeError}</p>}
               </div>

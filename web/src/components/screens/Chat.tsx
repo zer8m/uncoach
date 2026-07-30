@@ -69,7 +69,7 @@ export default function Chat({ situation, onExit, nav }: { situation?: Situation
   }
 
   function finish() {
-    if (attempt) app.addSession(sit.id, attempt.scores);
+    if (attempt) app.addSession(sit.id, attempt.scores, sit.title, "chat");
     onExit();
   }
 

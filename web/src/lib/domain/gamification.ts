@@ -29,9 +29,16 @@ export function sessionXP(rec: SessionRecord): number {
   return XP_PER_SESSION + (totalOf(rec.scores) >= XP_QUALITY_THRESHOLD ? XP_QUALITY_BONUS : 0);
 }
 
+/**
+ * 커스텀 상황 sid(`c`+타임스탬프, 예 c1699999999999)는 만들 때마다 새 id라, '새 상황' 보너스를
+ * 주면 '내 상황 만들기'로 무한 파밍이 된다(뉴스는 news:{category}로 이미 고정). 그래서 discovery
+ * 보너스에서 제외한다 — 세션 완료 XP는 그대로 받는다. 사전 상황 id(fp·cx1 등)는 c+문자라 안 걸린다.
+ */
+const isCustomSid = (sid: string) => /^c\d/.test(sid);
+
 export function totalXP(history: SessionRecord[]): number {
   const base = history.reduce((sum, h) => sum + sessionXP(h), 0);
-  const sids = new Set(history.map((h) => h.sid)).size;
+  const sids = new Set(history.filter((h) => !isCustomSid(h.sid)).map((h) => h.sid)).size;
   const days = new Set(history.filter((h) => h.ts).map((h) => dayStart(h.ts!))).size;
   return base + sids * XP_NEW_SITUATION + days * XP_DAILY_FIRST;
 }

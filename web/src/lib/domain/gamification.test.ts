@@ -56,6 +56,10 @@ describe("totalXP", () => {
   it("ts 없는 과거 기록엔 매일 첫 훈련 보너스가 붙지 않는다", () => {
     expect(totalXP([sess(23, 3, false)])).toBe(S + XP_NEW_SITUATION);
   });
+  it("커스텀 상황(c+숫자)은 매번 새 id여도 '새 상황' 보너스를 안 준다 — 무한 파밍 차단", () => {
+    // 서로 다른 커스텀 sid 2건: 세션 XP + 매일 보너스만, discovery(+20) 보너스는 0
+    expect(totalXP([sess(23, 3, true, "c1699999999999"), sess(23, 3, true, "c1699999999998")])).toBe(2 * S + XP_DAILY_FIRST);
+  });
 });
 
 describe("levelInfo", () => {

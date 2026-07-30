@@ -60,7 +60,7 @@ export default function Home({ nav, start }: { nav: (k: ScreenKey) => void; star
 
   // 모드별 실적 (추천 카드용)
   const modeStat = (mode: ModeKey) => {
-    const rows = history.filter((h) => modeOf(h.sid, getSituation(h.sid, [...app.customSits, ...DEMO_SITS])) === mode);
+    const rows = history.filter((h) => modeOf(h.sid, getSituation(h.sid, [...app.customSits, ...DEMO_SITS]), h.mode) === mode);
     const n = rows.length;
     return { n, avg: n ? Math.round(rows.reduce((a, h) => a + totalOf(h.scores), 0) / n) : 0 };
   };
@@ -76,7 +76,7 @@ export default function Home({ nav, start }: { nav: (k: ScreenKey) => void; star
       const sit = getSituation(h.sid, [...app.customSits, ...DEMO_SITS]);
       const tot = totalOf(h.scores);
       const done = tot >= 80;
-      const mode = modeOf(h.sid, sit);
+      const mode = modeOf(h.sid, sit, h.mode);
       return {
         icon: MODE_ICON[mode],
         iconColor: done ? "text-tertiary" : "text-primary",

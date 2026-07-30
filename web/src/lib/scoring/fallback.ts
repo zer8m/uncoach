@@ -8,6 +8,7 @@
 
 import { totalOf } from "../domain/situations";
 import { toScores, isCopied, type NewsScores } from "../domain/news-score";
+import { DEMO_REPLIES } from "../domain/demo-replies";
 import type { Attempt, Scores, Situation, NewsPassage, SummaryResult, AxisKey } from "../domain/types";
 import type { ScoreInput } from "./score";
 import type { GenerateInput } from "./generate";
@@ -29,7 +30,8 @@ export function demoScore(input: ScoreInput): Attempt & { total: number; demo: t
     coach: DEMO_COACH,
     fix: "",
     best: null,
-    counterpartReply: isEmail ? "" : "(예시 응답) 네, 확인했어요. 이어서 이야기해요.",
+    // 상황에 맞는 상대 답장(데모). 없거나 커스텀 상황(c…)이면 중립 응답으로.
+    counterpartReply: isEmail ? "" : (DEMO_REPLIES[input.situation.id] || "(예시 응답) 네, 확인했어요. 이어서 이야기해요."),
     total: totalOf(scores),
     demo: true,
   };

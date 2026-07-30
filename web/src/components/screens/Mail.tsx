@@ -50,7 +50,7 @@ export default function Mail({ situation, onExit, nav }: { situation?: Situation
 
   // 채점 때마다 기록하면 다시 쓸수록 XP가 불어난다. 대화 훈련과 같이 마칠 때 최종 1건만 남긴다.
   function finish() {
-    if (attempt) app.addSession(sit.id, attempt.scores);
+    if (attempt) app.addSession(sit.id, attempt.scores, sit.title, "email");
     onExit();
   }
 

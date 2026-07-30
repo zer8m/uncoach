@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { totalOf, personaOf, getSituation, splitBubbles, SITUATIONS, situationsForRole, effectiveRole, ROLES } from "./situations";
+import { DEMO_REPLIES } from "./demo-replies";
 import type { Situation } from "./types";
 
 describe("totalOf", () => {
@@ -149,5 +150,13 @@ describe("effectiveRole — '기타(자유입력)' 직업의 필터 해석", () 
   it("effectiveRole 결과는 situationsForRole가 실제로 거를 수 있는 값이다", () => {
     const r = effectiveRole({ role: "바리스타", roleKey: "영업·세일즈" });
     expect(situationsForRole(r, "chat").length).toBeGreaterThan(0);
+  });
+});
+
+describe("DEMO_REPLIES — 오프라인 폴백 상대 답장", () => {
+  it("모든 대화(chat) 상황에 데모 답장이 있다 — 누락되면 폴백에서 일반 응답으로 샌다", () => {
+    for (const s of SITUATIONS.filter((x) => x.medium !== "email")) {
+      expect(DEMO_REPLIES[s.id], `${s.id} (${s.title})`).toBeTruthy();
+    }
   });
 });

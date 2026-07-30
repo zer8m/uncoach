@@ -15,7 +15,7 @@ export default function TrainingModes({ nav }: { nav: (k: ScreenKey) => void }) 
 
   // 모드별 실적 (대화/뉴스/메일)
   const modeStat = (mode: ModeKey) => {
-    const rows = app.history.filter((h) => modeOf(h.sid, getSituation(h.sid, [...app.customSits, ...DEMO_SITS])) === mode);
+    const rows = app.history.filter((h) => modeOf(h.sid, getSituation(h.sid, [...app.customSits, ...DEMO_SITS]), h.mode) === mode);
     const n = rows.length;
     return { n, avg: n ? Math.round(rows.reduce((a, h) => a + totalOf(h.scores), 0) / n) : 0 };
   };
@@ -30,7 +30,7 @@ export default function TrainingModes({ nav }: { nav: (k: ScreenKey) => void }) 
     .map((h) => {
       const sit = getSituation(h.sid, [...app.customSits, ...DEMO_SITS]);
       const tot = totalOf(h.scores);
-      const mode = modeOf(h.sid, sit);
+      const mode = modeOf(h.sid, sit, h.mode);
       return {
         key: h.ts ?? h.sid,
         icon: MODE_ICON[mode],

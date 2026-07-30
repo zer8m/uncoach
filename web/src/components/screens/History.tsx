@@ -142,7 +142,7 @@ export default function History({ nav }: { nav: (k: ScreenKey) => void }) {
                   const sit = getSituation(h.sid, [...app.customSits, ...DEMO_SITS]);
                   const tot = totalOf(h.scores);
                   const done = tot >= 80;
-                  const mode = modeOf(h.sid, sit);
+                  const mode = modeOf(h.sid, sit, h.mode);
                   return (
                     <div key={i} className="bg-surface rounded-xl p-4 border border-border-light flex gap-4 items-start">
                       <div className={"w-2 rounded-full self-stretch " + (done ? "bg-tertiary" : "bg-progress-orange")} />

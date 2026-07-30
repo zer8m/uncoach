@@ -19,8 +19,6 @@ export const AXES: Axis[] = (meta.AXES as Omit<Axis, 'weight'>[]).map((a) => ({
   weight: (meta.AXIS_WEIGHT as Record<string, number>)[a.key],
 }));
 
-export const REL_HINTS: Record<string, string> = meta.REL_HINTS as Record<string, string>;
-
 /** 온보딩 직업/역할 (title, 한 줄 설명) */
 export const ROLES: [string, string][] = [
   ['대학생', '교수·조교·조원 사이의 격식 혼선'],
@@ -36,9 +34,6 @@ export const ROLES: [string, string][] = [
   ['공무원·공공', '민원인과 상급기관 사이의 공적 언어'],
   ['디자이너·크리에이터', '모호한 피드백과 무리한 요구의 조율'],
 ];
-
-export const AGES = ['10대', '20대', '30대', '40대', '50대 이상'];
-export const GENDERS = ['여성', '남성', '밝히지 않음'];
 
 export function getSituation(id: string, custom: Situation[] = []): Situation | undefined {
   return SITUATIONS.find((s) => s.id === id) || custom.find((s) => s.id === id);
@@ -94,7 +89,8 @@ export const MODE_LABEL: Record<ModeKey, string> = {
 
 export const MODE_ICON: Record<ModeKey, string> = { chat: 'forum', email: 'mail', news: 'newspaper' };
 
-export function modeOf(sid: string, sit?: Situation | null): ModeKey {
+export function modeOf(sid: string, sit?: Situation | null, stored?: ModeKey): ModeKey {
+  if (stored) return stored; // 기록에 저장된 모드가 있으면 최우선(커스텀 삭제 후에도 정확)
   if (sid.startsWith('news')) return 'news';
   return sit?.medium === 'email' ? 'email' : 'chat';
 }
