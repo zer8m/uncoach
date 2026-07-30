@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 import { useApp } from "@/lib/client/store";
 import { fetchNewsPassage, gradeSummary } from "@/lib/client/api";
 import { NEWS_CATEGORIES } from "@/lib/domain/news-categories";
-import { NEWS_AXES, NEWS_LEVEL_LABEL, toScores } from "@/lib/domain/news-score";
+import { NEWS_AXES, toScores } from "@/lib/domain/news-score";
 import { newsSid, totalOf } from "@/lib/domain/situations";
 import type { NewsPassage, SummaryResult } from "@/lib/domain/types";
 import type { ScreenKey } from "@/components/AppShell";
 import ProfileChip from "@/components/stitch/ProfileChip";
-import { FeedbackItem, RubricTable, DemoBadge } from "@/components/stitch/Feedback";
+import { FeedbackItem, CompactScore, DemoBadge, levelMeter } from "@/components/stitch/Feedback";
 
 const VERDICT_META = {
   pass: { label: "훌륭해요", cls: "text-tertiary", icon: "check_circle" },
@@ -67,8 +67,8 @@ export default function News({ category, onExit, nav }: { category?: string; onE
   const vm = result ? VERDICT_META[result.verdict] : null;
   const scores = result ? toScores(result.scores) : null;
   const newsTotal = scores ? totalOf(scores) : null;
-  const rows = result
-    ? NEWS_AXES.map((ax) => ({ ...ax, score: result.scores[ax.key], reason: result.reasons[ax.key] }))
+  const newsAxes = result
+    ? NEWS_AXES.map((ax) => ({ name: ax.name, pts: Math.round((result.scores[ax.key] / 3) * ax.weight), cls: levelMeter(result.scores[ax.key]).cls }))
     : [];
 
   function finish() {
@@ -166,25 +166,12 @@ export default function News({ category, onExit, nav }: { category?: string; onE
               </div>
 
               {result?.demo && <DemoBadge />}
-              {result && newsTotal != null ? (
-                <RubricTable rows={rows} total={newsTotal} labels={NEWS_LEVEL_LABEL} />
-              ) : (
-                <div className="bg-white rounded-xl border border-border-light shadow-card p-4">
-                  <h3 className="font-headline-md text-sm text-on-surface flex items-center gap-2 mb-3">
-                    <span className="material-symbols-outlined text-primary text-[20px]">rule</span> 채점표
-                  </h3>
-                  <p className="font-body-md text-sm text-on-surface-variant mb-3">요약을 제출하면 아래 세 축을 각각 1~3점으로 채점합니다.</p>
-                  <ul className="flex flex-col gap-2">
-                    {NEWS_AXES.map((ax) => (
-                      <li key={ax.key} className="text-xs">
-                        <span className="font-medium text-on-surface">{ax.num} {ax.name}</span>
-                        <span className="text-outline"> · {ax.weight}%</span>
-                        <p className="text-on-surface-variant mt-0.5">{ax.desc}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              <CompactScore
+                title="채점 결과"
+                total={newsTotal}
+                axes={newsAxes}
+                empty="요약을 제출하면 핵심포착·사실정확성·압축표현 3축을 1~3점으로 채점합니다."
+              />
 
               {result && (
                 <div className="flex flex-col gap-3">

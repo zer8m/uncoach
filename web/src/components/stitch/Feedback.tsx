@@ -90,6 +90,50 @@ export function ScoreCard({ title = "평가 결과", total, metrics, empty }: { 
   );
 }
 
+/** 축별 가중 점수(0~weight) — 1~3점을 가중치로 환산. 예: 맥락 2점 → round(2/3*40)=27 */
+export interface AxisPoint { name: string; pts: number; cls: string }
+export function axisPoints(scores: Scores): AxisPoint[] {
+  return AXES.map((ax) => ({
+    name: ax.name,
+    pts: Math.round((scores[ax.key] / 3) * ax.weight),
+    cls: levelMeter(scores[ax.key]).cls,
+  }));
+}
+
+/**
+ * 간결 점수 카드 — 총점 + 축별 점수만 한 줄로. 축 설명·1·2·3점 기준은 일부러 감춘다.
+ * 점수 영역을 짧게 유지해 바로 아래 피드백을 같은 화면에서 한눈에 보게 하는 것이 목적.
+ */
+export function CompactScore({ title = "평가 결과", total, axes, empty }: { title?: string; total?: number | null; axes: AxisPoint[]; empty?: string }) {
+  return (
+    <div className="bg-white rounded-xl border border-border-light p-4 shadow-card">
+      <div className="flex items-center justify-between">
+        <h3 className="font-headline-md text-sm text-on-surface flex items-center gap-2">
+          <span className="material-symbols-outlined text-primary text-[20px]">assessment</span> {title}
+        </h3>
+        {total != null && (
+          <span className={"font-stats-number text-stats-number " + totalTone(total)}>
+            {total}
+            <span className="text-outline text-xs font-normal"> /100</span>
+          </span>
+        )}
+      </div>
+      {axes.length === 0 ? (
+        empty && <p className="font-body-md text-sm text-on-surface-variant mt-3">{empty}</p>
+      ) : (
+        <div className="flex gap-2 mt-3">
+          {axes.map((a) => (
+            <div key={a.name} className="flex-1 rounded-lg bg-surface-container-low px-2 py-2 text-center">
+              <div className="font-label-sm text-label-sm text-on-surface-variant">{a.name}</div>
+              <div className={"font-stats-number text-lg leading-none mt-1 " + a.cls}>{a.pts}<span className="text-outline text-xs font-normal">점</span></div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export interface RubricRow {
   num: string;
   name: string;
