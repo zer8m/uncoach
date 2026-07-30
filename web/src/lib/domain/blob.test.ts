@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { sanitizeBlob } from "./blob";
+import { sanitizeBlob, mergeBlob } from "./blob";
+import type { AppStateBlob, SessionRecord } from "./types";
 
 // SDD: 아래 스펙대로 먼저 테스트를 고정한다.
 // sanitizeBlob(raw): 신뢰불가 입력 → 항상 { profile, history, assets, customSits } 유효 blob.
@@ -46,5 +47,32 @@ describe("sanitizeBlob", () => {
     const out = sanitizeBlob({ evil: "drop me", history: [] }) as unknown as Record<string, unknown>;
     expect(out.evil).toBeUndefined();
     expect(Object.keys(out).sort()).toEqual(["assets", "customSits", "history", "profile"]);
+  });
+});
+
+describe("mergeBlob — 다기기 병합", () => {
+  const rec = (sid: string, ts: number): SessionRecord => ({ d: "7.1", sid, scores: { context: 2, register: 2, strategy: 2 }, ts });
+  const blob = (o: Partial<AppStateBlob>): AppStateBlob => ({ profile: null, history: [], assets: [], customSits: [], ...o });
+
+  it("다른 기기가 추가한 history를 union으로 보존한다(덮어쓰지 않음)", () => {
+    const existing = blob({ history: [rec("s1", 1), rec("phone", 2)] });
+    const incoming = blob({ history: [rec("s1", 1), rec("laptop", 3)] }); // 옛 스냅샷 기반 — phone 누락
+    expect(mergeBlob(existing, incoming).history.map((h) => h.sid).sort()).toEqual(["laptop", "phone", "s1"]);
+  });
+
+  it("history 중복(sid+ts 동일)은 한 번만", () => {
+    expect(mergeBlob(blob({ history: [rec("s1", 1)] }), blob({ history: [rec("s1", 1)] })).history).toHaveLength(1);
+  });
+
+  it("profile은 incoming 우선, incoming이 null이면 기존 유지", () => {
+    expect(mergeBlob(blob({ profile: { role: "A" } as never }), blob({ profile: { role: "B" } as never })).profile).toEqual({ role: "B" });
+    expect(mergeBlob(blob({ profile: { role: "A" } as never }), blob({ profile: null })).profile).toEqual({ role: "A" });
+  });
+
+  it("assets/customSits는 incoming 우선 — 삭제가 되살아나지 않는다", () => {
+    const a = (id: string) => ({ id, text: "t", sid: "s", date: "7.1" });
+    const existing = blob({ assets: [a("a1"), a("a2")] });
+    const incoming = blob({ assets: [a("a1")] }); // a2 삭제됨
+    expect(mergeBlob(existing, incoming).assets.map((x) => x.id)).toEqual(["a1"]);
   });
 });

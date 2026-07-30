@@ -15,6 +15,11 @@ export async function hashPassword(pw: string): Promise<string> {
   return `${salt}:${buf.toString("hex")}`;
 }
 
+// 존재하지 않는 이메일로 로그인해도 동일한 scrypt 비용을 치르게 하는 더미 해시.
+// 유저가 없을 때 verify를 건너뛰면 응답이 빨라 '계정 존재 여부'가 타이밍으로 샌다(열거 방지).
+// salt:hash 형식만 맞으면 되고 실제 비교는 항상 실패한다(hash 64바이트=128 hex).
+export const DUMMY_PASS_HASH = `${randomBytes(16).toString("hex")}:${randomBytes(64).toString("hex")}`;
+
 export async function verifyPassword(pw: string, stored: string): Promise<boolean> {
   const [salt, hash] = stored.split(":");
   if (!salt || !hash) return false;

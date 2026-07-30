@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getOwnerId } from '@/lib/server/auth';
 import { getBlob, saveBlob } from '@/lib/db/repo';
 import { dbConfigured } from '@/lib/db/client';
-import { sanitizeBlob } from '@/lib/domain/blob';
+import { sanitizeBlob, mergeBlob } from '@/lib/domain/blob';
 import type { AppStateBlob } from '@/lib/domain/types';
 
 export const runtime = 'nodejs';
@@ -32,7 +32,9 @@ export async function PUT(req: NextRequest) {
   const state: AppStateBlob = sanitizeBlob(body.state);
   if (!dbConfigured()) return NextResponse.json({ persisted: false });
   try {
-    await saveBlob(id, state);
+    // 다기기 last-write-wins로 다른 기기의 기록이 사라지지 않게, 저장 전 서버 상태와 병합.
+    const existing = await getBlob(id);
+    await saveBlob(id, existing ? mergeBlob(existing, state) : state);
     return NextResponse.json({ persisted: true });
   } catch (e) {
     console.error('[api/state:put]', e);
