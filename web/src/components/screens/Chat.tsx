@@ -1,20 +1,14 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApp } from "@/lib/client/store";
 import { splitBubbles, personaOf } from "@/lib/domain/situations";
 import { CHAT_COMPLAINT_SIT } from "@/lib/domain/demo-sits";
-import { scoreDraft, type ScoreResult } from "@/lib/client/api";
+import { scoreDraft, fetchSuggestions, type ScoreResult } from "@/lib/client/api";
 import type { Situation, ThreadItem } from "@/lib/domain/types";
 import type { ScreenKey } from "@/components/AppShell";
 import ProfileChip from "@/components/stitch/ProfileChip";
 import { CompactScore, FeedbackItem, FeedbackHeading, DemoBadge, axisPoints } from "@/components/stitch/Feedback";
 
-// 제안 답변 패턴 — 누르면 예시 초안이 입력창에 채워진다.
-const SUGGESTIONS: { label: string; draft: string }[] = [
-  { label: "정중한 사과", draft: "먼저, 불편을 드려 대단히 죄송합니다." },
-  { label: "핵심 요구 확인", draft: "어떤 부분을 가장 우선으로 해결해 드리면 될지 알려주시겠어요?" },
-  { label: "구체적 대안 제시", draft: "바로 새 제품으로 재발송하거나 전액 환불 중 원하시는 방법으로 처리해 드리겠습니다." },
-];
 const now = () => new Date().toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
 
 interface Msg {
@@ -36,6 +30,14 @@ export default function Chat({ situation, onExit, nav }: { situation?: Situation
   const [attempt, setAttempt] = useState<ScoreResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  // 이 상황에 맞는 제안 답변 — 마운트 시 1회 생성. 실패·쿼터면 빈 배열이라 칩 자체가 숨는다.
+  const [suggestions, setSuggestions] = useState<{ label: string; draft: string }[]>([]);
+  useEffect(() => {
+    let alive = true;
+    fetchSuggestions(sit).then((s) => { if (alive) setSuggestions(s); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sit.id]);
 
   async function send() {
     const draft = input.trim();
@@ -212,16 +214,18 @@ export default function Chat({ situation, onExit, nav }: { situation?: Situation
               )}
             </div>
 
-            {/* Suggestions */}
-            <div className="mt-6">
-              <FeedbackHeading>제안하는 답변 패턴</FeedbackHeading>
-              <div className="h-2" />
-              <div className="flex flex-wrap gap-2">
-                {SUGGESTIONS.map((s) => (
-                  <button key={s.label} onClick={() => setInput(s.draft)} title={s.draft} className="px-3 py-1.5 bg-white border border-border-light rounded-lg font-body-md text-sm text-on-surface hover:bg-surface-container-low hover:border-primary transition-all shadow-card">{s.label}</button>
-                ))}
+            {/* Suggestions — 이 상황에 맞는 제안 답변(있을 때만 노출). 누르면 입력창에 초안이 채워진다. */}
+            {suggestions.length > 0 && (
+              <div className="mt-6">
+                <FeedbackHeading>제안하는 답변 패턴</FeedbackHeading>
+                <div className="h-2" />
+                <div className="flex flex-wrap gap-2">
+                  {suggestions.map((s) => (
+                    <button key={s.label} onClick={() => setInput(s.draft)} title={s.draft} className="px-3 py-1.5 bg-white border border-border-light rounded-lg font-body-md text-sm text-on-surface hover:bg-surface-container-low hover:border-primary transition-all shadow-card">{s.label}</button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
           <div className="p-4 border-t border-border-light bg-white shrink-0">
             <button onClick={finish} className="w-full py-3 bg-white border-2 border-primary text-primary rounded-xl font-label-sm text-label-sm font-bold hover:bg-primary hover:text-white transition-colors">세션 마치기</button>

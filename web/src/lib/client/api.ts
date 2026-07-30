@@ -46,6 +46,21 @@ export async function scoreDraft(input: {
   return j as ScoreResult;
 }
 
+/** 상황에 맞는 제안 답변 3개. 실패·쿼터 시 빈 배열(화면에서 칩 숨김). */
+export async function fetchSuggestions(situation: Situation): Promise<{ label: string; draft: string }[]> {
+  try {
+    const r = await fetch("/api/suggest", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ situation }),
+    });
+    const j = await r.json();
+    return Array.isArray(j.suggestions) ? j.suggestions : [];
+  } catch {
+    return [];
+  }
+}
+
 // ── 계정 ─────────────────────────────────────────────────────────────
 export interface Me {
   user: { email: string } | null;
