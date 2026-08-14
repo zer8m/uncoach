@@ -21,7 +21,7 @@ interface Store {
   assets: AssetRecord[];
   customSits: Situation[];
   saveProfile: (p: Profile) => void;
-  addSession: (sid: string, scores: Scores, title?: string, mode?: SessionRecord["mode"]) => void;
+  addSession: (sid: string, scores: Scores, title?: string, mode?: SessionRecord["mode"], extra?: { first?: Scores; tries?: number }) => void;
   addAsset: (text: string, sid: string) => void;
   removeAsset: (id: string) => void;
   addCustomSit: (s: Situation) => void;
@@ -79,9 +79,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     assets: blob.assets,
     customSits: blob.customSits,
     saveProfile: (p) => persist({ ...blob, profile: p }),
-    addSession: (sid, scores, title, mode) => {
+    addSession: (sid, scores, title, mode, extra) => {
       const now = new Date();
-      const rec: SessionRecord = { d: `${now.getMonth() + 1}.${now.getDate()}`, sid, scores, ts: now.getTime(), ...(title ? { title } : {}), ...(mode ? { mode } : {}) };
+      const rec: SessionRecord = { d: `${now.getMonth() + 1}.${now.getDate()}`, sid, scores, ts: now.getTime(), ...(title ? { title } : {}), ...(mode ? { mode } : {}), ...(extra?.first ? { first: extra.first } : {}), ...(extra?.tries ? { tries: extra.tries } : {}) };
       persist({ ...blob, history: [...blob.history, rec] });
     },
     addAsset: (text, sid) => {

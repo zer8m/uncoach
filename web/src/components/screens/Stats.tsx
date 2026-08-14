@@ -1,7 +1,7 @@
 "use client";
 import { useApp } from "@/lib/client/store";
 import { totalOf } from "@/lib/domain/situations";
-import { BADGES, computeStreak, levelInfo, totalXP, unlockedBadges, weeklyLeague, type WeeklyLeague } from "@/lib/domain/gamification";
+import { BADGES, computeStreak, levelInfo, rewriteStats, totalXP, unlockedBadges, weeklyLeague, type WeeklyLeague } from "@/lib/domain/gamification";
 import DashboardLayout from "@/components/stitch/DashboardLayout";
 import type { ScreenKey } from "@/components/AppShell";
 
@@ -13,6 +13,7 @@ export default function Stats({ nav }: { nav: (k: ScreenKey) => void }) {
   const league = weeklyLeague(history);
   const unlocked = new Set(unlockedBadges({ history, assets: app.assets }).map((b) => b.id));
   const best = history.length ? Math.max(...history.map((h) => totalOf(h.scores))) : 0;
+  const gain = rewriteStats(history); // 재작성 학습효과 KPI
 
   // 활동 기록 히트맵 (최근 35일)
   const today = new Date();
@@ -45,6 +46,9 @@ export default function Stats({ nav }: { nav: (k: ScreenKey) => void }) {
                 <div className="flex justify-between font-label-sm text-on-surface-variant mb-1"><span>Lv. {lvl.level}</span><span>{lvl.xpIntoLevel} / {lvl.xpForNext} XP</span></div>
                 <div className="w-full bg-surface-container-high rounded-full h-2.5 overflow-hidden"><div className="h-full bg-primary rounded-full" style={{ width: `${lvl.progress * 100}%` }} /></div>
                 <p className="text-xs text-on-surface-variant mt-2">🔥 연속 {streak.current}일 · 최고 총점 {best}점</p>
+                {gain.sessions > 0 && (
+                  <p className="text-xs text-primary mt-1">✍️ 재작성 시 평균 {gain.avgGain >= 0 ? "+" : ""}{gain.avgGain}점 · 향상 {gain.improvedRate}% ({gain.sessions}회)</p>
+                )}
               </div>
             </div>
           </div>

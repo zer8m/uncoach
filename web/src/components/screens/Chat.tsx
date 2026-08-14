@@ -4,7 +4,7 @@ import { useApp } from "@/lib/client/store";
 import { splitBubbles, personaOf } from "@/lib/domain/situations";
 import { CHAT_COMPLAINT_SIT } from "@/lib/domain/demo-sits";
 import { scoreDraft, fetchSuggestions, type ScoreResult } from "@/lib/client/api";
-import type { Situation, ThreadItem } from "@/lib/domain/types";
+import type { Situation, ThreadItem, Scores } from "@/lib/domain/types";
 import type { ScreenKey } from "@/components/AppShell";
 import ProfileChip from "@/components/stitch/ProfileChip";
 import { CompactScore, FeedbackItem, FeedbackHeading, DemoBadge, axisPoints } from "@/components/stitch/Feedback";
@@ -30,6 +30,9 @@ export default function Chat({ situation, onExit, nav }: { situation?: Situation
   const [attempt, setAttempt] = useState<ScoreResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  // 재작성 KPI용 — 이 세션 첫 채점 점수와 채점 횟수. 마칠 때 기록에 함께 남긴다.
+  const firstScores = useRef<Scores | null>(null);
+  const tries = useRef(0);
   // 이 상황에 맞는 제안 답변 — 마운트 시 1회 생성. 실패·쿼터면 빈 배열이라 칩 자체가 숨는다.
   const [suggestions, setSuggestions] = useState<{ label: string; draft: string }[]>([]);
   useEffect(() => {
@@ -50,6 +53,8 @@ export default function Chat({ situation, onExit, nav }: { situation?: Situation
     try {
       const res = await scoreDraft({ customSit: sit, draft, thread });
       setAttempt(res);
+      tries.current += 1;
+      if (!firstScores.current) firstScores.current = res.scores;
       const bubbles = splitBubbles(res.counterpartReply);
       for (const b of bubbles) {
         setMessages((cur) => [...cur, { from: "them", text: b, time: now() }]);
@@ -68,10 +73,12 @@ export default function Chat({ situation, onExit, nav }: { situation?: Situation
     setInput("");
     setAttempt(null);
     setError(null);
+    firstScores.current = null;
+    tries.current = 0;
   }
 
   function finish() {
-    if (attempt) app.addSession(sit.id, attempt.scores, sit.title, "chat");
+    if (attempt) app.addSession(sit.id, attempt.scores, sit.title, "chat", { first: firstScores.current ?? undefined, tries: tries.current });
     onExit();
   }
 
