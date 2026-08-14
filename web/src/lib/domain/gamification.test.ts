@@ -18,6 +18,7 @@ import {
   xpForWeek,
   recentWeeks,
   weeklyLeague,
+  rewriteStats,
 } from "./gamification";
 import type { Scores, SessionRecord, AssetRecord } from "./types";
 
@@ -33,6 +34,25 @@ const sess = (day: number, v = 2, withTs = true, sid = "pq"): SessionRecord => (
   ...(withTs ? { ts: new Date(2026, 6, day, 12).getTime() } : {}),
 });
 const asset = (id: string): AssetRecord => ({ id, text: "표현", sid: "pq", date: "7.23" });
+
+describe("rewriteStats", () => {
+  // first=첫 시도, last=마지막 점수. totalOf: v1→33, v2→67, v3→100
+  const rec = (first: number, last: number, tries: number): SessionRecord => ({
+    d: "7.23", sid: "pq", scores: scores(last), first: scores(first), tries,
+  });
+  it("빈 history는 0", () => {
+    expect(rewriteStats([])).toEqual({ sessions: 0, avgGain: 0, improvedRate: 0 });
+  });
+  it("tries<=1 또는 first 없는 기록은 제외(로깅 이전 데이터 안 섞음)", () => {
+    const noFirst: SessionRecord = { d: "7.23", sid: "pq", scores: scores(2), tries: 3 };
+    expect(rewriteStats([noFirst, rec(1, 3, 1)])).toEqual({ sessions: 0, avgGain: 0, improvedRate: 0 });
+  });
+  it("첫 시도 대비 마지막 총점 상승폭을 집계", () => {
+    // 33→100(+67), 100→67(-33) → 평균 +17, 향상률 50%
+    const r = rewriteStats([rec(1, 3, 2), rec(3, 2, 2)]);
+    expect(r).toEqual({ sessions: 2, avgGain: 17, improvedRate: 50 });
+  });
+});
 
 describe("totalXP", () => {
   const S = XP_PER_SESSION + XP_QUALITY_BONUS; // 만점(품질보너스 포함) 세션 1건

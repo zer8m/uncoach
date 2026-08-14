@@ -73,6 +73,8 @@ export interface SessionRecord {
   ts?: number;         // epoch ms — 스트릭(연속일) 계산용. 과거 기록엔 없을 수 있음
   title?: string;      // 상황 목록에 없는 기록(뉴스 기사 등)의 표시용 제목
   mode?: 'chat' | 'email' | 'news'; // 훈련 모드. 커스텀 상황을 나중에 삭제해도 모드 분류가 유지된다
+  first?: Scores;      // 재작성 KPI용 — 이 세션 '첫 시도'의 3축 점수(scores는 마지막 시도). 과거 기록엔 없음
+  tries?: number;      // 이 세션에서 채점받은 횟수(재작성 포함). 1이면 한 번에 마침
 }
 
 /** 표현 자산 (잘 쓴 순간) */

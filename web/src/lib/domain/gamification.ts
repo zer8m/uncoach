@@ -29,6 +29,33 @@ export function sessionXP(rec: SessionRecord): number {
   return XP_PER_SESSION + (totalOf(rec.scores) >= XP_QUALITY_THRESHOLD ? XP_QUALITY_BONUS : 0);
 }
 
+// --- 재작성 KPI (학습 효과) ---
+// "다시 쓰면 실제로 나아지는가"를 측정하는 핵심 지표. 한 세션에서 두 번 이상 채점받은(=재작성한)
+// 기록만 대상으로, 첫 시도(first) 대비 마지막(scores) 총점 상승폭을 집계한다.
+// first/tries가 없는 과거 기록은 제외 — 로깅 도입 이전 데이터를 섞지 않는다.
+export interface RewriteStats {
+  sessions: number;      // 재작성이 있었던(tries>1) 세션 수
+  avgGain: number;       // 첫 시도 대비 평균 총점 상승폭(반올림)
+  improvedRate: number;  // 점수가 오른 세션 비율(%)
+}
+
+export function rewriteStats(history: SessionRecord[]): RewriteStats {
+  const rw = history.filter((h) => h.first && (h.tries ?? 0) > 1);
+  if (rw.length === 0) return { sessions: 0, avgGain: 0, improvedRate: 0 };
+  let sumGain = 0;
+  let improved = 0;
+  for (const h of rw) {
+    const gain = totalOf(h.scores) - totalOf(h.first!);
+    sumGain += gain;
+    if (gain > 0) improved += 1;
+  }
+  return {
+    sessions: rw.length,
+    avgGain: Math.round(sumGain / rw.length),
+    improvedRate: Math.round((improved / rw.length) * 100),
+  };
+}
+
 /**
  * 커스텀 상황 sid(`c`+타임스탬프, 예 c1699999999999)는 만들 때마다 새 id라, '새 상황' 보너스를
  * 주면 '내 상황 만들기'로 무한 파밍이 된다(뉴스는 news:{category}로 이미 고정). 그래서 discovery

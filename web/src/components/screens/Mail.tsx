@@ -4,7 +4,7 @@ import { useApp } from "@/lib/client/store";
 import { AXES } from "@/lib/domain/situations";
 import { MAIL_SITS } from "@/lib/domain/demo-sits";
 import { scoreDraft, type ScoreResult } from "@/lib/client/api";
-import type { Situation } from "@/lib/domain/types";
+import type { Situation, Scores } from "@/lib/domain/types";
 import type { ScreenKey } from "@/components/AppShell";
 import ProfileChip from "@/components/stitch/ProfileChip";
 import { CompactScore, FeedbackItem, FeedbackHeading, DemoBadge, axisPoints } from "@/components/stitch/Feedback";
@@ -19,6 +19,9 @@ export default function Mail({ situation, onExit, nav }: { situation?: Situation
   const [body, setBody] = useState(() => (sit.id === "mail-delay" ? DEFAULT_BODY : ""));
   const [attempt, setAttempt] = useState<ScoreResult | null>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
+  // 재작성 KPI용 — 이 세션 첫 채점 점수와 채점 횟수.
+  const firstScores = useRef<Scores | null>(null);
+  const tries = useRef(0);
 
   // 본문 칸을 내용만큼 늘린다. 고정 높이로 두면 칸 안에서 스크롤돼, 긴 메일을 쓸 때
   // 방금 쓴 문장만 보이고 앞 문단이 가려진다. 메일은 전체를 훑으며 고치는 글이라 치명적이다.
@@ -39,6 +42,8 @@ export default function Mail({ situation, onExit, nav }: { situation?: Situation
     try {
       const res = await scoreDraft({ customSit: sit, draft: body, emailSubject: subject, thread: [] });
       setAttempt(res);
+      tries.current += 1;
+      if (!firstScores.current) firstScores.current = res.scores;
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -50,7 +55,7 @@ export default function Mail({ situation, onExit, nav }: { situation?: Situation
 
   // 채점 때마다 기록하면 다시 쓸수록 XP가 불어난다. 대화 훈련과 같이 마칠 때 최종 1건만 남긴다.
   function finish() {
-    if (attempt) app.addSession(sit.id, attempt.scores, sit.title, "email");
+    if (attempt) app.addSession(sit.id, attempt.scores, sit.title, "email", { first: firstScores.current ?? undefined, tries: tries.current });
     onExit();
   }
 
@@ -79,7 +84,7 @@ export default function Mail({ situation, onExit, nav }: { situation?: Situation
         <section className="flex-[1.5] flex flex-col border-r border-border-light bg-surface-container-lowest lg:h-full relative z-10 ">
           <div className="h-14 border-b border-border-light flex items-center px-4 gap-2 bg-surface/50 overflow-x-auto">
             <button onClick={evaluate} disabled={busy} className="flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium text-primary hover:bg-primary/10 transition-colors disabled:opacity-60"><span className="material-symbols-outlined text-[20px]">send</span> <span className="hidden sm:inline">{busy ? "평가 중…" : "평가하기"}</span></button>
-            <button onClick={() => { setBody(sit.id === "mail-delay" ? DEFAULT_BODY : ""); setAttempt(null); }} className="flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium text-on-surface-variant hover:bg-surface-container-low transition-colors"><span className="material-symbols-outlined text-[20px]">delete</span> <span className="hidden sm:inline">지우기</span></button>
+            <button onClick={() => { setBody(sit.id === "mail-delay" ? DEFAULT_BODY : ""); setAttempt(null); firstScores.current = null; tries.current = 0; }} className="flex items-center gap-1 px-3 py-1.5 rounded-md text-sm font-medium text-on-surface-variant hover:bg-surface-container-low transition-colors"><span className="material-symbols-outlined text-[20px]">delete</span> <span className="hidden sm:inline">지우기</span></button>
             <span className="ml-auto font-label-sm text-label-sm text-outline whitespace-nowrap">{body.trim().length}자</span>
           </div>
           <div className="px-6 py-4 flex flex-col gap-3 border-b border-border-light">
